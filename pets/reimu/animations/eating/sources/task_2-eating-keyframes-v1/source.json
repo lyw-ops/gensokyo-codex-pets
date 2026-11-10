@@ -1,0 +1,179 @@
+{
+  "approval": {
+    "emote_motion": "this tier has no detached emote symbols",
+    "motion": "candidate reviewed as a side-by-side GIF with its known weak spots listed; the maintainer replied \"都可以，接入\" on 2026-11-11",
+    "runtime_scope": "native size, placement and switching of this tier were approved 2026-09-20 on the identical base image",
+    "source_image": "pre-existing Eating Set v1 task_2 asset"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "0251947e0ca94f0ba0fa4b724d37fac242c86ba4de9591bb558c226ad4904cfe"
+  },
+  "canvas": {
+    "height": 596,
+    "width": 596
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "0251947e0ca94f0ba0fa4b724d37fac242c86ba4de9591bb558c226ad4904cfe"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "0251947e0ca94f0ba0fa4b724d37fac242c86ba4de9591bb558c226ad4904cfe"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "5926e75ef8069fc2fead441a2fc7e6fe67f2c8a015713e368298fbae34baf818"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "5926e75ef8069fc2fead441a2fc7e6fe67f2c8a015713e368298fbae34baf818"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "5926e75ef8069fc2fead441a2fc7e6fe67f2c8a015713e368298fbae34baf818"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_005.png",
+      "sha256": "5926e75ef8069fc2fead441a2fc7e6fe67f2c8a015713e368298fbae34baf818"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_006.png",
+      "sha256": "5926e75ef8069fc2fead441a2fc7e6fe67f2c8a015713e368298fbae34baf818"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_007.png",
+      "sha256": "eb2f9fe02a1ca53b4c737c456f2169ea0709d1678dad33be5c1ae7771dd01719"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_008.png",
+      "sha256": "eb2f9fe02a1ca53b4c737c456f2169ea0709d1678dad33be5c1ae7771dd01719"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_009.png",
+      "sha256": "eb2f9fe02a1ca53b4c737c456f2169ea0709d1678dad33be5c1ae7771dd01719"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_010.png",
+      "sha256": "eb2f9fe02a1ca53b4c737c456f2169ea0709d1678dad33be5c1ae7771dd01719"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_011.png",
+      "sha256": "eb2f9fe02a1ca53b4c737c456f2169ea0709d1678dad33be5c1ae7771dd01719"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_012.png",
+      "sha256": "eb2f9fe02a1ca53b4c737c456f2169ea0709d1678dad33be5c1ae7771dd01719"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_013.png",
+      "sha256": "eb2f9fe02a1ca53b4c737c456f2169ea0709d1678dad33be5c1ae7771dd01719"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_014.png",
+      "sha256": "0251947e0ca94f0ba0fa4b724d37fac242c86ba4de9591bb558c226ad4904cfe"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_015.png",
+      "sha256": "0251947e0ca94f0ba0fa4b724d37fac242c86ba4de9591bb558c226ad4904cfe"
+    }
+  ],
+  "motion": {
+    "description": "the hands and mouth move — both hands lift the rice ball over her mouth (bite), then bring it back with a bite missing while she chews with a puffed cheek",
+    "keyframe_feather_px": 8,
+    "keyframe_mask": "inside the rectangles only the blobs that really differ from the still are taken (blurred difference >= 30, grown 5 px, softened); moving emote symbols are kept out",
+    "keyframe_rectangles_exclusive": [
+      [
+        215,
+        262,
+        345,
+        365
+      ],
+      [
+        185,
+        240,
+        362,
+        392
+      ]
+    ],
+    "keyframes": {
+      "k1": {
+        "delivered_sha256": "d378788fd0dd9225f62ced1d2efc67c3f1702bff6f1348dd60cb396d0f246c2a",
+        "px_changed_at_160px_ge_12": 864,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "c552f0e907db20c699860c2e74c5c5e4c490a07a2d4e03f413d0d1215cf210b9",
+        "px_changed_at_160px_ge_12": 775,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      }
+    },
+    "moving_emote_layers": {},
+    "static": [
+      "everything outside the keyframe rectangles and emote layers"
+    ],
+    "timeline": [
+      "rest",
+      "rest",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "rest",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 16,
+    "loop": true
+  },
+  "provenance": {
+    "consumer_source_sha256": "0251947e0ca94f0ba0fa4b724d37fac242c86ba4de9591bb558c226ad4904cfe",
+    "gates": {
+      "changed_pixels_outside_rectangles_and_emote_regions": 0,
+      "reduced_motion_all_frames_equal_still": true
+    },
+    "harness_animation_id": "reimu_work_tier2_eating_keyframes_v1",
+    "harness_build": "build/reimu-eating-keyframes-v1",
+    "harness_plan_digest": "sha256:ca1ed33e25e6bd2288e8ac7b857bd95d4b96b48c5e4ca994953f1c4f97fb6180",
+    "harness_version": "0.8.0",
+    "keyframe_origin": "image-model edits of the approved still, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "pixel_policy": "only pixels inside the listed rectangles come from the image-model keyframes, feathered 8 px at the rectangle border; every other pixel is the approved still; emote layers are a lossless split of the approved image; frames 0 and 15 are the approved bytes"
+  },
+  "state": "task_2",
+  "state_set": "eating"
+}

@@ -1,0 +1,248 @@
+{
+  "approval": {
+    "emote_motion": "unchanged from task_4-emote-loop-v1, approved 2026-11-10",
+    "motion": "candidate reviewed as a side-by-side GIF with its known weak spots listed; the maintainer replied \"都可以，接入\" on 2026-11-11",
+    "runtime_scope": "native size, placement and switching of this tier were approved 2026-09-20 on the identical base image",
+    "source_image": "pre-existing Eating Set v1 task_4 asset"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "9f0b18946eca4c7c0d27a8dbbd5f966da615867913d8e91c8454dd629de0b238"
+  },
+  "canvas": {
+    "height": 596,
+    "width": 596
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "9f0b18946eca4c7c0d27a8dbbd5f966da615867913d8e91c8454dd629de0b238"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "61832ae67cb067d80db38492692e47a1e799d2f94e295c41064bb1c1aee2ea35"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "2f965ed09c2c2f361a66bc3d90f58e36a6212c847169c14a2922ad8b7d40826d"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "efda9437b5c8e7d03379c7e5dc32bde371b2d7ad8f65a20e158b183db98d2926"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "389977a3e3ae250413f4c6a811b31c34050891ca29092fb00fc1f87656626f75"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_005.png",
+      "sha256": "58d227349ce06dd53346e90060f9d031f0e44567aedb8b675f72b26ea362fb24"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_006.png",
+      "sha256": "e4d5198392a1cf04cb9a1a31594dfa1de83d2ef491f578d4756b51e545570764"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_007.png",
+      "sha256": "9a071f87c5ee21116ffa6c378a84d67fd881a1422845f3cc1528f0b2a7fa92f6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_008.png",
+      "sha256": "2c776abfd7db7d93c21a7d748c9ac717bad993fc1f4b2d62434e7fd64da3bb71"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_009.png",
+      "sha256": "1669c782110e639dbf5655f509a081244e45fa70023612e4ca1a67f702e4dfb6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_010.png",
+      "sha256": "2a890292052db785ecb55c6f8c70a4a52e24b9738dccad1972861e6560444a88"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_011.png",
+      "sha256": "7f49cbd2f6df34fea12bf8efad394dc3db42f40d6b025a48a146c827c60748ca"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_012.png",
+      "sha256": "049a50f7cc2d1c04f02dce5c2de1ba301d7df81d4aca5587ee96ef7d2b6de052"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_013.png",
+      "sha256": "bc4b0dab2a0abb2d4c318b095d7f589a0bb771ef922d5fb92632d63aec78b330"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_014.png",
+      "sha256": "00cce483f1c0879fa5ba3dc4db88371ab79ba8647c3be344d4576adbc60fd02c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_015.png",
+      "sha256": "5da69d217f81594ef8590feeea162947ee594a41f300f377971fa30d6395071c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_016.png",
+      "sha256": "6f7b504e8df6bb485ecb669e3f8fccc2fd8eea16732863b7cfade5877c90e737"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_017.png",
+      "sha256": "d70591b71e50deef713627338d22c44c6844346836ba63c9ed2fcf272d808cdb"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_018.png",
+      "sha256": "6792605a7595af0640b20d8a8333fc3d4ec4541d7c390837499b7785412bcd15"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_019.png",
+      "sha256": "fd31eee1a29c495c110d952c538e03c80025e81e0c9586da63df6f3573fc93ce"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_020.png",
+      "sha256": "89ded1b4c6293018c88b4d1c9994038e9645381cd2ab518e61a0f3a2a58bfed6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_021.png",
+      "sha256": "fdc473826964025f3af4ed552b5c6c34e6b55ed89107e4f958c446a87be5316e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_022.png",
+      "sha256": "641810c778faffacbb4cb3c2db14f1a686d45024bb8d82ac8c8dbb80d8a248ec"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_023.png",
+      "sha256": "9f0b18946eca4c7c0d27a8dbbd5f966da615867913d8e91c8454dd629de0b238"
+    }
+  ],
+  "motion": {
+    "description": "emote symbols move as before; in addition the hands and mouth move — the noodle strand is slurped up to the lips, then she chews with puffed cheeks while the chopsticks dip back into the bowl for more",
+    "keyframe_feather_px": 8,
+    "keyframe_mask": "inside the rectangles only the blobs that really differ from the still are taken (blurred difference >= 30, grown 5 px, softened); moving emote symbols are kept out",
+    "keyframe_rectangles_exclusive": [
+      [
+        150,
+        264,
+        345,
+        336
+      ],
+      [
+        132,
+        245,
+        340,
+        356
+      ]
+    ],
+    "keyframes": {
+      "k1": {
+        "delivered_sha256": "bb8d17eb83026ea94ec03774302c29327917c2bcc654e2616c9943e6038446da",
+        "px_changed_at_160px_ge_12": 453,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "ad6991ffe398f5e1e2bc9b08102f81f63035fe84d4f0d5f16d6f488c056e4ba3",
+        "px_changed_at_160px_ge_12": 666,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      }
+    },
+    "moving_emote_layers": {
+      "heart_1": {
+        "bbox": [
+          134,
+          137,
+          176,
+          177
+        ],
+        "kind": "heart",
+        "pixels": 1141
+      },
+      "heart_2": {
+        "bbox": [
+          118,
+          220,
+          148,
+          249
+        ],
+        "kind": "heart",
+        "pixels": 622
+      }
+    },
+    "static": [
+      "everything outside the keyframe rectangles and emote layers"
+    ],
+    "timeline": [
+      "rest",
+      "rest",
+      "rest",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "rest",
+      "rest",
+      "rest",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 24,
+    "loop": true
+  },
+  "provenance": {
+    "consumer_source_sha256": "9f0b18946eca4c7c0d27a8dbbd5f966da615867913d8e91c8454dd629de0b238",
+    "gates": {
+      "changed_pixels_outside_rectangles_and_emote_regions": 0,
+      "reduced_motion_all_frames_equal_still": true
+    },
+    "harness_animation_id": "reimu_work_tier4_eating_keyframes_v1",
+    "harness_build": "build/reimu-eating-keyframes-v1",
+    "harness_plan_digest": "sha256:3c0b9592c5f976dc880742e029c62174d5cfb0a2871d050b850fe88421dcfa3a",
+    "harness_version": "0.8.0",
+    "keyframe_origin": "image-model edits of the approved still, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "pixel_policy": "only pixels inside the listed rectangles come from the image-model keyframes, feathered 8 px at the rectangle border; every other pixel is the approved still; emote layers are a lossless split of the approved image; frames 0 and 23 are the approved bytes"
+  },
+  "state": "task_4",
+  "state_set": "eating"
+}

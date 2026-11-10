@@ -9,11 +9,11 @@ def main():
     p.add_argument('--icon',type=Path,required=True)
     p.add_argument('--annoyed',type=Path,required=True,help='Reviewed transparent frown/anger-mark PNG')
     p.add_argument('--standing',type=Path,required=True,help='Approved exact standing-loop package from import_standing.py')
-    p.add_argument('--work-tier-1',type=Path,help='Visually approved exact 596px task_1 emote-loop work-eating package')
-    p.add_argument('--work-tier-2',type=Path,help='Approved exact 596px task_2 work-eating package')
-    p.add_argument('--work-tier-3',type=Path,help='Visually approved exact 596px task_3 face-loop work-eating package')
-    p.add_argument('--work-tier-4',type=Path,help='Visually approved exact 596px task_4 face-loop work-eating package')
-    p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 face-loop work-eating package')
+    p.add_argument('--work-tier-1',type=Path,help='Visually approved exact 596px task_1 eating-keyframes work-eating package')
+    p.add_argument('--work-tier-2',type=Path,help='Visually approved exact 596px task_2 eating-keyframes work-eating package')
+    p.add_argument('--work-tier-3',type=Path,help='Visually approved exact 596px task_3 eating-keyframes work-eating package')
+    p.add_argument('--work-tier-4',type=Path,help='Visually approved exact 596px task_4 eating-keyframes work-eating package')
+    p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 eating-keyframes work-eating package')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--slouch',type=Path,help='Reviewed optional double-cheek package')
     p.add_argument('--sleep',type=Path,help='Selected static sleep package, preview only')
@@ -35,7 +35,7 @@ def main():
     if a.work_tier_1:
         tier1=a.work_tier_1.resolve()
         assert tier1 not in app.parents and app not in tier1.parents
-        expected_tier1_manifest='0954274f13246c8934070b9df0662202ea358774e8228a711b5208a1898672ee'
+        expected_tier1_manifest='93cc28dd3dd1ff481d0534ded79462bddbe7cf00990c5a92f807e295fa461689'
         assert sha(tier1/'source.json')==expected_tier1_manifest, 'Unreviewed task_1 manifest'
         tm=json.loads((tier1/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
@@ -51,7 +51,7 @@ def main():
     if a.work_tier_2:
         tier2=a.work_tier_2.resolve()
         assert tier2 not in app.parents and app not in tier2.parents
-        expected_tier2_manifest='81aa07c5503150f634a0b6e267f9621147f6f6a275e25b79b6c41e7ef1d447de'
+        expected_tier2_manifest='a378809c6be6175c11ea1f8affb5e8bd09a9e3f061e6bdad106c7233574fec46'
         assert sha(tier2/'source.json')==expected_tier2_manifest, 'Unreviewed task_2 manifest'
         tm=json.loads((tier2/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
@@ -59,7 +59,7 @@ def main():
         assert tm['canvas']=={'width':596,'height':596}
         assert tm['playback']=={'fps':10,'frame_count':16,'loop':True}
         assert tm['base']=={'file':'base.png','sha256':'0251947e0ca94f0ba0fa4b724d37fac242c86ba4de9591bb558c226ad4904cfe'}
-        assert len(tm['frames'])==16
+        assert len(tm['frames'])==16 and sha(tier2/'base.png')==tm['base']['sha256']
         for i,record in enumerate(tm['frames']):
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(tier2/record['file'])==record['sha256']
@@ -67,7 +67,7 @@ def main():
     if a.work_tier_3:
         tier3=a.work_tier_3.resolve()
         assert tier3 not in app.parents and app not in tier3.parents
-        expected_tier3_manifest='60c219c019ef8931b8cfeb2acd6e24cd60c9d64beaf678cd12a00a35a4211b1c'
+        expected_tier3_manifest='bde3db8fb4a26fcacd2cf23b9f880542f00747c5bff937680c9cf3e156409d95'
         assert sha(tier3/'source.json')==expected_tier3_manifest, 'Unreviewed task_3 manifest'
         tm=json.loads((tier3/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
@@ -83,7 +83,7 @@ def main():
     if a.work_tier_4:
         tier4=a.work_tier_4.resolve()
         assert tier4 not in app.parents and app not in tier4.parents
-        expected_tier4_manifest='7c1406a5fc5150832a031c15a6b28bfc93a0115e5bdda0d186cd88b3764dec80'
+        expected_tier4_manifest='88e3b6f3fb5a67089efbe02d1b59d2d5f2dde5474ee6d9dc1b584b25b474260a'
         assert sha(tier4/'source.json')==expected_tier4_manifest, 'Unreviewed task_4 manifest'
         tm=json.loads((tier4/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
@@ -99,7 +99,7 @@ def main():
     if a.work_tier_5:
         tier5=a.work_tier_5.resolve()
         assert tier5 not in app.parents and app not in tier5.parents
-        expected_tier5_manifest='aea015ac5490daaaf616abe18afcb061a5cbbd661245207bf81098059cc74192'
+        expected_tier5_manifest='b032d715f96a6e9790c25233d0e9ad39d9fa5107492510c5ca78bcf42e1e22bf'
         assert sha(tier5/'source.json')==expected_tier5_manifest, 'Unreviewed task_5 manifest'
         tm=json.loads((tier5/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
@@ -147,7 +147,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.17','19') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.19','21') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',

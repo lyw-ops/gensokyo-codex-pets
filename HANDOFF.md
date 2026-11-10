@@ -1,5 +1,25 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 Tier1/2/4/5 吃饭关键帧接入，已安装 1.19 / build 21
+
+用户看过 Harness 的四档候选动图后回复「都可以，接入」。新增 `pets/reimu/animations/eating/sources/task_{1,2,4,5}-eating-keyframes-v1/`，
+做法与 `task_3-eating-keyframes-v1` 相同（图像模型关键帧，只采用实测范围内真正变化的像素，其余等于批准静帧，首末帧是批准静帧原始字节）；
+Tier2 保持 16 帧 / 1.6 秒，其余 24 帧。`build.py` 四档改钉并升到 1.19 / build 21，`scripts/check-repository.sh` 增加对应门禁；Swift 源码未变。
+`task_1-emote-loop-v1`、`task_2-chew-v9`、`task_{3,4,5}-face-loop-v1` 保留为来源记录；网页运行时的 task_2 仍用 chew-v9。
+行为 217 项、原生 37 项及各档位检查、仓库门禁通过，已替换安装 1.18。记录见 Harness
+`docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md`。用户于 2026-11-11 要求提交并推送，随本提交发布。
+
+
+## 2026-11-10 Tier3 吃饭关键帧接入，已安装 1.18 / build 20
+
+用户看过 Harness 的 Tier3 试点动图后回复「可以，继续」。新增 `pets/reimu/animations/eating/sources/task_3-eating-keyframes-v1/`：
+筷子夹饭送到嘴边并张嘴，再放回碗沿、闭嘴鼓腮，手和嘴第一次真的在动；24 帧 / 10 fps，首末帧是批准静帧原始字节。
+两个姿态是图像模型对批准静帧的改图，只采用实测矩形内的像素（羽化 8 px），其余逐像素等于批准静帧。
+`build.py` 把 Tier3 改钉到新清单并升到 1.18 / build 20，`scripts/check-repository.sh` 增加对应门禁；Swift 源码未变。
+行为 217 项、原生 37 项及各档位检查、仓库门禁通过，已替换安装 1.17。Tier1/2/4/5 的候选循环在 Harness 侧等待用户确认，未进入本仓库。
+记录见 Harness `docs/decisions/2026-11-10-reimu-eating-keyframes-tier3-runtime.md`。与 2026-11-11 的四档一起发布。
+
+
 ## 2026-11-10 Tier3/4/5 脸部动作接入，已安装 1.17 / build 19（未提交）
 
 用户看过 Harness 候选动图后回复「接入这三个」。新增 `pets/reimu/animations/eating/sources/task_{3,4,5}-face-loop-v1/`：
