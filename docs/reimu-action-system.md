@@ -6,7 +6,7 @@ Status: **Behavior specification with a partially implemented native runtime. Cu
 
 The maintainer reaffirmed the project's original central metaphor: **when Codex is
 actively working, Reimu is eating**. The number of concurrently active tasks selects
-the eating presentation through `ReimuFoodTier = min(activeTaskCount, 5)`. This
+the eating presentation through `ReimuFoodTier = min(max(activeTaskCount, 0), 5)`. This
 supersedes any later wording that treated working as neutral standing or made eating
 only an idle activity. It does not make eating the source of task truth: the observer
 and task card remain authoritative, and animation never creates or changes work.
@@ -33,13 +33,15 @@ and steam in the concept sheet are optional mood cues, not mandatory detached sp
 effects; prefer face, pose, timing, and meal richness at actual pet size.
 
 Current native coverage is deliberately narrower than this complete design. Tier 2 has
-the approved 16-frame exact chew loop. Tier 3 has a separate native identity backed by
-the byte-exact existing Eating Set v1 still; the user approved its native size and pose
-on 2026-09-20, so production-identity packaging is allowed. Because no reviewed
-multi-frame or layered tier-3 source exists, it is still a static hold and is not an
-animation-completion claim. Tiers 1, 4, and 5 remain explicit standing fallbacks. A
-damaged optional tier package degrades only that tier, and no tier may borrow another
-tier's artwork.
+the approved 16-frame exact chew loop. Tiers 1, 3, 4, and 5 have separate native
+identities backed by byte-exact existing Eating Set v1 stills; their native size,
+placement, static hold, and demonstrated switching were approved on 2026-09-20.
+Since 2026-11-10 each of those four tiers plays a 24-frame, 10 fps emote loop built by
+splitting its approved still losslessly into detached alpha components: only the sweat
+drops, steam, hearts, and sparkles move, and frames 0 and 23 are the approved bytes. The
+character, food, table, and tatami never move, so none is an eating-animation claim. A damaged optional
+tier package degrades only that tier to standing, and no tier may borrow another tier's
+artwork.
 
 Eating an onigiri also remains a separate idle behavior:
 
@@ -51,7 +53,7 @@ Eating an onigiri also remains a separate idle behavior:
   same core clip with `idle_onigiri`, but the trigger, cooldown, logging, and interruption
   reason remain distinct.
 - Neither action changes `activeTaskCount`. If real work begins during an idle snack,
-  the runtime changes to `work_eating[min(activeTaskCount, 5)]` at the nearest safe
+  the runtime changes to `work_eating[min(max(activeTaskCount, 0), 5)]` at the nearest safe
   frame; no snack or work action is queued for replay.
 
 Dragging has its own native action and artwork. `drag_float` means **caught and held by
@@ -78,7 +80,7 @@ The intended presentation selector is therefore:
 failed / critical state  -> fail_fumble
 pointer held             -> drag_float -> drag_land -> latest base
 explicit user action     -> click reaction or feed_onigiri -> latest base
-working                  -> work_eating[min(activeTaskCount, 5)]
+working                  -> work_eating[min(max(activeTaskCount, 0), 5)]
 idle                     -> idle base + eligible autonomous actions, including idle_onigiri
 ```
 
@@ -101,7 +103,7 @@ filename inference is used.
 
 This is deliberately partial coverage:
 
-- `ReimuFoodTier` remains `min(activeTaskCount, 5)`, while the uncapped observed count
+- `ReimuFoodTier` remains `min(max(activeTaskCount, 0), 5)`, while the uncapped observed count
   remains in `WorkStatus` and the status card. Animation never writes task truth.
 - counts above five cap at tier 5 and select the same `work_eating_task_5` identity; there
   is no distributed second threshold for either exact count one or the capped tier.
@@ -120,13 +122,75 @@ build gate; it does not claim a multi-frame animation. `idle_onigiri`, `drag_flo
 `drag_land` remain unimplemented artwork/runtime deliveries except for their previously
 documented honest fallbacks.
 
-**Transition backlog.** A later, separately gated delivery may add authored transitions
-for standing/fallback → task_2 entry, task_2 → another base exit, cross-tier composition
-changes once those tiers exist, and recovery from a transient action into the latest work
-tier. These transitions must not delay failure, needs-input, drag, click, or pause
-preemption; recovery must still read the newest observed count. The current direct switch
-remains the approved tier-2 baseline until replacement transitions pass their own source,
-technical, native visual, and consumer gates.
+## Frozen work-transition contract — 2026-09-20
+
+Harness decision
+`Spirite harness/docs/decisions/2026-09-20-reimu-work-transitions-spec.md` freezes the
+specification for a later, separately gated transition delivery. It makes no
+artwork or runtime-implementation claim. The current direct switch remains the
+approved behavior whenever a directed transition resource is absent or invalid.
+
+The logical route matrix has 30 directed identities:
+
+- `standing_to_tier_1` through `standing_to_tier_5`;
+- `tier_1_to_standing` through `tier_5_to_standing`;
+- every ordered `tier_i_to_tier_j` pair for `i != j`.
+
+These are route identities, not implemented FSM nodes. Two identities may share
+art only when their start and end pixels, endpoint digests, placement, uniform
+scale, support line, direction, timing, cancel points, and reduced-motion
+destination all match and native visual approval covers each route. No current
+cross-tier sharing is pre-approved. Runtime controller code may be shared, but
+the route matrix must not duplicate count logic:
+`ReimuFoodTier = min(max(activeTaskCount, 0), 5)` remains the only mapping
+boundary.
+
+For a future valid route, ordinary departure from animated Tier 2 waits for the
+next 1.6-second loop boundary before re-reading the latest target and deciding
+whether to enter a transition. Static Tiers 1/3/4/5 add no artificial wait.
+Failure, `needs_input`, click, drag, pause, suspension, and other higher-priority
+events preempt immediately. An ordinary target change during a transition is
+handled at the next frame boundary: the old target is discarded, the newest
+observation is read, and no obsolete route is queued or resumed. Interaction
+recovery likewise resolves the latest base and tier; it may reuse an entry clip
+only when the interaction's actual terminal pose exactly equals that clip's
+declared start endpoint.
+
+Reduced motion bypasses dynamic transitions and selects the target tier's frame
+0 (or the approved standing open pose). A missing file, load failure, manifest
+identity change, endpoint mismatch, or frame-digest mismatch disables only that
+directed route and falls back to the current direct switch. It must not disable
+any Tier 1–5 package, standing, manual feeding, slouch, click reaction, drag,
+waiting, or failure behavior.
+
+Approved standing, Tier 1–5, and Tier 2 frames are immutable endpoints. A true
+character transition requires newly supplied and approved original poses or
+explicit layers in an independent digest-pinned manifest. Moving, rotating,
+scaling, shaking, translating, or cross-dissolving the whole character/table/
+food/tatami image is not authored character motion. A plain cut or fade may be
+labelled only as a display-layer bridge. All future transition frames use a
+596×596 RGBA reference canvas, explicit uniform scale and native support-line
+binding, ordered frame digests, `loop: false`, endpoint bindings, provenance,
+and a target-representative-frame reduced-motion declaration. First and last
+frames are pixel-equal to deterministic 596×596 endpoint receipts by default;
+any transition-only endpoint exception needs separate digest-bound native visual
+approval and does not replace an approved endpoint.
+
+The first recommended implementation slice is `standing_to_tier_2`: 6–9 newly
+authored frames at 12 fps (500–750 ms), ending exactly on approved Tier 2 frame
+0 before its existing 10 fps loop starts. `tier_2_to_standing` follows as the
+next slice to exercise normal departure at the safe loop boundary. No such
+source frames, transition manifests, native nodes, or previews exist yet.
+
+The first artwork attempt on 2026-09-20 did not change that status. Two
+complete-scene generations had non-transparent gradient backgrounds and
+cell-to-cell scene redraw drift. An explicit-layer retry produced a usable
+fixed table/meal foreground but not a transparent six-pose character layer;
+the final background-extraction edit still contained a visible gradient. The
+attempt was stopped without importing failed art, generating a placeholder
+preview, or changing native behavior. The current direct switch remains the
+only Consumer behavior until a new transparent authored character source and
+fixed scene layers pass the frozen gates.
 
 ## Current implementation — 2026-09-16: declarative action registry and the chewing pause
 
@@ -449,7 +513,7 @@ The scheduler decides what Reimu does *on her own* while a base state holds.
 
 ## 8. Workload states and the locked emotion progression
 
-Task count maps to `ReimuFoodTier` exactly as before (`min(activeTaskCount, 5)`); the tier selects a meal composition, never a food-item count. The emotional read is locked and monotonic on both axes — happiness and meal richness:
+Task count maps to `ReimuFoodTier` exactly as before (`min(max(activeTaskCount, 0), 5)`); the tier selects a meal composition, never a food-item count. The emotional read is locked and monotonic on both axes — happiness and meal richness:
 
 | Tier | Meal | Reimu |
 | ---: | --- | --- |

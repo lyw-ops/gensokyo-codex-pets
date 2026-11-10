@@ -60,6 +60,26 @@ required_files=(
   pets/reimu/animations/eating/sources/task_1-static-v1/README.md
   pets/reimu/animations/eating/sources/task_1-static-v1/base.png
   pets/reimu/animations/eating/sources/task_1-static-v1/frames/frame_000.png
+  pets/reimu/animations/eating/sources/task_1-emote-loop-v1/source.json
+  pets/reimu/animations/eating/sources/task_1-emote-loop-v1/README.md
+  pets/reimu/animations/eating/sources/task_1-emote-loop-v1/base.png
+  pets/reimu/animations/eating/sources/task_1-emote-loop-v1/frames/frame_000.png
+  pets/reimu/animations/eating/sources/task_1-emote-loop-v1/frames/frame_023.png
+  pets/reimu/animations/eating/sources/task_3-emote-loop-v1/source.json
+  pets/reimu/animations/eating/sources/task_3-emote-loop-v1/README.md
+  pets/reimu/animations/eating/sources/task_3-emote-loop-v1/base.png
+  pets/reimu/animations/eating/sources/task_3-emote-loop-v1/frames/frame_000.png
+  pets/reimu/animations/eating/sources/task_3-emote-loop-v1/frames/frame_023.png
+  pets/reimu/animations/eating/sources/task_4-emote-loop-v1/source.json
+  pets/reimu/animations/eating/sources/task_4-emote-loop-v1/README.md
+  pets/reimu/animations/eating/sources/task_4-emote-loop-v1/base.png
+  pets/reimu/animations/eating/sources/task_4-emote-loop-v1/frames/frame_000.png
+  pets/reimu/animations/eating/sources/task_4-emote-loop-v1/frames/frame_023.png
+  pets/reimu/animations/eating/sources/task_5-emote-loop-v1/source.json
+  pets/reimu/animations/eating/sources/task_5-emote-loop-v1/README.md
+  pets/reimu/animations/eating/sources/task_5-emote-loop-v1/base.png
+  pets/reimu/animations/eating/sources/task_5-emote-loop-v1/frames/frame_000.png
+  pets/reimu/animations/eating/sources/task_5-emote-loop-v1/frames/frame_023.png
   pets/reimu/animations/eating/sources/task_2-chew-v7/source.json
   pets/reimu/animations/eating/sources/task_2-chew-v7/base.png
   pets/reimu/animations/eating/sources/task_2-chew-v9/source.json
@@ -254,6 +274,33 @@ for relative in ("base.png", "frames/frame_000.png"):
         raise SystemExit(f"task_3 static source digest mismatch: {relative}")
 if hashlib.sha256(Path("assets/reimu/eating/task_3/base.png").read_bytes()).hexdigest() != expected:
     raise SystemExit("task_3 static source drifted from the existing Eating Set asset")
+PY
+
+# Tiers 1/3/4/5 also ship a 24-frame emote loop. Only detached emote symbols move; the
+# first and last frames must be the byte-exact approved still that the static source pins.
+python3 - <<'PY'
+import hashlib, json
+from pathlib import Path
+
+sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+for tier in (1, 3, 4, 5):
+    root = Path(f"pets/reimu/animations/eating/sources/task_{tier}-emote-loop-v1")
+    manifest = json.loads((root / "source.json").read_text())
+    still = sha(Path(f"pets/reimu/animations/eating/sources/task_{tier}-static-v1/base.png"))
+    if manifest.get("state_set") != "eating" or manifest.get("state") != f"task_{tier}":
+        raise SystemExit(f"task_{tier} emote loop identity mismatch")
+    if manifest.get("playback") != {"fps": 10, "frame_count": 24, "loop": True}:
+        raise SystemExit(f"task_{tier} emote loop playback mismatch")
+    frames = manifest.get("frames", [])
+    if len(frames) != 24 or manifest["base"] != {"file": "base.png", "sha256": still} or sha(root / "base.png") != still:
+        raise SystemExit(f"task_{tier} emote loop base drifted from the approved still")
+    for index, frame in enumerate(frames):
+        if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+            raise SystemExit(f"task_{tier} emote loop frame {index} declaration mismatch")
+        if sha(root / frame["file"]) != frame["sha256"]:
+            raise SystemExit(f"task_{tier} emote loop frame {index} digest mismatch")
+    if frames[0]["sha256"] != still or frames[-1]["sha256"] != still:
+        raise SystemExit(f"task_{tier} emote loop does not start and end on the approved still")
 PY
 
 node --experimental-default-type=module tools/test_app_runtime.mjs >/dev/null

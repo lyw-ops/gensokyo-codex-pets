@@ -1,4 +1,4 @@
-"""Verify the optional static task_1 native package and its fail-safe fallback."""
+"""Verify the optional emote-loop task_1 native package and its fail-safe fallback."""
 import json
 from pathlib import Path
 import shutil
@@ -23,10 +23,10 @@ def validate(root=source):
 
 
 result = validate()
-assert result["work_tier_1_frames"] == 1
-assert abs(result["work_tier_1_duration"] - 0.125) < 1e-9
+assert result["work_tier_1_frames"] == 24
+assert abs(result["work_tier_1_duration"] - 2.4) < 1e-9
 assert result["work_tier_1_reason"] == "none"
-checks.append("native loader accepts the pinned one-frame task_1 package")
+checks.append("native loader accepts the pinned 24-frame task_1 package")
 
 with tempfile.TemporaryDirectory(prefix="reimu-work-tier1-qa-") as temp:
     root = Path(temp) / "WorkEatingTier1"
@@ -34,10 +34,17 @@ with tempfile.TemporaryDirectory(prefix="reimu-work-tier1-qa-") as temp:
     (root / "frames/frame_000.png").write_bytes(b"damaged frame")
     result = validate(root)
     assert result["work_tier_1_frames"] == 1 and result["work_tier_1_reason"] != "none"
-    assert result["work_tier_2_frames"] == 16 and result["work_tier_3_frames"] == 1
-    assert result["work_tier_4_frames"] == 1 and result["work_tier_5_frames"] == 1
+    assert result["work_tier_2_frames"] == 16 and result["work_tier_3_frames"] == 24
+    assert result["work_tier_4_frames"] == 24 and result["work_tier_5_frames"] == 24
     assert result["standing_frames"] == 140 and result["frames"] == 40
     checks.append("damaged exact frame degrades only tier 1 to standing")
+
+    shutil.rmtree(root)
+    shutil.copytree(source, root)
+    (root / "frames/frame_011.png").write_bytes(b"damaged frame")
+    result = validate(root)
+    assert result["work_tier_1_frames"] == 1 and result["work_tier_1_reason"] != "none"
+    checks.append("damaged mid-loop frame degrades only tier 1 to standing")
 
     shutil.rmtree(root)
     shutil.copytree(source, root)

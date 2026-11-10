@@ -91,11 +91,11 @@ let task1 = PetBehavior(now:0)
 task1.setWorkStatus("working",activeTaskCount:1,now:0)
 check("working plus one task enters the explicit task_1 runtime identity") {
     let p=task1.presentation(now:0,availableWorkTiers:[1,2,3,4,5])
-    return p.node == "work_eating_task_1" && p.artwork == .workEatingTier1 && p.frame == 0 && !p.wantsAnimation
+    return p.node == "work_eating_task_1" && p.artwork == .workEatingTier1 && p.frame == 0 && p.wantsAnimation
 }
-check("task_1 remains an honest static hold without mutating observed task truth") {
+check("task_1 plays its 24-frame emote loop without mutating observed task truth") {
     let outputs=[0.0,0.125,1.0,10.0].map{task1.presentation(now:$0,availableWorkTiers:[1,2,3,4,5])}
-    return outputs.allSatisfy{$0.frame == 0 && !$0.wantsAnimation} && task1.base == "working" && task1.activeTaskCount == 1
+    return outputs.map{$0.frame} == [0,1,10,4] && outputs.allSatisfy{$0.wantsAnimation} && task1.base == "working" && task1.activeTaskCount == 1
 }
 check("missing task_1 runtime asset degrades explicitly to standing") {
     let p=task1.presentation(now:1.0,availableWorkTiers:[2,3,4,5])
@@ -106,11 +106,11 @@ let task3 = PetBehavior(now:0)
 task3.setWorkStatus("working",activeTaskCount:3,now:0)
 check("working plus three tasks enters the explicit task_3 runtime identity") {
     let p=task3.presentation(now:0,availableWorkTiers:[2,3])
-    return p.node == "work_eating_task_3" && p.artwork == .workEatingTier3 && p.frame == 0 && !p.wantsAnimation
+    return p.node == "work_eating_task_3" && p.artwork == .workEatingTier3 && p.frame == 0 && p.wantsAnimation
 }
-check("task_3 remains an honest static hold without mutating observed task truth") {
+check("task_3 plays its 24-frame emote loop without mutating observed task truth") {
     let outputs=[0.0,0.125,1.0,10.0].map{task3.presentation(now:$0,availableWorkTiers:[2,3])}
-    return outputs.allSatisfy{$0.frame == 0 && !$0.wantsAnimation} && task3.base == "working" && task3.activeTaskCount == 3
+    return outputs.map{$0.frame} == [0,1,10,4] && outputs.allSatisfy{$0.wantsAnimation} && task3.base == "working" && task3.activeTaskCount == 3
 }
 check("missing task_3 runtime asset degrades explicitly to standing") {
     let p=task3.presentation(now:1.0,availableWorkTiers:[2])
@@ -121,11 +121,11 @@ let task4 = PetBehavior(now:0)
 task4.setWorkStatus("working",activeTaskCount:4,now:0)
 check("working plus four tasks enters the explicit task_4 runtime identity") {
     let p=task4.presentation(now:0,availableWorkTiers:[2,3,4])
-    return p.node == "work_eating_task_4" && p.artwork == .workEatingTier4 && p.frame == 0 && !p.wantsAnimation
+    return p.node == "work_eating_task_4" && p.artwork == .workEatingTier4 && p.frame == 0 && p.wantsAnimation
 }
-check("task_4 remains an honest static hold without mutating observed task truth") {
+check("task_4 plays its 24-frame emote loop without mutating observed task truth") {
     let outputs=[0.0,0.125,1.0,10.0].map{task4.presentation(now:$0,availableWorkTiers:[2,3,4])}
-    return outputs.allSatisfy{$0.frame == 0 && !$0.wantsAnimation} && task4.base == "working" && task4.activeTaskCount == 4
+    return outputs.map{$0.frame} == [0,1,10,4] && outputs.allSatisfy{$0.wantsAnimation} && task4.base == "working" && task4.activeTaskCount == 4
 }
 check("missing task_4 runtime asset degrades explicitly to standing") {
     let p=task4.presentation(now:1.0,availableWorkTiers:[2,3])
@@ -136,11 +136,11 @@ let task5 = PetBehavior(now:0)
 task5.setWorkStatus("working",activeTaskCount:5,now:0)
 check("working plus five tasks enters the explicit capped task_5 runtime identity") {
     let p=task5.presentation(now:0,availableWorkTiers:[2,3,4,5])
-    return p.node == "work_eating_task_5" && p.artwork == .workEatingTier5 && p.frame == 0 && !p.wantsAnimation
+    return p.node == "work_eating_task_5" && p.artwork == .workEatingTier5 && p.frame == 0 && p.wantsAnimation
 }
-check("task_5 remains an honest static hold without mutating observed task truth") {
+check("task_5 plays its 24-frame emote loop without mutating observed task truth") {
     let outputs=[0.0,0.125,1.0,10.0].map{task5.presentation(now:$0,availableWorkTiers:[2,3,4,5])}
-    return outputs.allSatisfy{$0.frame == 0 && !$0.wantsAnimation} && task5.base == "working" && task5.activeTaskCount == 5
+    return outputs.map{$0.frame} == [0,1,10,4] && outputs.allSatisfy{$0.wantsAnimation} && task5.base == "working" && task5.activeTaskCount == 5
 }
 check("missing task_5 runtime asset degrades explicitly to standing") {
     let p=task5.presentation(now:1.0,availableWorkTiers:[2,3,4])
@@ -150,7 +150,7 @@ check("missing task_5 runtime asset degrades explicitly to standing") {
 let enterTier2=PetBehavior(now:0)
 enterTier2.setWorkStatus("working",activeTaskCount:1,now:0)
 enterTier2.setWorkStatus("working",activeTaskCount:2,now:1)
-check("one to two tasks can leave the static task_1 hold at once") {
+check("one to two tasks can leave the task_1 emote loop at once") {
     enterTier2.presentation(now:1.0,availableWorkTiers:[1,2,3,4,5]).artwork == .workEatingTier2
 }
 let leaveTier2=PetBehavior(now:0)
@@ -177,19 +177,19 @@ check("two to five-plus tasks finishes the current chew loop before selecting ta
 let leaveTier3=PetBehavior(now:0)
 leaveTier3.setWorkStatus("working",activeTaskCount:3,now:0)
 leaveTier3.setWorkStatus("working",activeTaskCount:2,now:0.2)
-check("three to two tasks can leave the static hold at once") {
+check("three to two tasks can leave the emote loop at once") {
     let p=leaveTier3.presentation(now:0.2,availableWorkTiers:[2,3]); return p.artwork == .workEatingTier2 && p.frame == 0
 }
 let leaveTier4=PetBehavior(now:0)
 leaveTier4.setWorkStatus("working",activeTaskCount:4,now:0)
 leaveTier4.setWorkStatus("working",activeTaskCount:3,now:0.2)
-check("four to three tasks can leave the static hold at once") {
+check("four to three tasks can leave the emote loop at once") {
     let p=leaveTier4.presentation(now:0.2,availableWorkTiers:[2,3,4]); return p.artwork == .workEatingTier3 && p.frame == 0
 }
 let leaveTier5=PetBehavior(now:0)
 leaveTier5.setWorkStatus("working",activeTaskCount:7,now:0)
 leaveTier5.setWorkStatus("working",activeTaskCount:4,now:0.2)
-check("five-plus to four tasks can leave the static hold at once") {
+check("five-plus to four tasks can leave the emote loop at once") {
     let p=leaveTier5.presentation(now:0.2,availableWorkTiers:[2,3,4,5]); return p.artwork == .workEatingTier4 && p.frame == 0
 }
 let leaveWorking=PetBehavior(now:0)

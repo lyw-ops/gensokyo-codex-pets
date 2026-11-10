@@ -1,0 +1,236 @@
+{
+  "approval": {
+    "motion": "emote-symbol loop reviewed as GIFs and approved by the maintainer on 2026-11-10 (\"可以，接入\"); the last frame was then re-timed to rest on the base",
+    "runtime_scope": "native size, placement and switching of this tier were approved 2026-09-20 on the identical base image",
+    "source_image": "pre-existing Eating Set v1 task_5 asset"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "ffd3752c4cdf333a88dc70e766dc4fbdf584662bb242365b3a3ff8a2860f8342"
+  },
+  "canvas": {
+    "height": 596,
+    "width": 596
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "ffd3752c4cdf333a88dc70e766dc4fbdf584662bb242365b3a3ff8a2860f8342"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "0c9ea5da83a35c2f4ced7b81a517af685af0b1fd1df208817c665f95fcc5fbd3"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "2784bfe7a2ac850bffaf2641acf9c28cbf7960d6812886f067a0438916f687a1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "b20116a4e3398e83c83420c60108e6660d70a668d3e53c263bce0a67078ccee4"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "a9183b3a266311887567968bffed3f18bd73bbf438dee7bd382f47cddaf3e2ff"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_005.png",
+      "sha256": "d6cbb49a5773b003b2f0c4ec894ac5bf8fae9f38f88f5132fa70a43c0eb8d5ec"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_006.png",
+      "sha256": "907d72f73c1ef04691a20ab8a3420d690a85808924c28361e620f78709fb71ee"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_007.png",
+      "sha256": "67c184652b88b2c58b0af303624aae3737d1a5e524fcbeb1a88ba9aa7ef86625"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_008.png",
+      "sha256": "22eae0a4027f0f1af44543939136e06fd86182497452f0a5a71f104f0dea1ecd"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_009.png",
+      "sha256": "342fe6596affcd7537a917a40f6146d6bbd2dffad32024f2d3bfee8b60fd2938"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_010.png",
+      "sha256": "7e1633285b66f3dcfe5abf8b003901f53c926f6d07bf74dd5c7f35bc73b33282"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_011.png",
+      "sha256": "36484b6502dfa86463dd203196c0cc51521fd494d03411ad579641a6032cfb85"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_012.png",
+      "sha256": "2e07e67bb364ff2501a99c9e939cc0c63744e7f9173324ef5a56c767be69fcec"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_013.png",
+      "sha256": "98b28e11b12ef9821e8015bfc01bf8cddf7af5ac2aff929486384fe975f162bb"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_014.png",
+      "sha256": "dd968009c678f2828159f05627cc99916cfa7af7d47095dcb1f8f7022df23582"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_015.png",
+      "sha256": "8d00c0599c5e64386b54174d390d43162fa325746f8e5f20a8e9015934bdc9aa"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_016.png",
+      "sha256": "bc1871932fbd9919b9b71417dae54d9e9aa546377fb35767674c918105f9d746"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_017.png",
+      "sha256": "0d97f43a6a290d106b762b23335b0c5475793da2bf369381bf8e3bc3d2162943"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_018.png",
+      "sha256": "f4d3b41fed9dbfaa6ae00aaf433801dfdcb8728121eb4054e8e8791af9e23c5a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_019.png",
+      "sha256": "3f2210b86765ec99eb8472105b7c1540a4504f7358e4074c0b95f937fe57bf03"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_020.png",
+      "sha256": "49760653b5f34b9bf1e33a3cf3a0e003ff1728d380e1fc162ce940b69bcd6778"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_021.png",
+      "sha256": "66644fd08dbe46e68f9c8847e25924857701cc7c1ce5b42f746c8d77abcc23fa"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_022.png",
+      "sha256": "cf0949755a261a5446e820c715ab77918f24b337e79a6838033ad5b902efc169"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_023.png",
+      "sha256": "ffd3752c4cdf333a88dc70e766dc4fbdf584662bb242365b3a3ff8a2860f8342"
+    }
+  ],
+  "motion": {
+    "description": "only the detached emote symbols move (sweat drops, hearts, sparkles); this is not a chewing or eating animation",
+    "moving_layers": {
+      "drop_1": {
+        "bbox": [
+          476,
+          164,
+          499,
+          178
+        ],
+        "kind": "drop",
+        "pixels": 242
+      },
+      "drop_2": {
+        "bbox": [
+          481,
+          185,
+          501,
+          198
+        ],
+        "kind": "drop",
+        "pixels": 181
+      },
+      "heart_1": {
+        "bbox": [
+          153,
+          100,
+          183,
+          126
+        ],
+        "kind": "heart",
+        "pixels": 551
+      },
+      "heart_2": {
+        "bbox": [
+          157,
+          132,
+          177,
+          151
+        ],
+        "kind": "heart",
+        "pixels": 258
+      },
+      "sparkle_1": {
+        "bbox": [
+          478,
+          257,
+          504,
+          287
+        ],
+        "kind": "sparkle",
+        "pixels": 307
+      },
+      "sparkle_2": {
+        "bbox": [
+          116,
+          256,
+          142,
+          287
+        ],
+        "kind": "sparkle",
+        "pixels": 299
+      },
+      "sparkle_3": {
+        "bbox": [
+          118,
+          180,
+          143,
+          211
+        ],
+        "kind": "sparkle",
+        "pixels": 295
+      }
+    },
+    "static": [
+      "character",
+      "food",
+      "table",
+      "tatami",
+      "expression"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 24,
+    "loop": true
+  },
+  "provenance": {
+    "consumer_source_sha256": "ffd3752c4cdf333a88dc70e766dc4fbdf584662bb242365b3a3ff8a2860f8342",
+    "harness_animation_id": "reimu_work_tier5_emote_loop_v2",
+    "harness_build": "build/reimu-tier-emote-loops-v2",
+    "harness_plan_digest": "sha256:930ffa18a7b10ceaa954bb4d23049630d77d66a5444aa44d2192d06f1027a39d",
+    "harness_version": "0.8.0",
+    "pixel_policy": "lossless split of the approved 596x596 image into detached alpha components; no repaint, no resampling of the base; frames 0 and 23 are the approved bytes"
+  },
+  "state": "task_5",
+  "state_set": "eating"
+}

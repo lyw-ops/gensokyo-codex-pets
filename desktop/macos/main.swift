@@ -160,13 +160,14 @@ struct ClipSpec {
                  supportEdge: 582.0 / 688.0,
                  frameFile: { index in String(format: "frames/frame_%03d.png", index) }),
     ] + (Bundle.main.object(forInfoDictionaryKey:"PetWorkTier1ManifestSHA256") == nil ? [] : [
-        // Tier 1 is one immutable Eating Set drawing. Keep the onigiri/table/tatami
-        // scene as an honest still instead of moving the flattened canvas.
+        // Tiers 1/3/4/5 play a 24-frame emote loop: the approved drawing was split losslessly
+        // into detached alpha components and only those symbols move. The character, food,
+        // table and tatami stay one static layer; frames 0 and 23 are the approved bytes.
         ClipSpec(artwork:.workEatingTier1,directory:"WorkEatingTier1",option:"--work-tier-1-root",
-                 side:596,frameCount:1,fps:8,stateSet:"eating",state:"task_1",
+                 side:596,frameCount:24,fps:10,stateSet:"eating",state:"task_1",
                  baseKey:"PetWorkTier1BaseSHA256",manifestKey:"PetWorkTier1ManifestSHA256",
                  placement:.full,supportEdge:586.0/596,
-                 frameFile:{ _ in "frames/frame_000.png" })
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetWorkTier2ManifestSHA256") == nil ? [] : [
         // This is the reviewed task_2 exact-frame source, not the generic/manual eating clip.
         // Its explicit runtime identity prevents any other task count from selecting it.
@@ -183,29 +184,24 @@ struct ClipSpec {
                  placement:.supportAligned(scale:0.86,xFraction:0.07),supportEdge:568.0/596,
                  frameFile:{ (128...132).contains($0) ? "poses/closed.png" : "base.png" })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetWorkTier3ManifestSHA256") == nil ? [] : [
-        // Tier 3 currently has one reviewed Eating Set drawing. Keep it an honest still;
-        // do not move the flattened table or tatami to manufacture motion.
         ClipSpec(artwork:.workEatingTier3,directory:"WorkEatingTier3",option:"--work-tier-3-root",
-                 side:596,frameCount:1,fps:8,stateSet:"eating",state:"task_3",
+                 side:596,frameCount:24,fps:10,stateSet:"eating",state:"task_3",
                  baseKey:"PetWorkTier3BaseSHA256",manifestKey:"PetWorkTier3ManifestSHA256",
                  placement:.full,supportEdge:585.0/596,
-                 frameFile:{ _ in "frames/frame_000.png" })
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetWorkTier4ManifestSHA256") == nil ? [] : [
-        // Tier 4 is also one immutable Eating Set drawing. It stays a static native hold;
-        // the flattened ramen/table/tatami scene must never be moved to imitate chewing.
         ClipSpec(artwork:.workEatingTier4,directory:"WorkEatingTier4",option:"--work-tier-4-root",
-                 side:596,frameCount:1,fps:8,stateSet:"eating",state:"task_4",
+                 side:596,frameCount:24,fps:10,stateSet:"eating",state:"task_4",
                  baseKey:"PetWorkTier4BaseSHA256",manifestKey:"PetWorkTier4ManifestSHA256",
                  placement:.full,supportEdge:586.0/596,
-                 frameFile:{ _ in "frames/frame_000.png" })
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetWorkTier5ManifestSHA256") == nil ? [] : [
-        // Tier 5 is the capped five-or-more presentation and an immutable static hold.
-        // Never move the flattened feast/table/tatami scene to imitate animation.
+        // Tier 5 is the capped five-or-more presentation.
         ClipSpec(artwork:.workEatingTier5,directory:"WorkEatingTier5",option:"--work-tier-5-root",
-                 side:596,frameCount:1,fps:8,stateSet:"eating",state:"task_5",
+                 side:596,frameCount:24,fps:10,stateSet:"eating",state:"task_5",
                  baseKey:"PetWorkTier5BaseSHA256",manifestKey:"PetWorkTier5ManifestSHA256",
                  placement:.full,supportEdge:586.0/596,
-                 frameFile:{ _ in "frames/frame_000.png" })
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetSleepManifestSHA256") == nil ? [] : [
         ClipSpec(artwork:.sleeping,directory:"Sleep",option:"--sleep-root",
                  side:1254,frameCount:sleepChainPreview ? 5 : 1,fps:sleepChainPreview ? 5 : 1,
@@ -790,19 +786,19 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                         "站姿时间轴失败"); checks.append("approved standing blink timing")
             if clips.contains(.workEatingTier1) {
                 let tier1 = clips[.workEatingTier1]
-                try require(tier1.fallback == nil && tier1.images.count == 1 && abs(tier1.total - 0.125) < 0.00001,
-                            "task_1 静态素材加载失败")
+                try require(tier1.fallback == nil && tier1.images.count == 24 && abs(tier1.total - 2.4) < 0.00001,
+                            "task_1 循环素材加载失败")
                 let work = PetBehavior(now:0); work.setWorkStatus("working",activeTaskCount:1,now:0)
                 let full = work.presentation(now:0.4,availableWorkTiers:[1,2,3,4,5])
-                try require(full.artwork == .workEatingTier1 && full.frame == 0 && !full.wantsAnimation && image(for:full) === tier1.images[0],
-                            "working + 1 未选择 task_1 静态帧")
+                try require(full.artwork == .workEatingTier1 && full.frame == 4 && full.wantsAnimation && image(for:full) === tier1.images[4],
+                            "working + 1 未选择 task_1 循环帧")
                 let reducedWork = work.presentation(now:0.9,motionAllowed:false,availableWorkTiers:[1,2,3,4,5])
                 try require(reducedWork.artwork == .workEatingTier1 && reducedWork.frame == 0 && !reducedWork.wantsAnimation,
                             "task_1 减弱动态未保持声明代表帧")
                 let degraded = work.presentation(now:1.0,availableWorkTiers:[2,3,4,5])
                 try require(degraded.artwork == .standing && degraded.node == "work_fallback_tier_1",
                             "task_1 缺失时未安全降级")
-                checks.append("task_1 native identity, static frame selection, reduced motion and safe fallback")
+                checks.append("task_1 native identity, emote-loop frame selection, reduced motion and safe fallback")
             }
             if clips.contains(.workEatingTier2) {
                 let tier2 = clips[.workEatingTier2]
@@ -822,51 +818,51 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
             if clips.contains(.workEatingTier3) {
                 let tier3 = clips[.workEatingTier3]
-                try require(tier3.fallback == nil && tier3.images.count == 1 && abs(tier3.total - 0.125) < 0.00001,
-                            "task_3 静态素材加载失败")
+                try require(tier3.fallback == nil && tier3.images.count == 24 && abs(tier3.total - 2.4) < 0.00001,
+                            "task_3 循环素材加载失败")
                 let work = PetBehavior(now:0); work.setWorkStatus("working",activeTaskCount:3,now:0)
                 let full = work.presentation(now:0.4,availableWorkTiers:[2,3])
-                try require(full.artwork == .workEatingTier3 && full.frame == 0 && !full.wantsAnimation && image(for:full) === tier3.images[0],
-                            "working + 3 未选择 task_3 静态帧")
+                try require(full.artwork == .workEatingTier3 && full.frame == 4 && full.wantsAnimation && image(for:full) === tier3.images[4],
+                            "working + 3 未选择 task_3 循环帧")
                 let reducedWork = work.presentation(now:0.9,motionAllowed:false,availableWorkTiers:[2,3])
                 try require(reducedWork.artwork == .workEatingTier3 && reducedWork.frame == 0 && !reducedWork.wantsAnimation,
                             "task_3 减弱动态未保持声明代表帧")
                 let degraded = work.presentation(now:1.0,availableWorkTiers:[2])
                 try require(degraded.artwork == .standing && degraded.node == "work_fallback_tier_3",
                             "task_3 缺失时未安全降级")
-                checks.append("task_3 native identity, static frame selection, reduced motion and safe fallback")
+                checks.append("task_3 native identity, emote-loop frame selection, reduced motion and safe fallback")
             }
             if clips.contains(.workEatingTier4) {
                 let tier4 = clips[.workEatingTier4]
-                try require(tier4.fallback == nil && tier4.images.count == 1 && abs(tier4.total - 0.125) < 0.00001,
-                            "task_4 静态素材加载失败")
+                try require(tier4.fallback == nil && tier4.images.count == 24 && abs(tier4.total - 2.4) < 0.00001,
+                            "task_4 循环素材加载失败")
                 let work = PetBehavior(now:0); work.setWorkStatus("working",activeTaskCount:4,now:0)
                 let full = work.presentation(now:0.4,availableWorkTiers:[2,3,4])
-                try require(full.artwork == .workEatingTier4 && full.frame == 0 && !full.wantsAnimation && image(for:full) === tier4.images[0],
-                            "working + 4 未选择 task_4 静态帧")
+                try require(full.artwork == .workEatingTier4 && full.frame == 4 && full.wantsAnimation && image(for:full) === tier4.images[4],
+                            "working + 4 未选择 task_4 循环帧")
                 let reducedWork = work.presentation(now:0.9,motionAllowed:false,availableWorkTiers:[2,3,4])
                 try require(reducedWork.artwork == .workEatingTier4 && reducedWork.frame == 0 && !reducedWork.wantsAnimation,
                             "task_4 减弱动态未保持声明代表帧")
                 let degraded = work.presentation(now:1.0,availableWorkTiers:[2,3])
                 try require(degraded.artwork == .standing && degraded.node == "work_fallback_tier_4",
                             "task_4 缺失时未安全降级")
-                checks.append("task_4 native identity, static frame selection, reduced motion and safe fallback")
+                checks.append("task_4 native identity, emote-loop frame selection, reduced motion and safe fallback")
             }
             if clips.contains(.workEatingTier5) {
                 let tier5 = clips[.workEatingTier5]
-                try require(tier5.fallback == nil && tier5.images.count == 1 && abs(tier5.total - 0.125) < 0.00001,
-                            "task_5 静态素材加载失败")
+                try require(tier5.fallback == nil && tier5.images.count == 24 && abs(tier5.total - 2.4) < 0.00001,
+                            "task_5 循环素材加载失败")
                 let work = PetBehavior(now:0); work.setWorkStatus("working",activeTaskCount:9,now:0)
                 let full = work.presentation(now:0.4,availableWorkTiers:[2,3,4,5])
-                try require(full.artwork == .workEatingTier5 && full.frame == 0 && !full.wantsAnimation && image(for:full) === tier5.images[0],
-                            "working + 5以上 未选择 task_5 静态帧")
+                try require(full.artwork == .workEatingTier5 && full.frame == 4 && full.wantsAnimation && image(for:full) === tier5.images[4],
+                            "working + 5以上 未选择 task_5 循环帧")
                 let reducedWork = work.presentation(now:0.9,motionAllowed:false,availableWorkTiers:[2,3,4,5])
                 try require(reducedWork.artwork == .workEatingTier5 && reducedWork.frame == 0 && !reducedWork.wantsAnimation,
                             "task_5 减弱动态未保持声明代表帧")
                 let degraded = work.presentation(now:1.0,availableWorkTiers:[2,3,4])
                 try require(degraded.artwork == .standing && degraded.node == "work_fallback_tier_5",
                             "task_5 缺失时未安全降级")
-                checks.append("task_5 native identity, capped count selection, static frame, reduced motion and safe fallback")
+                checks.append("task_5 native identity, capped count selection, emote-loop frame, reduced motion and safe fallback")
             }
             try require(reaction.image != nil && reaction.failure == nil, "生气表情加载失败")
             let model = PetBehavior(now:0); model.setBase("working",now:0)

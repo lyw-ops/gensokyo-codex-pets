@@ -1,5 +1,75 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-10 Tier1/3/4/5 表情符号循环接入，已安装 1.14 / build 16（未提交）
+
+用户看过 Harness 审阅动图后回复「可以，接入」。四个原本一帧静态保持的工作档位现在播放
+24 帧 / 10 fps / 2.4 秒循环：批准静帧按 alpha 连通域无损拆出独立符号（汗滴、热气、爱心、星星），
+只有这些符号在动，角色、食物、桌子、榻榻米是同一个静止层。第 0 帧与第 23 帧是批准静帧的原始字节，
+所以减弱动态和每次档位切换看到的仍是批准画面。这不是吃饭动作，嘴、手、筷子都没动。
+
+新增 `pets/reimu/animations/eating/sources/task_{1,3,4,5}-emote-loop-v1/`，旧 `static-v1` 包保留。
+`build.py` 改钉四个新清单并升到 1.14 / build 16；`main.swift` 与 `PetBehavior.swift` 让四档按
+`Int(t × 10) % 24` 取帧；`workLoopDuration` 对四档仍为 0，档位切换、抢占、最新数量恢复规则未改。
+行为 198 项、原生 37 项、状态 31 项、Tier1/3/4/5 各 5 项（各新增一项循环中段帧损坏降级）、Tier2 4 项、
+仓库门禁全部通过。已替换安装 1.13；回退包在 Harness `build/reimu-1.14-install-20261110/`。
+完整记录见 Harness `docs/decisions/2026-11-10-reimu-tier-emote-loops-runtime.md`。没有 commit 或 push。
+
+
+## 2026-09-20 standing → Tier2 终点接缝实验失败，Consumer继续不接入
+
+Harness完成了一次最多6次调用的AI-only终点接缝实验，实际使用5次：三张坐姿角色尝试、
+一张新榻榻米、一张新桌餐。角色身份可识别，但三次都未通过严格的低alpha脱离组件门；榻榻米
+触底裁切；桌餐桌体/桌腿几何与批准Tier2仍有明显差异。因三层未分别通过，没有合成596候选，
+也没有review-sheet、seam GIF、overlay或diff占位输出。
+
+Consumer未新增`work_transitions`资源、导入工具、Swift路由或测试；现有直接切换、
+`PetBehavior.foodTier`、Tier1–5、provider状态和生产安装均未修改。实验记录见Harness
+`docs/decisions/2026-09-20-reimu-standing-tier2-seam-feasibility-failed.md`及忽略目录
+`build/reimu-standing-tier2-seam-feasibility-v1/`。结论是先解决三层原稿透明度与终点几何，
+再重做终点实验，不进入pose 1–5或完整过渡制作。没有commit或push。
+
+## 2026-09-20 standing → Tier2 entry 生成尝试未通过，Consumer保持未接入
+
+首个`standing_to_tier_2`垂直切片按冻结规格开始素材制作，但完整场景生成两次都出现非透明渐变
+背景与桌/榻榻米/餐点逐格重绘漂移。改用显式分层后，固定桌餐前景层可生成，六姿态角色层及最后
+一次背景提取仍带可见渐变，不能作为透明角色层。因此按硬门停止，没有把失败图、本地抠图、整图
+变换、fade、光流、morph、历史cut像素或静态占位导入Consumer。
+
+Harness已确定性派生596 standing端点回执，SHA-256为
+`02a087e34141aed4f65cb07a006f7275fadaf4aacb034f69c7aea598202a25b0`；standing源/manifest与
+Tier2 frame0/source manifest四个冻结摘要前后完全不变。失败记录见Harness
+`docs/decisions/2026-09-20-reimu-standing-tier2-entry-generation-blocked.md`及忽略目录
+`build/reimu-work-transition-standing-to-tier2-v1/failure-report.json`。
+
+本仓未新增`work_transitions`素材包、manifest、导入工具、测试或Swift路由；现有直接切换、
+`PetBehavior.foodTier`、Tier1–5、手动吃饭、托腮和交互均未修改。没有原生预览、生产接入、安装、
+commit或push。下一轮只有在获得真实透明的六姿态角色原稿/显式层及固定场景层后才能继续。
+
+## 2026-09-20 工作档位过渡规格冻结（仅 specification ready）
+
+Harness决定记录`Spirite harness/docs/decisions/2026-09-20-reimu-work-transitions-spec.md`已冻结
+`REIMU-WORK-TRANSITIONS-001`的路由矩阵、时序/抢占、素材、测试和原生预览合同。
+本轮fetch后Consumer `c2684cc3fecbdfbe0ae238a13f8e22fef333295d`与`origin/main`一致，
+工作区在起草前干净。重读实际manifest仍是Tier2 16帧/10 fps/1.6秒循环，
+Tier1/3/4/5各一帧125 ms静态保持；唯一数量映射仍是
+`ReimuFoodTier = min(max(activeTaskCount, 0), 5)`。
+
+未来有5个standing/fallback进入、5个离开和20个有向跨档逻辑身份，但不因此
+伪造30个已实现节点。资源共享必须由起止像素、摘要、摆放、缩放、支撑线、方向与
+时序兼容性证明，当前没有预批准的跨路由素材共享。Tier2普通离开在有效过渡存在时
+等1.6秒安全边界，静态档不等待；高优先级事件立即抢占，恢复只读最新观察。
+reduced motion直接选目标代表帧，任何单路资源错误只退回现有直接切换。
+
+真实角色过渡必须使用之后单独创作/提供并批准的原始姿态或分层，以596×596 RGBA、
+统一等比缩放和原生支撑线生成独立摘要包。整图摇动、旋转、缩放、平移或交叉溶解
+不得冒充角色动作；cut/fade只能诚实标为显示层衔接。首个建议切片是
+`standing_to_tier_2`：未来新创作6–9帧、12 fps、500–750 ms的单次动作，末帧精确交给
+Tier2 frame 0。下一切片才是`tier_2_to_standing`。
+
+本轮没有图片、过渡manifest、Swift节点、原生预览或App，也没有安装、commit或push。
+implementation、technical、visual、consumer仍pending，publication仍unpublished；现有直接切换
+和Tier1–5行为不变。
+
 ## 2026-09-20 task_1 原生静态切片源码收口（未安装）
 
 用户查看Harness `build/reimu-tier1-runtime-v1/runtime-preview/runtime-review.gif`、

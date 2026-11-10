@@ -9,11 +9,11 @@ def main():
     p.add_argument('--icon',type=Path,required=True)
     p.add_argument('--annoyed',type=Path,required=True,help='Reviewed transparent frown/anger-mark PNG')
     p.add_argument('--standing',type=Path,required=True,help='Approved exact standing-loop package from import_standing.py')
-    p.add_argument('--work-tier-1',type=Path,help='Visually approved exact 596px task_1 static work-eating package')
+    p.add_argument('--work-tier-1',type=Path,help='Visually approved exact 596px task_1 emote-loop work-eating package')
     p.add_argument('--work-tier-2',type=Path,help='Approved exact 596px task_2 work-eating package')
-    p.add_argument('--work-tier-3',type=Path,help='Visually approved exact 596px task_3 static work-eating package')
-    p.add_argument('--work-tier-4',type=Path,help='Visually approved exact 596px task_4 static work-eating package')
-    p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 static work-eating package')
+    p.add_argument('--work-tier-3',type=Path,help='Visually approved exact 596px task_3 emote-loop work-eating package')
+    p.add_argument('--work-tier-4',type=Path,help='Visually approved exact 596px task_4 emote-loop work-eating package')
+    p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 emote-loop work-eating package')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--slouch',type=Path,help='Reviewed optional double-cheek package')
     p.add_argument('--sleep',type=Path,help='Selected static sleep package, preview only')
@@ -35,17 +35,19 @@ def main():
     if a.work_tier_1:
         tier1=a.work_tier_1.resolve()
         assert tier1 not in app.parents and app not in tier1.parents
-        expected_tier1_manifest='ad9e4b9887359df3d2567d434ab169993b33e5026578e50351a0722c0624b84f'
+        expected_tier1_manifest='0954274f13246c8934070b9df0662202ea358774e8228a711b5208a1898672ee'
         assert sha(tier1/'source.json')==expected_tier1_manifest, 'Unreviewed task_1 manifest'
         tm=json.loads((tier1/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
         assert tm['state_set']=='eating' and tm['state']=='task_1'
         assert tm['canvas']=={'width':596,'height':596}
-        assert tm['playback']=={'fps':8,'frame_count':1,'loop':True}
+        assert tm['playback']=={'fps':10,'frame_count':24,'loop':True}
         assert tm['base']=={'file':'base.png','sha256':'8dd9ff95bcfc2a891c997564496097328ec800d83b887ed08b54a608fe410e0e'}
-        assert tm['frames']==[{'file':'frames/frame_000.png','sha256':tm['base']['sha256'],'duration_ms':125}]
-        assert sha(tier1/'base.png')==tm['base']['sha256']
-        assert sha(tier1/'frames/frame_000.png')==tm['base']['sha256']
+        assert len(tm['frames'])==24 and sha(tier1/'base.png')==tm['base']['sha256']
+        for i,record in enumerate(tm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(tier1/record['file'])==record['sha256']
+        assert tm['frames'][0]['sha256']==tm['base']['sha256']==tm['frames'][-1]['sha256']
     if a.work_tier_2:
         tier2=a.work_tier_2.resolve()
         assert tier2 not in app.parents and app not in tier2.parents
@@ -65,45 +67,51 @@ def main():
     if a.work_tier_3:
         tier3=a.work_tier_3.resolve()
         assert tier3 not in app.parents and app not in tier3.parents
-        expected_tier3_manifest='17909602578f8c961480f9d7aaf0fce19b732c859bb107dfdc05a28a197540bc'
+        expected_tier3_manifest='5db01e6a3837f53515646a3100892f1f073b91caf7f9f896c5a4f83c11c2ba53'
         assert sha(tier3/'source.json')==expected_tier3_manifest, 'Unreviewed task_3 manifest'
         tm=json.loads((tier3/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
         assert tm['state_set']=='eating' and tm['state']=='task_3'
         assert tm['canvas']=={'width':596,'height':596}
-        assert tm['playback']=={'fps':8,'frame_count':1,'loop':True}
+        assert tm['playback']=={'fps':10,'frame_count':24,'loop':True}
         assert tm['base']=={'file':'base.png','sha256':'45c212c88bd39053bb351d5f7bdf8da5d1a95ca743c532232290288927a2a9ff'}
-        assert tm['frames']==[{'file':'frames/frame_000.png','sha256':tm['base']['sha256'],'duration_ms':125}]
-        assert sha(tier3/'base.png')==tm['base']['sha256']
-        assert sha(tier3/'frames/frame_000.png')==tm['base']['sha256']
+        assert len(tm['frames'])==24 and sha(tier3/'base.png')==tm['base']['sha256']
+        for i,record in enumerate(tm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(tier3/record['file'])==record['sha256']
+        assert tm['frames'][0]['sha256']==tm['base']['sha256']==tm['frames'][-1]['sha256']
     if a.work_tier_4:
         tier4=a.work_tier_4.resolve()
         assert tier4 not in app.parents and app not in tier4.parents
-        expected_tier4_manifest='c187f8d4390d4f082001c599dab6d2dbd8e699662c9a42cbe84bed9cd3300221'
+        expected_tier4_manifest='793a6397383faa361055c9f5a85c25e0aa0cfae29d4a84fccea7c5c5a4963289'
         assert sha(tier4/'source.json')==expected_tier4_manifest, 'Unreviewed task_4 manifest'
         tm=json.loads((tier4/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
         assert tm['state_set']=='eating' and tm['state']=='task_4'
         assert tm['canvas']=={'width':596,'height':596}
-        assert tm['playback']=={'fps':8,'frame_count':1,'loop':True}
+        assert tm['playback']=={'fps':10,'frame_count':24,'loop':True}
         assert tm['base']=={'file':'base.png','sha256':'9f0b18946eca4c7c0d27a8dbbd5f966da615867913d8e91c8454dd629de0b238'}
-        assert tm['frames']==[{'file':'frames/frame_000.png','sha256':tm['base']['sha256'],'duration_ms':125}]
-        assert sha(tier4/'base.png')==tm['base']['sha256']
-        assert sha(tier4/'frames/frame_000.png')==tm['base']['sha256']
+        assert len(tm['frames'])==24 and sha(tier4/'base.png')==tm['base']['sha256']
+        for i,record in enumerate(tm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(tier4/record['file'])==record['sha256']
+        assert tm['frames'][0]['sha256']==tm['base']['sha256']==tm['frames'][-1]['sha256']
     if a.work_tier_5:
         tier5=a.work_tier_5.resolve()
         assert tier5 not in app.parents and app not in tier5.parents
-        expected_tier5_manifest='0b48b3730b2b26e6043af5a229bd0033fc6b97615e1d67dc14a4897cc4fd9a3f'
+        expected_tier5_manifest='b8237c872e41c2a74a1b469f74bc1b3ac32f1440481d54e14133c0281e5576b9'
         assert sha(tier5/'source.json')==expected_tier5_manifest, 'Unreviewed task_5 manifest'
         tm=json.loads((tier5/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
         assert tm['state_set']=='eating' and tm['state']=='task_5'
         assert tm['canvas']=={'width':596,'height':596}
-        assert tm['playback']=={'fps':8,'frame_count':1,'loop':True}
+        assert tm['playback']=={'fps':10,'frame_count':24,'loop':True}
         assert tm['base']=={'file':'base.png','sha256':'ffd3752c4cdf333a88dc70e766dc4fbdf584662bb242365b3a3ff8a2860f8342'}
-        assert tm['frames']==[{'file':'frames/frame_000.png','sha256':tm['base']['sha256'],'duration_ms':125}]
-        assert sha(tier5/'base.png')==tm['base']['sha256']
-        assert sha(tier5/'frames/frame_000.png')==tm['base']['sha256']
+        assert len(tm['frames'])==24 and sha(tier5/'base.png')==tm['base']['sha256']
+        for i,record in enumerate(tm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(tier5/record['file'])==record['sha256']
+        assert tm['frames'][0]['sha256']==tm['base']['sha256']==tm['frames'][-1]['sha256']
     if a.slouch:
         assert a.slouch.resolve() not in app.parents and app not in a.slouch.resolve().parents
         sm=json.loads((a.slouch/'source.json').read_text())
@@ -139,7 +147,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.13','15') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.14','16') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',

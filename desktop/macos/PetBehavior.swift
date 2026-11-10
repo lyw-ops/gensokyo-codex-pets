@@ -197,7 +197,7 @@ final class PetBehavior {
     private var workLoopDuration: Double {
         switch displayedFoodTier {
         case 2: return 1.6
-        case 1, 3, 4, 5: return 0 // The current tier-1/3/4/5 sources are stills; every instant is a safe boundary.
+        case 1, 3, 4, 5: return 0 // Only emote symbols move in tiers 1/3/4/5, so every instant is a safe boundary.
         default: return 7.0
         }
     }
@@ -446,7 +446,8 @@ final class PetBehavior {
         if base == "working" {
             if displayedFoodTier == 1 && availableWorkTiers.contains(1) {
                 return PetPresentation(node: "work_eating_task_1",
-                                       frame: 0, caption: "", wantsAnimation: false,
+                                       frame: motionAllowed ? Int(t * 10) % 24 : 0,
+                                       caption: "", wantsAnimation: motionAllowed,
                                        artwork: .workEatingTier1)
             }
             if displayedFoodTier == 2 && availableWorkTiers.contains(2) {
@@ -457,17 +458,20 @@ final class PetBehavior {
             }
             if displayedFoodTier == 3 && availableWorkTiers.contains(3) {
                 return PetPresentation(node: "work_eating_task_3",
-                                       frame: 0, caption: "", wantsAnimation: false,
+                                       frame: motionAllowed ? Int(t * 10) % 24 : 0,
+                                       caption: "", wantsAnimation: motionAllowed,
                                        artwork: .workEatingTier3)
             }
             if displayedFoodTier == 4 && availableWorkTiers.contains(4) {
                 return PetPresentation(node: "work_eating_task_4",
-                                       frame: 0, caption: "", wantsAnimation: false,
+                                       frame: motionAllowed ? Int(t * 10) % 24 : 0,
+                                       caption: "", wantsAnimation: motionAllowed,
                                        artwork: .workEatingTier4)
             }
             if displayedFoodTier == 5 && availableWorkTiers.contains(5) {
                 return PetPresentation(node: "work_eating_task_5",
-                                       frame: 0, caption: "", wantsAnimation: false,
+                                       frame: motionAllowed ? Int(t * 10) % 24 : 0,
+                                       caption: "", wantsAnimation: motionAllowed,
                                        artwork: .workEatingTier5)
             }
             return PetPresentation(node: "work_fallback_tier_\(displayedFoodTier)",

@@ -1,6 +1,6 @@
 # Reimu task-to-food system
 
-Status: **behavior specification; no live integration implemented**
+Status: **behavior specification with a verified native Tier 1–5 observer path; the static Codex v2 pet manifest still has no custom task-count hook**
 
 ## Domain model
 
@@ -13,12 +13,19 @@ ReimuFoodTier = 0 | 1 | 2 | 3 | 4 | 5
 For an available source reporting a valid non-negative integer active-task count, selection is:
 
 ```text
-ReimuFoodTier = min(activeTaskCount, 5)
+ReimuFoodTier = min(max(activeTaskCount, 0), 5)
 ```
 
-Tiers `0` through `4` therefore preserve the exact count. Tier `5` is a deliberate visual cap representing **five or more** active tasks. The adapter must preserve the uncapped observed count in its snapshot or diagnostics; the art must not imply that tier `5` distinguishes counts above five.
+For a valid non-negative observation, tiers `0` through `4` therefore preserve
+the exact count and the defensive `max` is a no-op. Tier `5` is a deliberate
+visual cap representing **five or more** active tasks. The adapter must preserve
+the uncapped observed count in its snapshot or diagnostics; the art must not
+imply that tier `5` distinguishes counts above five. A negative observation is
+still invalid source data and must be reported as degraded rather than silently
+presented as an observed zero.
 
-A future adapter may build a snapshot like:
+The current native observer supplies the work state and uncapped active count.
+A generalized adapter may expose a richer snapshot like:
 
 ```text
 WorkloadSnapshot
@@ -90,16 +97,39 @@ Observe a supported Codex activity interface, normalize it into `WorkloadSnapsho
 
 ## Current feasibility
 
-The current local v2 package is a static manifest plus sprite sheet. It has one `running` row and no custom script or task-count field. The app itself knows activity counts for its tray, but the custom pet sprite component receives a resolved standard state rather than the count.
+The local Codex v2 package remains a static manifest plus sprite sheet. It has
+one `running` row and no custom script or task-count field, so the static custom
+pet package itself cannot switch six food tiers.
 
-Consequences for Phase 1:
+Separately, the reviewed native macOS shell now preserves the observer's
+`WorkStatus.active` value and selects Tier 1–5 through one centralized
+`ReimuFoodTier` boundary. Tier 2 is a 16-frame 10 fps loop; since 2026-11-10 Tiers 1/3/4/5
+each play an independent 24-frame 10 fps emote loop in which only detached emote symbols
+move and frames 0 and 23 are the approved still. Missing or digest-mismatched assets degrade
+only the affected tier to standing. This is verified native integration, not a
+new capability of the static Codex pet manifest and not permission to scrape or
+rewrite private app state.
 
-- tier `0` can inform the static `idle` composition and tier `1` can inform the static `running` composition, but those rows remain symbolic rather than count-reactive;
-- all six tiers can be designed as separate source variants without claiming they switch live;
-- a proof of dynamic behavior must wait for a supported API, hook, or separately reviewed adapter;
-- periodically rewriting installed sprite files or scraping private state is not an acceptable production default without an explicit reliability and safety review.
+If the activity source is unavailable or its count is invalid, the adapter
+reports degraded source state and uses the approved fallback behavior while
+preserving the error reason. It must not invent a count or report fallback as
+an observed zero.
 
-If the activity source is unavailable or its count is invalid, the adapter reports `sourceAvailable: false`, selects tier `0` as an explicit degraded fallback, and preserves the error reason. It must not invent a count or report the fallback as an observed zero.
+## Work-transition boundary
+
+The transition specification is frozen separately in the Harness decision
+`Spirite harness/docs/decisions/2026-09-20-reimu-work-transitions-spec.md`.
+Transition code consumes an already
+resolved `ReimuFoodTier`; it never reinterprets task counts. The directed entry,
+exit, and cross-tier routes are optional resources. Missing, corrupt, or
+digest-mismatched routes fall back locally to the current direct switch.
+
+Animated Tier 2 uses its 1.6-second safe loop boundary for ordinary departures
+when a valid authored route is selected. Static Tiers 1/3/4/5 add no wait.
+Higher-priority failure, input-needed, click, drag, pause, and suspension paths
+remain immediate, and recovery always reads the latest observation. Reduced
+motion goes directly to the target representative frame. This contract does
+not add a second task-count mapping or imply that any transition art exists.
 
 ## State interaction rules
 
