@@ -68,6 +68,7 @@ struct ActionSpec {
 
 enum PetAction: String, CaseIterable {
     case notice = "react_notice", poke = "react_poke", annoyed = "react_annoyed"
+    case stare = "react_stare"
     case feed = "eat_onigiri", idleMeal = "idle_meal", landing = "drag_land"
     case pauseChew = "pause_chew"
     case tableSlouch = "idle_table_slouch"
@@ -90,7 +91,11 @@ enum PetAction: String, CaseIterable {
                             frames: .table([96, 97, 98, 99, 100, 0], fps: 20)),
         .poke: ActionSpec(duration: 0.85, priority: 71, caption: "戳到啦",
                           frames: .table([96, 97, 98, 99, 100, 0, 0, 0, 96, 97, 98, 99, 100, 0], fps: 20)),
-        .annoyed: ActionSpec(duration: 1.2, priority: 72, caption: "让我吃完嘛", artwork: .eating,
+        // The third quick click: she stops blinking and looks at you from under half-closed
+        // lids. One shipped eyelid drawing held for a second; nothing new was authored.
+        .stare: ActionSpec(duration: 1.1, priority: 72, caption: "……",
+                           frames: .table(Array(repeating: 96, count: 20) + [0, 0], fps: 20)),
+        .annoyed: ActionSpec(duration: 1.2, priority: 73, caption: "让我吃完嘛", artwork: .eating,
                              locked: true, usesReactionArt: true, frames: .still(0)),
         .landing: ActionSpec(duration: 0.3, priority: 60, caption: "站好了",
                              locked: true, frames: .still(0)),
@@ -130,6 +135,19 @@ enum PetScene: Hashable {
     }
 }
 
+/// Wall-clock facts a line may depend on. The host supplies them; pure logic tests leave
+/// the clock out and get the season-free lines.
+struct PetClock {
+    let hour: Int, month: Int, day: Int
+    var isNewYear: Bool { month == 1 && day <= 3 }
+}
+
+/// Something that really happened to the observed work, which she remarks on once.
+enum PetEvent: String {
+    case greeting, workStarted, workGrew, workPeak, workEased
+    case roundEnded, needsInput, failed, interrupted, longWork
+}
+
 /// Reaction lines per scene. Several lines rotate in order; no random draw is consumed, so
 /// the autonomy pool's sampling sequence is untouched.
 enum PetLines {
@@ -137,42 +155,135 @@ enum PetLines {
     // than work, counts every donation, and treats incident-solving as a chore with a meal
     // at the end. Lines are original and at most nine characters so the bubble fits 160 px.
     static let notice: [PetScene: [String]] = [
-        .idle: ["嗯？来参拜的？", "赛钱箱在那边哦"],
-        .working: ["异变处理中，别吵"],
-        .waiting: ["那边等你确认哦"],
-        .meal: ["嗯？供品还没吃完"],
-        .slouch: ["偷个懒，别声张"],
-        .tier(1): ["就一个饭团…唉", "香火钱要是多点"],
-        .tier(2): ["嗯？（嚼嚼）", "饭团是自己捏的"],
-        .tier(3): ["有饭吃就是好日子"],
-        .tier(4): ["吸溜…嗯？", "这面是别人请的"],
-        .tier(5): ["这顿算异变报酬", "好吃！嗯？"],
+        .idle: ["嗯？来参拜的？", "赛钱箱在那边哦", "今天也没人参拜", "有事？没事喝茶",
+                "要退治妖怪吗？", "直觉说你很闲"],
+        .working: ["异变处理中，别吵", "忙着呢，等会儿", "退治完再说"],
+        .waiting: ["那边等你确认哦", "你不点头我不动", "快去看看啦"],
+        .meal: ["嗯？供品还没吃完", "吃饭时别搭话"],
+        .slouch: ["偷个懒，别声张", "巫女也要休息"],
+        .tier(1): ["就一个饭团…唉", "香火钱要是多点", "省着点吃吧"],
+        .tier(2): ["嗯？（嚼嚼）", "饭团是自己捏的", "梅干馅的，不给"],
+        .tier(3): ["有饭吃就是好日子", "配茶刚刚好", "白饭最实在"],
+        .tier(4): ["吸溜…嗯？", "这面是别人请的", "汤也要喝完"],
+        .tier(5): ["这顿算异变报酬", "好吃！嗯？", "天天异变也不错"],
     ]
     static let poke: [PetScene: [String]] = [
-        .idle: ["戳我可不灵验哦", "先投香火钱再戳"],
-        .working: ["别闹，正忙着呢"],
-        .waiting: ["先去确认啦"],
-        .tier(1): ["别戳，就这一口了"],
-        .tier(2): ["饭团要掉啦"],
-        .tier(3): ["别戳，饭要洒了"],
-        .tier(4): ["面要洒啦！"],
-        .tier(5): ["别抢我的肉！"],
+        .idle: ["戳我可不灵验哦", "先投香火钱再戳", "我可不是许愿池", "戳一下一百円"],
+        .working: ["别闹，正忙着呢", "想被一起退治？"],
+        .waiting: ["先去确认啦", "戳我也没用哦"],
+        .meal: ["别戳，会噎到", "供品不分你"],
+        .slouch: ["让我再趴会儿"],
+        .tier(1): ["别戳，就这一口了", "掉了你赔啊"],
+        .tier(2): ["饭团要掉啦", "别晃，海苔要掉"],
+        .tier(3): ["别戳，饭要洒了", "筷子戳到你哦"],
+        .tier(4): ["面要洒啦！", "汤溅到衣服了"],
+        .tier(5): ["别抢我的肉！", "这桌没你的份"],
+    ]
+    /// The third click. While she eats the words stay with the meal, whatever is in the bowl.
+    static let stare: [PetScene: [String]] = [
+        .idle: ["……你很闲吗", "盯——", "再戳要收钱了"],
+        .working: ["……说了在忙"],
+        .waiting: ["……先去确认"],
+        .meal: ["……让我好好吃", "……吃饭最大"],
+        .slouch: ["……别吵我偷懒"],
     ]
     /// The annoyed drawing is the seated onigiri frown, so its eating line is kept only
     /// where she really was eating.
-    static let annoyed: [PetScene: [String]] = [.idle: ["むっ！再闹退治你"]]
-    static let annoyedEating = ["让我吃完嘛"]
+    static let annoyed: [PetScene: [String]] = [.idle: ["むっ！再闹退治你", "再闹就梦想封印"]]
+    static let annoyedEating = ["让我吃完嘛", "吃饭都不安生"]
 
-    static func line(for action: PetAction, scene: PetScene, turn: Int) -> String? {
-        let lines: [String]?
-        switch action {
-        case .notice: lines = notice[scene] ?? notice[.idle]
-        case .poke: lines = poke[scene] ?? poke[.idle]
-        case .annoyed: lines = scene.isEating ? annoyedEating : annoyed[.idle]
-        default: lines = nil
+    // She can fly, so being carried is an indignity rather than a ride.
+    static let drag = ["喂，要带我去哪", "我自己会飞啦", "轻点，别晃", "放我下来啦"]
+    static let landing = ["站好了", "就这儿吧", "这里风水不错", "新神社选址？"]
+    static let feed = ["供品我收下了", "多谢款待", "下次带点茶来", "香火钱也欢迎"]
+
+    /// What she says when the observed work really changes. A finished round is never
+    /// called a success: the observer only knows that it ended.
+    static let events: [PetEvent: [String]] = [
+        .greeting: ["哟，来了啊"],
+        .workStarted: ["又有异变？麻烦", "好吧，开工开工", "委托来了，出发", "早点解决早喝茶"],
+        .workGrew: ["还加？饭要加量", "委托越来越多了", "忙不过来了啦"],
+        .workPeak: ["大异变！全力上"],
+        .workEased: ["少了一件，轻松", "总算松口气"],
+        .roundEnded: ["这一轮收工了", "告一段落，喝茶", "收工，泡茶去", "先歇会儿吧"],
+        .needsInput: ["喂，等你确认呢", "这个得你来定", "你不点头我不动"],
+        .failed: ["啧，出岔子了", "这次不太顺…", "直觉说得重来"],
+        .interrupted: ["欸？这就停了？", "半路喊停啊…"],
+        .longWork: ["歇会儿喝口茶吧", "坐太久会腰疼哦", "茶都凉了，歇歇"],
+    ]
+
+    static func hourLine(_ clock: PetClock) -> String {
+        switch clock.hour {
+        case 5...10: return "早…茶还没泡呢"
+        case 11...13: return "该吃午饭了吧"
+        case 14...17: return "下午茶时间到"
+        case 18...22: return "天黑了，早点歇"
+        default: return "这么晚，妖怪出没"
         }
-        guard let lines, !lines.isEmpty else { return nil }
+    }
+    static func seasonLine(_ clock: PetClock) -> String {
+        if clock.isNewYear { return "新年参拜这边请" }
+        switch clock.month {
+        case 3...5: return "樱花开了，赏花去"
+        case 6...8: return "好热…想吃刨冰"
+        case 9...11: return "落叶又得扫了"
+        default: return "好冷，想钻被炉"
+        }
+    }
+    static func greeting(_ clock: PetClock) -> String {
+        if clock.isNewYear { return "新年好！来参拜" }
+        switch clock.hour {
+        case 5...10: return "早，先泡壶茶"
+        case 11...13: return "中午好，吃了吗"
+        case 14...17: return "下午好，喝茶吗"
+        case 18...22: return "晚上好，还忙啊"
+        default: return "这么晚还不睡？"
+        }
+    }
+    /// Every line the bubble can show, for the length gate.
+    static var all: [String] {
+        let clocks = (0..<24).map { PetClock(hour: $0, month: 1 + $0 % 12, day: 15) }
+            + [PetClock(hour: 9, month: 1, day: 1)]
+        return [notice, poke, stare, annoyed].flatMap { $0.values.joined() } + annoyedEating
+            + drag + landing + feed + events.values.joined()
+            + clocks.flatMap { [hourLine($0), seasonLine($0), greeting($0)] }
+    }
+
+    static func lines(for action: PetAction, scene: PetScene, clock: PetClock? = nil) -> [String] {
+        switch action {
+        case .notice:
+            // Standing around the shrine is when she notices the hour and the season.
+            if scene == .idle, let clock { return notice[.idle]! + [hourLine(clock), seasonLine(clock)] }
+            return notice[scene] ?? notice[.idle]!
+        case .poke: return poke[scene] ?? poke[.idle]!
+        case .stare: return stare[scene] ?? (scene.isEating ? stare[.meal]! : stare[.idle]!)
+        case .annoyed: return scene.isEating ? annoyedEating : annoyed[.idle]!
+        case .feed: return feed
+        case .landing: return landing
+        default: return []
+        }
+    }
+    static func line(for action: PetAction, scene: PetScene, turn: Int, clock: PetClock? = nil) -> String? {
+        let lines = lines(for: action, scene: scene, clock: clock)
+        return lines.isEmpty ? nil : lines[turn % lines.count]
+    }
+    static func line(for event: PetEvent, turn: Int, clock: PetClock? = nil) -> String? {
+        if event == .greeting, let clock { return greeting(clock) }
+        guard let lines = events[event], !lines.isEmpty else { return nil }
         return lines[turn % lines.count]
+    }
+    /// The eyelid beat that goes with a remark while the standing drawing is on screen:
+    /// 96 is the half-lidded pose, 97 the closed one, 0 the open base.
+    static func beat(for event: PetEvent) -> FramePlan? {
+        switch event {
+        case .roundEnded: // eyes close for a long breath out
+            return .table([96, 96] + Array(repeating: 97, count: 14) + [96, 96, 0], fps: 20)
+        case .needsInput: // two quick blinks, the same pulse as a poke
+            return .table([96, 97, 98, 99, 100, 0, 0, 0, 96, 97, 98, 99, 100, 0], fps: 20)
+        case .failed, .interrupted: // a wince
+            return .table(Array(repeating: 97, count: 16) + [96, 96, 0], fps: 20)
+        default: return nil
+        }
     }
 }
 
@@ -220,7 +331,18 @@ final class PetBehavior {
     /// Scene and words of the current click reaction, fixed when it starts.
     private var reactionScene = PetScene.idle
     private var reactionLine: String?
-    private var lineTurn = 0
+    /// Each list rotates on its own counter, so every scene starts from its first line.
+    private var lineTurns = [String: Int]()
+    private var dragLine = PetLines.drag[0]
+    /// Off for pure logic tests; the host turns it on. A remark is words over whatever she
+    /// is already doing — it never starts an action, moves a loop or resets the quiet clock.
+    var remarksEnabled = false
+    var clock: (() -> PetClock)?
+    private var remark: (text: String, started: Double, until: Double, beat: FramePlan?)?
+    private var lastRemark = -Double.infinity
+    private var workBegan = Double.infinity
+    private var workEnded = -Double.infinity
+    private var busySince = Double.infinity
     /// Work tiers whose artwork the host last reported as loadable.
     private var visibleWorkTiers: Set<Int> = [2]
     private var pendingChain: PetAction?
@@ -253,6 +375,27 @@ final class PetBehavior {
         self.specs = specs
         self.pool = pool
     }
+
+    private func nextTurn(_ key: String) -> Int {
+        let turn = lineTurns[key, default: 0]
+        lineTurns[key] = turn + 1
+        return turn
+    }
+
+    /// Says one line about a real event. Routine events keep a two-minute gap so a busy
+    /// session does not turn into chatter; the ones that need the user always speak.
+    private func say(_ event: PetEvent, now: Double, hold: Double = 2.8) {
+        guard remarksEnabled else { return }
+        let urgent = [.greeting, .needsInput, .failed, .interrupted, .roundEnded, .longWork].contains(event)
+        guard urgent || now - lastRemark >= 120 else { return }
+        guard let text = PetLines.line(for: event, turn: nextTurn(event.rawValue), clock: clock?()) else { return }
+        remark = (text, now, now + hold, PetLines.beat(for: event))
+        lastRemark = now
+        trace("remark", ["event": event.rawValue, "line": text])
+    }
+
+    /// The host calls this once after launch.
+    func greet(now: Double) { say(.greeting, now: now) }
 
     private func spec(_ action: PetAction) -> ActionSpec {
         specs[action] ?? PetAction.production[action]!
@@ -344,9 +487,12 @@ final class PetBehavior {
     func setWorkStatus(_ state: String, activeTaskCount count: Int, now: Double) {
         let normalizedCount = max(0, count)
         if state == base {
+            let before = PetBehavior.foodTier(activeTaskCount: activeTaskCount)
             activeTaskCount = normalizedCount
             guard state == "working" else { return }
             let target = PetBehavior.foodTier(activeTaskCount: normalizedCount)
+            if target > before { say(target == 5 ? .workPeak : .workGrew, now: now) }
+            else if target < before && target > 0 { say(.workEased, now: now) }
             if action != nil || dragging {
                 commitLatestWorkTier(now: now)
             } else if target == displayedFoodTier {
@@ -374,8 +520,36 @@ final class PetBehavior {
             displayedFoodTier = PetBehavior.foodTier(activeTaskCount: normalizedCount)
             trace("work_tier", ["tier": String(displayedFoodTier), "reason": "entered_working"])
         }
+        remark(onChangeFrom: previous, to: state, now: now)
         resetQuiet(now: now)
         // A reaction returns to this newly selected base when it ends.
+    }
+
+    private func remark(onChangeFrom previous: String, to state: String, now: Double) {
+        if previous == "working" { workEnded = now }
+        switch state {
+        case "working":
+            // A sitting that resumes within five minutes is still the same sitting.
+            if now - workEnded > 300 { busySince = now }
+            workBegan = now
+            if previous != "disconnected" { say(.workStarted, now: now) }
+        case "round_ended":
+            // Only a round she visibly worked through earns a comment.
+            if previous == "working" && now - workBegan >= 45 { say(.roundEnded, now: now) }
+        case "needs_input": say(.needsInput, now: now)
+        case "failed": say(.failed, now: now)
+        case "interrupted": if previous == "working" { say(.interrupted, now: now) }
+        default: break
+        }
+    }
+
+    private func currentRemark(now: Double) -> (text: String, frame: Int?)? {
+        if base == "working" && now - busySince >= 3000 {
+            busySince = now
+            say(.longWork, now: now, hold: 4)
+        }
+        guard let remark, now < remark.until else { self.remark = nil; return nil }
+        return (remark.text, remark.beat?.index(at: now - remark.started))
     }
 
     private func expire(now: Double) {
@@ -401,6 +575,7 @@ final class PetBehavior {
         commitLatestWorkTier(now: now)
         action = next
         actionStarted = now
+        reactionLine = nil
         trace("action_start", ["action": next.rawValue, "base": base,
                                "duration": PetBehavior.seconds(spec(next).duration ?? 0)])
         return true
@@ -428,14 +603,17 @@ final class PetBehavior {
         if let current = action, spec(current).locked { return }
         clickCount = now - lastClick <= 0.5 ? min(4, clickCount + 1) : 1
         lastClick = now
-        let next: PetAction = clickCount >= 4 ? .annoyed : clickCount >= 2 ? .poke : .notice
-        // A second or fourth click escalates a reaction that is already showing; keep the
-        // scene she was in before the first click instead of reading the reaction itself.
-        let scene = [.notice, .poke].contains(action) ? reactionScene : currentScene()
+        let next: PetAction = clickCount >= 4 ? .annoyed : clickCount == 3 ? .stare
+            : clickCount == 2 ? .poke : .notice
+        // A later click escalates a reaction that is already showing; keep the scene she was
+        // in before the first click instead of reading the reaction itself.
+        let scene = [.notice, .poke, .stare].contains(action) ? reactionScene : currentScene()
         if start(next, now: now) {
             reactionScene = scene
-            reactionLine = PetLines.line(for: next, scene: scene, turn: lineTurn)
-            lineTurn += 1
+            remark = nil // She answers the click; the earlier remark is over.
+            let lines = PetLines.lines(for: next, scene: scene, clock: clock?())
+            reactionLine = lines.isEmpty ? nil
+                : lines[nextTurn("\(next.rawValue)/\(scene)") % lines.count]
             if next == .annoyed {
                 clickBlockedUntil = now + (spec(next).duration ?? 0) + 2
                 clickCount = 0
@@ -456,20 +634,26 @@ final class PetBehavior {
         return base == "needs_input" ? .waiting : .idle
     }
 
-    func feed(now: Double) { resetQuiet(now: now); _ = start(.feed, now: now) }
+    func feed(now: Double) {
+        resetQuiet(now: now)
+        if start(.feed, now: now) { reactionLine = PetLines.feed[nextTurn("feed") % PetLines.feed.count] }
+    }
 
     func beginDrag(now: Double) {
         finishAction(now: now, reason: "drag") // Physical pointer movement owns the body immediately.
         commitLatestWorkTier(now: now)
         dragging = true
         clickCount = 0
+        dragLine = PetLines.drag[nextTurn("drag") % PetLines.drag.count]
     }
 
     func endDrag(now: Double) {
         guard dragging else { return }
         resetQuiet(now: now)
         dragging = false
-        _ = start(.landing, now: now)
+        if start(.landing, now: now) {
+            reactionLine = PetLines.landing[nextTurn("landing") % PetLines.landing.count]
+        }
     }
 
     func cancelTransient(now: Double) {
@@ -531,15 +715,20 @@ final class PetBehavior {
         if enabled && idleAutonomy && base == "idle" && action == nil && !dragging && now >= nextMealAttempt {
             attemptAutonomy(now: now, slouchAllowed: slouchAllowed)
         }
-        if base == "failed" { return PetPresentation(node: "failed", frame: 0, caption: "", wantsAnimation: false) }
-        if dragging { return PetPresentation(node: "drag_float", frame: 0, caption: "喂，要带我去哪", wantsAnimation: false) }
+        let said = currentRemark(now: now)
+        let words = said?.text ?? ""
+        // The eyelid beat that goes with a remark, wherever the standing drawing is shown.
+        let beat = motionAllowed ? said?.frame : nil
+        if base == "failed" {
+            return PetPresentation(node: "failed", frame: beat ?? 0, caption: words, wantsAnimation: beat != nil)
+        }
+        if dragging { return PetPresentation(node: "drag_float", frame: 0, caption: dragLine, wantsAnimation: false) }
         if let current = action {
             let plan = spec(current)
-            let clicked = [.notice, .poke, .annoyed].contains(current)
-            let caption = clicked ? (reactionLine ?? plan.caption) : plan.caption
+            let caption = reactionLine ?? (plan.caption.isEmpty ? words : plan.caption)
             // A light reaction while she is eating at work keeps the bowl on screen: the words
             // answer the click, and her meal loop simply carries on underneath them.
-            if [.notice, .poke].contains(current), base == "working", let held = reactionScene.heldArtwork,
+            if [.notice, .poke, .stare].contains(current), base == "working", let held = reactionScene.heldArtwork,
                case .tier(let tier) = reactionScene, tier == displayedFoodTier, availableWorkTiers.contains(tier) {
                 let elapsed = max(0, now - baseStarted)
                 return PetPresentation(node: current.rawValue,
@@ -555,46 +744,22 @@ final class PetBehavior {
         let t = max(0, now - baseStarted)
         // Work metadata stays in the status card, independent of finite character actions.
         if base == "working" {
-            if displayedFoodTier == 1 && availableWorkTiers.contains(1) {
-                return PetPresentation(node: "work_eating_task_1",
-                                       frame: motionAllowed ? Int(t * 10) % 24 : 0,
-                                       caption: "", wantsAnimation: motionAllowed,
-                                       artwork: .workEatingTier1)
-            }
-            if displayedFoodTier == 2 && availableWorkTiers.contains(2) {
-                return PetPresentation(node: "work_eating_task_2",
-                                       frame: motionAllowed ? Int(t * 10) % 16 : 0,
-                                       caption: "", wantsAnimation: motionAllowed,
-                                       artwork: .workEatingTier2)
-            }
-            if displayedFoodTier == 3 && availableWorkTiers.contains(3) {
-                return PetPresentation(node: "work_eating_task_3",
-                                       frame: motionAllowed ? Int(t * 10) % 24 : 0,
-                                       caption: "", wantsAnimation: motionAllowed,
-                                       artwork: .workEatingTier3)
-            }
-            if displayedFoodTier == 4 && availableWorkTiers.contains(4) {
-                return PetPresentation(node: "work_eating_task_4",
-                                       frame: motionAllowed ? Int(t * 10) % 24 : 0,
-                                       caption: "", wantsAnimation: motionAllowed,
-                                       artwork: .workEatingTier4)
-            }
-            if displayedFoodTier == 5 && availableWorkTiers.contains(5) {
-                return PetPresentation(node: "work_eating_task_5",
-                                       frame: motionAllowed ? Int(t * 10) % 24 : 0,
-                                       caption: "", wantsAnimation: motionAllowed,
-                                       artwork: .workEatingTier5)
+            let scene = PetScene.tier(displayedFoodTier)
+            if let seated = scene.heldArtwork, availableWorkTiers.contains(displayedFoodTier) {
+                return PetPresentation(node: "work_eating_task_\(displayedFoodTier)",
+                                       frame: motionAllowed ? Int(t * 10) % scene.heldFrameCount : 0,
+                                       caption: words, wantsAnimation: motionAllowed, artwork: seated)
             }
             return PetPresentation(node: "work_fallback_tier_\(displayedFoodTier)",
                                    frame: motionAllowed ? Int(t * 20) % 140 : 0,
-                                   caption: "", wantsAnimation: motionAllowed)
+                                   caption: words, wantsAnimation: motionAllowed)
         }
         if ["idle", "round_ended"].contains(base) {
             return PetPresentation(node: "idle_relaxed",
-                                   frame: motionAllowed ? Int(t * 20) % 140 : 0,
-                                   caption: "", wantsAnimation: motionAllowed)
+                                   frame: beat ?? (motionAllowed ? Int(t * 20) % 140 : 0),
+                                   caption: words, wantsAnimation: motionAllowed)
         }
-        return PetPresentation(node: base, frame: 0, caption: "", wantsAnimation: false)
+        return PetPresentation(node: base, frame: beat ?? 0, caption: words, wantsAnimation: beat != nil)
     }
 }
 
@@ -605,4 +770,39 @@ struct PetPresentation {
     let wantsAnimation: Bool
     var usesAnnoyedArt: Bool = false
     var artwork: PetArtwork = .standing
+    /// The manga balloon her words are drawn in.
+    var balloon: BalloonStyle { BalloonStyle.pick(text: caption, node: node) }
+}
+
+/// The four balloon shapes of a manga page, chosen from how the line is said.
+enum BalloonStyle: String {
+    /// An oval with a tail: ordinary speech.
+    case speech
+    /// A spiky burst: shouting.
+    case shout
+    /// A cloud with trailing circles: muttering, trailing off, staring.
+    case thought
+    /// A hard-edged panel: blunt protests and things going wrong.
+    case flat
+
+    static func pick(text: String, node: String) -> BalloonStyle {
+        if node == PetAction.annoyed.rawValue || text.contains("！") { return .shout }
+        if node == PetAction.stare.rawValue || text.contains("…") || text.contains("——") { return .thought }
+        if ["failed", "interrupted", "drag_float"].contains(node) { return .flat }
+        return .speech
+    }
+
+    /// A line of six or more characters breaks once, and only after punctuation, so a word is
+    /// never split. A comma at the break is dropped, as lettering does.
+    static func wrap(_ text: String) -> [String] {
+        let characters = Array(text), marks = Set("，。！？…—、")
+        guard characters.count >= 6 else { return [text] }
+        let breaks = (3...(characters.count - 2)).filter {
+            marks.contains(characters[$0 - 1]) && !marks.contains(characters[$0])
+        }
+        guard let at = breaks.min(by: { abs($0 * 2 - characters.count) < abs($1 * 2 - characters.count) }) else { return [text] }
+        var first = String(characters[..<at])
+        if first.hasSuffix("，") || first.hasSuffix("、") { first.removeLast() }
+        return [first, String(characters[at...])]
+    }
 }

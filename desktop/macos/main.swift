@@ -338,17 +338,7 @@ final class PetView: NSView {
         NSGraphicsContext.current?.imageInterpolation = .high
         image?.draw(in: artworkRect(in: bounds, artwork: owner?.displayedArtwork ?? .standing), from: .zero, operation: .sourceOver, fraction: 1,
                     respectFlipped: false, hints: nil)
-        if let owner = owner, !owner.qa {
-            let attributes: [NSAttributedString.Key: Any] = [.font:NSFont.systemFont(ofSize:11),.foregroundColor:NSColor.white]
-            if !owner.reactionCaption.isEmpty {
-                let caption = owner.reactionCaption as NSString
-                let size = caption.size(withAttributes:attributes)
-                let bubble = NSRect(x:(bounds.width-size.width-18)/2,y:32,width:size.width+18,height:23)
-                NSColor(calibratedRed:0.55,green:0.15,blue:0.09,alpha:0.9).setFill()
-                NSBezierPath(roundedRect:bubble,xRadius:9,yRadius:9).fill()
-                caption.draw(at:NSPoint(x:bubble.minX+9,y:bubble.minY+5),withAttributes:attributes)
-            }
-        }
+        // Her words are drawn by SpeechBalloonController in its own window beside her head.
     }
     override func mouseDown(with event: NSEvent) {
         guard let window = window else { return }
@@ -390,6 +380,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     let qa: Bool
     var panel: PetPanel!, view: PetView!, status: NSStatusItem!
     var statusBubble: StatusBubbleController!
+    let balloon = SpeechBalloonController()
+    var balloonStyle = BalloonStyle.speech
+    var unitBounds = [String: NSRect]()
     var timer: Timer?, pointerTimer: Timer?
     var workTimer: Timer?
     var workStatus = WorkStatus()
@@ -425,6 +418,12 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             // Idle is plain standing unless the user opts back in; self-tests keep the pool on.
             behavior.idleAutonomy = qa || preferences.bool(forKey: "idleActivities")
             behavior.onTrace = { kind, detail in PetLog.shared.write(kind, detail) }
+            // She remarks on real work events unless muted; self-tests keep her silent.
+            behavior.remarksEnabled = !preferences.bool(forKey: "muteRemarks")
+            behavior.clock = {
+                let parts = Calendar.current.dateComponents([.hour, .month, .day], from: Date())
+                return PetClock(hour: parts.hour ?? 12, month: parts.month ?? 1, day: parts.day ?? 15)
+            }
             PetLog.shared.write("launch", ["version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
                                            "build": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
                                            "bundle": appID, "preview": previewBuild ? "true" : "false",
@@ -450,7 +449,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         status.button?.toolTip = "灵梦桌宠 · 拖动移动，右键设置"
         status.menu = makeMenu()
         if qa { behavior.setBase("idle",now:now) }
-        restorePosition(); panel.orderFrontRegardless(); statusBubble.panel.orderFrontRegardless(); pollWorkState(); syncPlayback()
+        restorePosition(); panel.orderFrontRegardless(); statusBubble.panel.orderFrontRegardless(); pollWorkState()
+        if !qa { behavior.greet(now:now) }
+        syncPlayback()
         if !qa {
             workTimer = Timer(timeInterval:1,repeats:true) { [weak self] _ in
                 self?.pollWorkState()
@@ -533,11 +534,38 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         place(fit(rect, in: visibleScreen(for: rect))); savePosition()
     }
     func place(_ rect: NSRect) {
-        placing = true; panel.setFrame(rect, display: true); placing = false; positionStatusBubble()
+        placing = true; panel.setFrame(rect, display: true); placing = false; positionStatusBubble(); positionBalloon()
     }
     func positionStatusBubble() {
         guard panel != nil else { return }
         statusBubble?.place(pet: panel.frame, screen: visibleScreen(for: panel.frame))
+    }
+    /// The balloon follows the pet and stays clear of the task-status card. Self-tests draw none.
+    func positionBalloon() {
+        guard panel != nil, !qa else { return }
+        balloon.update(text: reactionCaption, style: balloonStyle, pet: characterRect(), petSize: panel.frame.width,
+                       screen: visibleScreen(for: panel.frame), avoid: statusBubble?.panel.frame)
+    }
+    /// The part of the window the drawn character really covers, from the drawing's own alpha.
+    /// Measured once per drawing; a seated pose is much lower than the window's top edge.
+    func characterRect() -> NSRect {
+        let key = showingAnnoyed ? "annoyed" : displayedArtwork.rawValue
+        if unitBounds[key] == nil { unitBounds[key] = PetApp.opaqueUnitBounds(displayedAlpha) }
+        let unit = unitBounds[key]!, art = artworkRect(in: panel.frame, artwork: displayedArtwork)
+        return NSRect(x: art.minX + unit.minX * art.width, y: art.minY + unit.minY * art.height,
+                      width: unit.width * art.width, height: unit.height * art.height)
+    }
+    /// Bounding box of the visibly opaque pixels as fractions of the canvas, Y up.
+    static func opaqueUnitBounds(_ alpha: NSBitmapImageRep) -> NSRect {
+        let w = alpha.pixelsWide, h = alpha.pixelsHigh, step = max(1, w / 200)
+        var x0 = w, y0 = h, x1 = -1, y1 = -1
+        for y in stride(from: 0, to: h, by: step) { for x in stride(from: 0, to: w, by: step) {
+            guard (alpha.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.5 else { continue }
+            x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y)
+        } }
+        guard x1 >= 0 else { return NSRect(x: 0, y: 0, width: 1, height: 1) }
+        return NSRect(x: CGFloat(x0) / CGFloat(w), y: 1 - CGFloat(y1 + step) / CGFloat(h),
+                      width: CGFloat(x1 + step - x0) / CGFloat(w), height: CGFloat(y1 + step - y0) / CGFloat(h))
     }
     func savePosition() {
         guard panel != nil else { return }
@@ -546,6 +574,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func windowDidMove(_ notification: Notification) {
         positionStatusBubble()
+        positionBalloon()
         if !placing && !view.dragging { savePosition() }
     }
     func moveDuringDrag(startOrigin: NSPoint, startPointer: NSPoint, endPointer: NSPoint) {
@@ -566,6 +595,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     @objc func toggleStatusBubble() {
         statusBubble.setExpanded(!statusBubble.expanded)
+        positionBalloon()
         preferences.set(!statusBubble.expanded, forKey: "statusBubbleCollapsed")
     }
     func log(_ kind: String, _ detail: [String: String] = [:]) {
@@ -597,6 +627,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers)
         behaviorNode = output.node
         reactionCaption = output.caption
+        balloonStyle = output.balloon
+        positionBalloon()
         displayedArtwork = output.artwork
         showingAnnoyed = output.usesAnnoyedArt && reaction.image != nil
         let selected = clips[output.artwork]
@@ -701,7 +733,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             rest.isEnabled = workStatus.state != "failed" && clips[.slouch].fallback == nil
             menu.addItem(rest)
         }
-        let help = item("单击回应 · 双击连眨眼 · 连点会不耐烦",nil); help.isEnabled = false; menu.addItem(help)
+        let help = item("单击回应 · 双击连眨眼 · 三连盯人 · 再点会不耐烦",nil); help.isEnabled = false; menu.addItem(help)
         if !qa {
             let autonomy = item(idleMealSummary(),nil)
             autonomy.toolTip = "打开这个菜单本身会暂停并重置安静计时；行为日志是不打扰的观察方式。"
@@ -712,6 +744,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
         }
         let idle = item("待机时偶尔吃饭和托腮", #selector(toggleIdleActivities)); idle.state = behavior.idleAutonomy ? .on : .off; menu.addItem(idle)
+        let remarks = item("工作状态变化时说一句", #selector(toggleRemarks)); remarks.state = behavior.remarksEnabled ? .on : .off; menu.addItem(remarks)
         let pause = item(paused ? "继续播放" : "暂停动画", #selector(togglePause)); pause.isEnabled = clips.animated && !reduced; menu.addItem(pause)
         let motion = item(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? "减弱动态（系统已开启）" : "减弱动态", #selector(toggleReduced))
         motion.state = reduced ? .on : .off; motion.isEnabled = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion; menu.addItem(motion)
@@ -737,6 +770,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         behavior.idleAutonomy.toggle(); preferences.set(behavior.idleAutonomy, forKey: "idleActivities")
         log("gate",["gate":"idle_activities","value":behavior.idleAutonomy ? "true" : "false"])
         behavior.cancelTransient(now:now); syncPlayback()
+    }
+    @objc func toggleRemarks() {
+        behavior.remarksEnabled.toggle(); preferences.set(!behavior.remarksEnabled, forKey: "muteRemarks")
+        log("gate",["gate":"remarks","value":behavior.remarksEnabled ? "true" : "false"])
+        syncPlayback()
     }
     @objc func togglePause() {
         preferences.set(!paused, forKey: "paused"); log("gate",["gate":"paused","value":paused ? "true" : "false"])
@@ -881,6 +919,18 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             model.setBase("needs_input",now:0.5)
             try require(image(for:model.presentation(now:1.6)) === standing.images[0], "反应结束未恢复最新工作状态")
             checks.append("verified annoyed artwork selection, reduced motion and restoration")
+            if standing.images.count == 140 {
+                let gaze = PetBehavior(now:0); gaze.setBase("idle",now:0)
+                for t in [1.0,1.1,1.2] { gaze.click(now:t) }
+                try require(image(for:gaze.presentation(now:1.3)) === standing.images[96] && standing.images[96] !== standing.images[0],
+                            "三连点未显示半睁眼站姿")
+                let relief = PetBehavior(now:0); relief.remarksEnabled = true
+                relief.setBase("working",now:0); relief.setBase("round_ended",now:60)
+                let breath = relief.presentation(now:60.3)
+                try require(image(for:breath) === standing.images[97] && breath.caption == "这一轮收工了", "收工没有闭眼呼气或台词")
+                try require(image(for:relief.presentation(now:60.3,motionAllowed:false)) === standing.images[0], "减弱动态下收工仍在动")
+                checks.append("third-click stare and round-end breath use the approved standing eyelid drawings")
+            }
             try require(clip.index(at: 0.6) == 6 && clip.index(at: 2.9) == 29 && clip.index(at: 4.0) == 0, "播放时间轴失败"); checks.append("chew, blink and loop timestamps")
             if !reduced { try require(frameIndex > 0 && timer != nil, "原生计时器未播放"); checks.append("actual timer advances animation") }
             let menu = makeMenu()
@@ -1073,6 +1123,42 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                             "紧凑状态框未随人物尺寸调整")
             }
             checks.append("compact capsule scales from 208 to 280 pt across all four pet sizes")
+            do {
+                let desk = NSRect(x:0,y:0,width:1440,height:900)
+                for side in [CGFloat(160),400] {
+                    let size = SpeechBalloonArt.fontSize(petWidth:side)
+                    for line in PetLines.all { for style in [BalloonStyle.speech,.shout,.thought,.flat] {
+                        let lines = BalloonStyle.wrap(line)
+                        let body = NSRect(origin:NSPoint(x:200,y:200),size:SpeechBalloonArt.bodySize(lines,style:style,fontSize:size))
+                        let outline = SpeechBalloonArt.shapes(style:style,body:body,tip:NSPoint(x:body.midX-20,y:body.minY-14),scale:size/12).outline
+                        let text = SpeechBalloonArt.textSize(lines,fontSize:style == .shout ? size+1 : size)
+                        let midY = body.midY - (style == .flat ? body.height*0.05 : 0)
+                        for dx in [-0.5,0.5] { for dy in [-0.5,0.5] {
+                            try require(outline.contains(NSPoint(x:body.midX+CGFloat(dx)*text.width,y:midY+CGFloat(dy)*text.height)),
+                                        "台词「\(line)」超出\(style.rawValue)对话框")
+                        } }
+                    } }
+                }
+                let wide = NSSize(width:150,height:44)
+                let middle = SpeechBalloonLayout(body:wide,pet:NSRect(x:600,y:300,width:160,height:160),screen:desk)
+                try require(middle.side == .above && desk.contains(middle.frame) && middle.body.minY > middle.tip.y
+                            && middle.tip.y < 460 && middle.tip.y > 440, "对话框没有放在头顶")
+                let card = NSRect(x:576,y:468,width:208,height:96)
+                let crowded = SpeechBalloonLayout(body:wide,pet:NSRect(x:600,y:300,width:160,height:160),screen:desk,avoid:card)
+                try require(crowded.side != .above && !crowded.frame.intersects(card) && desk.contains(crowded.frame), "对话框盖住了任务状态框")
+                let topRight = SpeechBalloonLayout(body:wide,pet:NSRect(x:1280,y:740,width:160,height:160),screen:desk)
+                try require(topRight.side == .left && desk.contains(topRight.frame) && topRight.body.maxX < topRight.tip.x, "屏幕右上角的对话框没有朝向屏幕内侧")
+                let topLeft = SpeechBalloonLayout(body:wide,pet:NSRect(x:0,y:740,width:160,height:160),screen:desk)
+                try require(topLeft.side == .right && desk.contains(topLeft.frame), "屏幕左上角的对话框没有朝向屏幕内侧")
+                let edge = SpeechBalloonLayout(body:wide,pet:NSRect(x:1280,y:300,width:160,height:160),screen:desk)
+                try require(edge.side == .above && desk.contains(edge.frame), "贴右边缘时对话框跑出屏幕")
+                let cramped = NSRect(x:0,y:0,width:200,height:200)
+                let squeezed = SpeechBalloonLayout(body:wide,pet:NSRect(x:20,y:20,width:160,height:160),screen:cramped)
+                try require(squeezed.frame.maxY <= cramped.maxY, "小屏幕上对话框超出顶部")
+                try require(balloon.layout == nil && !balloon.panel.isVisible, "自检期间不应显示对话框")
+                checks.append("every line fits inside all four manga balloons at the smallest and largest pet size")
+                checks.append("balloon sits above the head, avoids the status card, faces inward at screen corners and stays on screen")
+            }
 
             // Observation log: isolated temporary files only, never the real user log.
             let logRoot = URL(fileURLWithPath:NSTemporaryDirectory()).appendingPathComponent("reimu-log-qa-\(UUID().uuidString)")
@@ -1187,7 +1273,46 @@ do {
     }
     let clips = ClipSet(loaded)
     let clip = clips[.eating], standing = clips[.standing]
-    if CommandLine.arguments.contains("--validate-assets") {
+    if let sheet = option("--render-balloons") {
+        // Review sheet only: the real drawings at 160 px with the balloon each kind of line gets.
+        let samples: [(String, String, PetArtwork, Int)] = [
+            ("嗯？来参拜的？", "react_notice", .standing, 0), ("……你很闲吗", "react_stare", .standing, 96),
+            ("むっ！再闹退治你", "react_annoyed", .eating, 0), ("我自己会飞啦", "drag_float", .standing, 0),
+            ("告一段落，喝茶", "idle_relaxed", .standing, 97), ("面要洒啦！", "react_poke", .workEatingTier4, 0),
+            ("有饭吃就是好日子", "react_notice", .workEatingTier3, 0), ("啧，出岔子了", "failed", .standing, 97)]
+        let cell = NSSize(width: 300, height: 290), columns = 4, rows = 2, scale = 2
+        let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(cell.width) * columns * scale,
+                                   pixelsHigh: Int(cell.height) * rows * scale, bitsPerSample: 8, samplesPerPixel: 4,
+                                   hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSGraphicsContext.current?.imageInterpolation = .high
+        let zoom = NSAffineTransform(); zoom.scale(by: CGFloat(scale)); zoom.concat()
+        for (index, sample) in samples.enumerated() {
+            let area = NSRect(x: CGFloat(index % columns) * cell.width, y: CGFloat(rows - 1 - index / columns) * cell.height,
+                              width: cell.width, height: cell.height)
+            (index / columns == 0 ? NSColor(calibratedRed: 0.80, green: 0.84, blue: 0.90, alpha: 1)
+                                  : NSColor(calibratedRed: 0.16, green: 0.19, blue: 0.25, alpha: 1)).setFill()
+            area.fill()
+            let pet = NSRect(x: area.minX + 50, y: area.minY + 14, width: 160, height: 160)
+            let image = sample.1 == "react_annoyed" ? (reaction.image ?? clips[sample.2].images[0])
+                : clips[sample.2].images[min(sample.3, clips[sample.2].images.count - 1)]
+            image.draw(in: artworkRect(in: pet, artwork: sample.2), from: .zero, operation: .sourceOver, fraction: 1,
+                       respectFlipped: false, hints: nil)
+            let style = BalloonStyle.pick(text: sample.0, node: sample.1), lines = BalloonStyle.wrap(sample.0)
+            let size = SpeechBalloonArt.fontSize(petWidth: pet.width)
+            let alpha = sample.1 == "react_annoyed" ? (reaction.alpha ?? clips[sample.2].alpha) : clips[sample.2].alpha
+            let unit = PetApp.opaqueUnitBounds(alpha), art = artworkRect(in: pet, artwork: sample.2)
+            let character = NSRect(x: art.minX + unit.minX * art.width, y: art.minY + unit.minY * art.height,
+                                   width: unit.width * art.width, height: unit.height * art.height)
+            let layout = SpeechBalloonLayout(body: SpeechBalloonArt.bodySize(lines, style: style, fontSize: size),
+                                             pet: character, screen: area.insetBy(dx: 2, dy: 2))
+            SpeechBalloonArt.draw(lines, style: style, body: layout.body, tip: layout.tip, fontSize: size)
+        }
+        NSGraphicsContext.restoreGraphicsState()
+        try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: sheet))
+        print(sheet)
+    } else if CommandLine.arguments.contains("--validate-assets") {
         let report:[String:Any] = ["status":clip.fallback == nil ? "animated" : "static-fallback","frames":clip.images.count,"duration":clip.total,"reason":clip.fallback ?? "none", "annoyed":reaction.image == nil ? "unavailable" : "verified", "annoyed_reason":reaction.failure ?? "none",
             "sleep_frames":ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) ? clips[.sleeping].images.count : 0,
             "sleep_reason":ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) ? (clips[.sleeping].fallback ?? "none") : "not packaged",

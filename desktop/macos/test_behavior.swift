@@ -660,6 +660,127 @@ check("the same clock and roll do start a meal when idle activity is on") {
 plainIdle.feed(now:5001)
 check("manual feeding still works while idle activity is off") { let p=plainIdle.presentation(now:5001.5); return p.node == "eat_onigiri" && p.caption == "供品我收下了" }
 check("every reaction line fits the nine-character bubble") {
-    (Array(PetLines.notice.values.joined()) + Array(PetLines.poke.values.joined()) + Array(PetLines.annoyed.values.joined()) + PetLines.annoyedEating).allSatisfy { $0.count <= 9 && !$0.isEmpty }
+    PetLines.all.count > 90 && PetLines.all.allSatisfy { $0.count <= 9 && !$0.isEmpty }
 }
+// Third click, scene rotation, carried/landing/feeding lines.
+let ladder=PetBehavior(now:0); ladder.setBase("idle",now:0)
+ladder.click(now:1); ladder.click(now:1.1); ladder.click(now:1.2)
+check("a third quick click earns the half-lidded stare") {
+    let p=ladder.presentation(now:1.3); return p.node == "react_stare" && p.artwork == .standing && p.frame == 96 && p.caption == "……你很闲吗"
+}
+check("the stare opens its eyes again before it ends") { ladder.presentation(now:2.25).frame == 0 && ladder.presentation(now:2.31).node == "idle_relaxed" }
+let ladder4=PetBehavior(now:0); ladder4.setBase("idle",now:0)
+for t in [1.0,1.1,1.2,1.3] { ladder4.click(now:t) }
+check("a fourth click still escalates past the stare") { ladder4.presentation(now:1.35).node == "react_annoyed" }
+let stareMeal=eatingAt(4); for t in [1.0,1.1,1.2] { stareMeal.click(now:t) }
+check("staring over a bowl keeps the bowl on screen") {
+    let p=stareMeal.presentation(now:1.3,availableWorkTiers:all); return p.node == "react_stare" && p.artwork == .workEatingTier4 && p.caption == "……让我好好吃"
+}
+let stillStare=PetBehavior(now:0); stillStare.setBase("idle",now:0); for t in [1.0,1.1,1.2] { stillStare.click(now:t) }
+check("reduced motion keeps the stare as words only") { let p=stillStare.presentation(now:1.3,motionAllowed:false); return p.frame == 0 && p.caption == "……你很闲吗" }
+let perScene=PetBehavior(now:0); perScene.setBase("idle",now:0)
+perScene.click(now:1); perScene.setBase("needs_input",now:3); perScene.click(now:5)
+check("each scene starts from its own first line") { perScene.presentation(now:5.1).caption == "那边等你确认哦" }
+perScene.setBase("idle",now:7); perScene.click(now:9)
+check("and resumes where that scene left off") { perScene.presentation(now:9.1).caption == "赛钱箱在那边哦" }
+let carried=PetBehavior(now:0); carried.setBase("idle",now:0)
+carried.beginDrag(now:1); let firstCarry=carried.presentation(now:1.1).caption; carried.endDrag(now:2)
+let firstLanding=carried.presentation(now:2.1).caption
+carried.beginDrag(now:5); let secondCarry=carried.presentation(now:5.1).caption; carried.endDrag(now:6)
+check("being carried and set down rotate their own lines") {
+    firstCarry == "喂，要带我去哪" && secondCarry == "我自己会飞啦" && firstLanding == "站好了" && carried.presentation(now:6.1).caption == "就这儿吧"
+}
+let fedTwice=PetBehavior(now:0); fedTwice.setBase("idle",now:0); fedTwice.feed(now:1)
+let firstFed=fedTwice.presentation(now:1.5).caption; _=fedTwice.presentation(now:6); fedTwice.feed(now:400)
+check("a second offering gets a different thank-you") { firstFed == "供品我收下了" && fedTwice.presentation(now:400.5).caption == "多谢款待" }
+let seasonal=PetBehavior(now:0); seasonal.clock={ PetClock(hour:15,month:11,day:11) }; seasonal.setBase("idle",now:0)
+var heard=[String]()
+for i in 0..<8 { seasonal.click(now:Double(10+i*5)); heard.append(seasonal.presentation(now:Double(10+i*5)+0.1).caption) }
+check("standing idle she notices the hour and the season") { heard[6] == "下午茶时间到" && heard[7] == "落叶又得扫了" }
+check("new year outranks the season") { PetLines.seasonLine(PetClock(hour:9,month:1,day:2)) == "新年参拜这边请" && PetLines.greeting(PetClock(hour:9,month:1,day:2)) == "新年好！来参拜" }
+
+// Remarks on real work events.
+func talker(_ trace: Trace? = nil) -> PetBehavior {
+    let m=PetBehavior(now:0); m.remarksEnabled=true
+    trace?.attach(m)
+    return m
+}
+let silent=PetBehavior(now:0); silent.setBase("idle",now:0); silent.setBase("working",now:10)
+check("remarks stay off unless the host enables them") { silent.presentation(now:10.1).caption.isEmpty }
+let talk=talker(); talk.setBase("idle",now:0); talk.setWorkStatus("working",activeTaskCount:2,now:10)
+check("starting work gets one line over the meal she sits down to") {
+    let p=talk.presentation(now:10.5,availableWorkTiers:all); return p.node == "work_eating_task_2" && p.artwork == .workEatingTier2 && p.caption == "又有异变？麻烦"
+}
+check("the line clears and the loop was never restarted") {
+    let p=talk.presentation(now:13,availableWorkTiers:all); return p.caption.isEmpty && p.frame == 30 % 16
+}
+talk.setWorkStatus("working",activeTaskCount:3,now:20)
+check("a routine remark keeps its two-minute gap") { talk.presentation(now:20.5,availableWorkTiers:all).caption.isEmpty }
+talk.setWorkStatus("working",activeTaskCount:4,now:140)
+check("more work after the gap is remarked on") { talk.presentation(now:140.5,availableWorkTiers:all).caption == "还加？饭要加量" }
+talk.setWorkStatus("working",activeTaskCount:5,now:300)
+check("the capped tier has its own line") { talk.presentation(now:300.5,availableWorkTiers:all).caption == "大异变！全力上" }
+talk.setWorkStatus("working",activeTaskCount:2,now:500)
+check("less work is a relief") { talk.presentation(now:500.5,availableWorkTiers:all).caption == "少了一件，轻松" }
+talk.setWorkStatus("round_ended",activeTaskCount:0,now:520)
+check("a finished round is announced without claiming success") {
+    let p=talk.presentation(now:520.2); return p.node == "idle_relaxed" && p.caption == "这一轮收工了" && p.frame == 97
+}
+check("reduced motion keeps the remark as words only") { let p=talk.presentation(now:520.2,motionAllowed:false); return p.frame == 0 && p.caption == "这一轮收工了" }
+check("the breath out ends on open eyes") { talk.presentation(now:521.2).frame == 0 && talk.presentation(now:523).caption.isEmpty }
+let quick=talker(); quick.setBase("idle",now:0); quick.setBase("working",now:10); quick.setBase("round_ended",now:20)
+check("a round too short to notice passes in silence") { quick.presentation(now:20.2).caption.isEmpty }
+let ask=talker(); ask.setBase("working",now:0); ask.setBase("needs_input",now:5)
+check("a request for the user always speaks and blinks twice") {
+    let p=ask.presentation(now:5.06); return p.node == "needs_input" && p.caption == "喂，等你确认呢" && p.frame == 97 && p.wantsAnimation
+}
+check("the waiting pose is still again once she has spoken") { let p=ask.presentation(now:9); return p.frame == 0 && !p.wantsAnimation && p.caption.isEmpty }
+ask.setBase("working",now:20); ask.setBase("needs_input",now:30)
+check("a second request rotates the line") { ask.presentation(now:30.1).caption == "这个得你来定" }
+ask.click(now:30.5)
+check("a click answers instead of the remark") { ask.presentation(now:30.6).caption == "那边等你确认哦" }
+check("and the remark does not come back afterwards") { ask.presentation(now:31.2).caption.isEmpty }
+let broke=talker(); broke.setBase("working",now:0); broke.setBase("failed",now:5)
+check("a failure is admitted with a wince") { let p=broke.presentation(now:5.1); return p.node == "failed" && p.caption == "啧，出岔子了" && p.frame == 97 }
+let halted=talker(); halted.setBase("working",now:0); halted.setBase("interrupted",now:5)
+check("an interruption is noticed") { halted.presentation(now:5.1).caption == "欸？这就停了？" }
+let launch=talker(); launch.clock={ PetClock(hour:23,month:11,day:11) }; launch.setBase("working",now:0); launch.greet(now:0.1)
+check("launching into running work greets instead of announcing it") { launch.presentation(now:0.2).caption == "这么晚还不睡？" }
+let plainGreeting=talker(); plainGreeting.greet(now:0)
+check("without a clock the greeting is season-free") { plainGreeting.presentation(now:0.1).caption == "哟，来了啊" }
+let long=talker(); long.setBase("idle",now:0); long.setBase("working",now:10)
+check("no tea reminder before fifty minutes") { long.presentation(now:3009).caption.isEmpty }
+check("fifty minutes of work earns a tea reminder") { long.presentation(now:3010.5).caption == "歇会儿喝口茶吧" && long.presentation(now:3013).caption == "歇会儿喝口茶吧" }
+long.setBase("round_ended",now:3100); long.setBase("working",now:3200)
+check("a short break does not restart the sitting") { _=long.presentation(now:3300); return long.presentation(now:6011).caption == "坐太久会腰疼哦" }
+let rested=talker(); rested.setBase("working",now:0); rested.setBase("idle",now:2000); rested.setBase("working",now:2400)
+check("a real break does") { rested.presentation(now:3100).caption.isEmpty && rested.presentation(now:5400.5).caption == "歇会儿喝口茶吧" }
+let remarkTrace=Trace(); let logged=talker(remarkTrace); logged.setBase("working",now:0); logged.setBase("needs_input",now:5)
+check("every remark is written to the behaviour log") {
+    let r=remarkTrace.all("remark"); return r.count == 1 && r[0]["event"] == "needsInput" && r[0]["line"] == "喂，等你确认呢"
+}
+let undisturbed=PetBehavior(now:0,randomUnit:{0.9}); undisturbed.remarksEnabled=true; undisturbed.setBase("idle",now:0)
+let etaBefore=undisturbed.mealEta(now:1); undisturbed.greet(now:1)
+check("a remark never resets the quiet clock") { undisturbed.mealEta(now:1) == etaBefore }
+
+// Manga balloons: the shape follows how the line is said; breaks only follow punctuation.
+check("ordinary lines get the oval speech balloon") { ladder4.presentation(now:100).balloon == .speech && BalloonStyle.pick(text:"赛钱箱在那边哦",node:"react_notice") == .speech }
+check("shouting gets the burst") { BalloonStyle.pick(text:"让我吃完嘛",node:"react_annoyed") == .shout && BalloonStyle.pick(text:"面要洒啦！",node:"react_poke") == .shout }
+check("the stare and trailing-off lines get the thought cloud") {
+    BalloonStyle.pick(text:"盯——",node:"react_stare") == .thought && BalloonStyle.pick(text:"就一个饭团…唉",node:"react_notice") == .thought
+}
+check("being carried and failures get the hard-edged panel") {
+    BalloonStyle.pick(text:"喂，要带我去哪",node:"drag_float") == .flat && BalloonStyle.pick(text:"啧，出岔子了",node:"failed") == .flat
+}
+check("a presentation carries the balloon for its own words") { let m=PetBehavior(now:0); m.setBase("idle",now:0); for t in [1.0,1.1,1.2] { m.click(now:t) }; return m.presentation(now:1.3).balloon == .thought }
+check("long lines break after punctuation and drop the comma") {
+    BalloonStyle.wrap("异变处理中，别吵") == ["异变处理中","别吵"] && BalloonStyle.wrap("むっ！再闹退治你") == ["むっ！","再闹退治你"] && BalloonStyle.wrap("别戳，就这一口了") == ["别戳","就这一口了"]
+}
+check("a word is never split and a leading pause stays attached") {
+    BalloonStyle.wrap("有饭吃就是好日子") == ["有饭吃就是好日子"] && BalloonStyle.wrap("……让我好好吃") == ["……让我好好吃"] && BalloonStyle.wrap("嗯？供品还没吃完") == ["嗯？供品还没吃完"] && BalloonStyle.wrap("盯——") == ["盯——"]
+}
+check("every line wraps to at most two lines of at most eight characters") {
+    PetLines.all.allSatisfy { let w=BalloonStyle.wrap($0); return w.count <= 2 && w.allSatisfy { !$0.isEmpty && $0.count <= 8 } }
+}
+print("Dialogue, remark and balloon checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)
