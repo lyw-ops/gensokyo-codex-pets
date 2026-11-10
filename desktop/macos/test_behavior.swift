@@ -24,7 +24,7 @@ check("double click escalates to poke") { b.presentation(now:0.11).node == "reac
 b.click(now:0.2); b.click(now:0.3)
 check("four rapid clicks escalate once") { b.presentation(now:0.31).node == "react_annoyed" }
 check("annoyed selects authored art for the full reaction hold") { b.presentation(now:0.31).usesAnnoyedArt && b.presentation(now:1.49).usesAnnoyedArt }
-check("reduced motion suppresses annoyed art but keeps its caption") { let p=b.presentation(now:1.49,motionAllowed:false); return !p.usesAnnoyedArt && p.frame == 0 && p.caption == "让我吃完嘛" }
+check("reduced motion suppresses annoyed art but keeps its caption") { let p=b.presentation(now:1.49,motionAllowed:false); return !p.usesAnnoyedArt && p.frame == 0 && p.caption == "むっ！再闹退治你" }
 for t in [0.4,0.5,0.6,1.0,1.4] { b.click(now:t) }
 check("click spam does not extend or queue locked reactions") { b.presentation(now:1.6).node == "work_fallback_tier_0" }
 check("annoyed art is cleared on return to work") { !b.presentation(now:1.6).usesAnnoyedArt }
@@ -59,7 +59,7 @@ check("feeding runs exactly once despite repeat requests") { e.presentation(now:
 let f = PetBehavior(now:0)
 check("unobserved work never looks like observed idle") { f.presentation(now:100).node == "disconnected" }
 f.setBase("unknown",now:101); f.click(now:102)
-check("reduced motion preserves feedback without image motion") { let p=f.presentation(now:102.2,motionAllowed:false); return p.frame == 0 && p.caption == "嗯？" }
+check("reduced motion preserves feedback without image motion") { let p=f.presentation(now:102.2,motionAllowed:false); return p.frame == 0 && p.caption == "嗯？来参拜的？" }
 check("reaction preserves unknown coverage on return") { f.presentation(now:103).node == "unknown" }
 
 let g = PetBehavior(now:0)
@@ -205,7 +205,7 @@ check("five-plus tasks stays capped at the explicit tier-5 identity") {
 }
 
 let clickTier=PetBehavior(now:0);clickTier.setWorkStatus("working",activeTaskCount:2,now:0);clickTier.click(now:0.2)
-check("click reaction immediately preempts task_2") { clickTier.presentation(now:0.21).artwork == .standing && clickTier.presentation(now:0.21).node == "react_notice" }
+check("click reaction answers at once over the task_2 loop") { clickTier.presentation(now:0.21).artwork == .workEatingTier2 && clickTier.presentation(now:0.21).node == "react_notice" }
 clickTier.setWorkStatus("working",activeTaskCount:3,now:0.3)
 check("click recovery reads the newest count instead of restoring stale task_2") { clickTier.presentation(now:0.8,availableWorkTiers:[2,3]).artwork == .workEatingTier3 }
 let dragTier=PetBehavior(now:0);dragTier.setWorkStatus("working",activeTaskCount:2,now:0);dragTier.beginDrag(now:0.2)
@@ -588,4 +588,78 @@ for trigger in ["feed","drag","failed","pause","click"] {
 let reduceChain=PetBehavior(now:0);reduceChain.previewSleepChain(now:1)
 check("reduced chain uses approved sleep still") { let p=reduceChain.presentation(now:2,motionAllowed:false);return p.artwork == .sleeping && p.frame == 0 }
 check("sleep chain is never an autonomous outcome") { !PoolEntry.production.contains{$0.action == .sleepChainPreview} }
+// Reaction words follow the scene on screen, and a light poke never cuts away from a meal.
+let all:Set<Int>=[1,2,3,4,5]
+func eatingAt(_ count:Int) -> PetBehavior {
+    let m=PetBehavior(now:0); m.setWorkStatus("working",activeTaskCount:count,now:0)
+    _ = m.presentation(now:0,availableWorkTiers:all); return m
+}
+let noodle=eatingAt(4); noodle.click(now:1)
+check("a single click while eating ramen keeps the ramen on screen") {
+    let p=noodle.presentation(now:1.25,availableWorkTiers:all)
+    return p.node == "react_notice" && p.artwork == .workEatingTier4 && p.wantsAnimation && p.frame == 2
+}
+check("a single click while eating ramen answers about the ramen") { noodle.presentation(now:1.2,availableWorkTiers:all).caption == "吸溜…嗯？" }
+check("the meal resumes by itself after the light reaction") {
+    let p=noodle.presentation(now:1.7,availableWorkTiers:all); return p.node == "work_eating_task_4" && p.caption.isEmpty
+}
+let noodlePoke=eatingAt(4); noodlePoke.click(now:1); noodlePoke.click(now:1.1)
+check("a double click while eating ramen warns about the bowl and stays seated") {
+    let p=noodlePoke.presentation(now:1.2,availableWorkTiers:all)
+    return p.node == "react_poke" && p.artwork == .workEatingTier4 && p.caption == "面要洒啦！"
+}
+let chewPoke=eatingAt(2); chewPoke.click(now:1)
+check("the animated task_2 loop keeps its sixteen frames under a click") {
+    let p=chewPoke.presentation(now:2.75,availableWorkTiers:all)
+    return p.node == "work_eating_task_2" || (p.artwork == .workEatingTier2 && p.frame < 16)
+}
+check("task_2 answers with its own line") {
+    let m=eatingAt(2); m.click(now:1); return m.presentation(now:1.1,availableWorkTiers:all).caption == "嗯？（嚼嚼）"
+}
+let riceAngry=eatingAt(3); for t in [1.0,1.1,1.2,1.3] { riceAngry.click(now:t) }
+check("four clicks while eating keep the eating complaint and the authored frown") {
+    let p=riceAngry.presentation(now:1.4,availableWorkTiers:all)
+    return p.node == "react_annoyed" && p.usesAnnoyedArt && p.caption == "让我吃完嘛"
+}
+let idleAngry=PetBehavior(now:0); idleAngry.setBase("idle",now:0); for t in [1.0,1.1,1.2,1.3] { idleAngry.click(now:t) }
+check("four clicks while standing never claim she was eating") {
+    let p=idleAngry.presentation(now:1.4); return p.node == "react_annoyed" && p.caption == "むっ！再闹退治你"
+}
+let waiting=PetBehavior(now:0); waiting.setBase("needs_input",now:0); waiting.click(now:1)
+check("a click while a session waits for input points at the confirmation") {
+    let p=waiting.presentation(now:1.1); return p.artwork == .standing && p.caption == "那边等你确认哦"
+}
+let rotate=PetBehavior(now:0); rotate.setBase("idle",now:0); rotate.click(now:1)
+let firstLine=rotate.presentation(now:1.1).caption; rotate.click(now:5)
+check("idle lines rotate in order without a random draw") { firstLine == "嗯？来参拜的？" && rotate.presentation(now:5.1).caption == "赛钱箱在那边哦" }
+let unloaded=PetBehavior(now:0); unloaded.setWorkStatus("working",activeTaskCount:4,now:0)
+_ = unloaded.presentation(now:0,availableWorkTiers:[2]); unloaded.click(now:1)
+check("a missing tier package falls back to the standing work line") {
+    let p=unloaded.presentation(now:1.1,availableWorkTiers:[2]); return p.artwork == .standing && p.caption == "异变处理中，别吵"
+}
+let reducedPoke=eatingAt(5); reducedPoke.click(now:1)
+check("reduced motion keeps the meal still and the words visible") {
+    let p=reducedPoke.presentation(now:1.3,motionAllowed:false,availableWorkTiers:all)
+    return p.artwork == .workEatingTier5 && p.frame == 0 && p.caption == "这顿算异变报酬"
+}
+let recount=eatingAt(1); recount.click(now:1); recount.setWorkStatus("working",activeTaskCount:3,now:1.1)
+check("a count change during a held reaction never shows the stale tier") {
+    recount.presentation(now:1.2,availableWorkTiers:all).artwork != .workEatingTier1
+}
+check("the newest count is shown once that reaction ends") { recount.presentation(now:1.8,availableWorkTiers:all).artwork == .workEatingTier3 }
+let mealClick=PetBehavior(now:0); mealClick.setBase("idle",now:0); mealClick.feed(now:1); mealClick.click(now:2)
+check("interrupting a fed onigiri is acknowledged as an unfinished meal") { mealClick.presentation(now:2.1).caption == "嗯？供品还没吃完" }
+// Idle is plain standing when the host turns self-started idle activity off.
+let plainIdle=PetBehavior(now:0,randomUnit:{0}); plainIdle.idleAutonomy=false; plainIdle.setBase("idle",now:0)
+check("idle with self-started activity off only ever stands") {
+    [61.0,120,400,1000,5000].allSatisfy { let p=plainIdle.presentation(now:$0); return p.node == "idle_relaxed" && p.artwork == .standing } && plainIdle.action == nil
+}
+check("the same clock and roll do start a meal when idle activity is on") {
+    let m=PetBehavior(now:0,randomUnit:{0}); m.setBase("idle",now:0); return m.presentation(now:61).artwork == .eating
+}
+plainIdle.feed(now:5001)
+check("manual feeding still works while idle activity is off") { let p=plainIdle.presentation(now:5001.5); return p.node == "eat_onigiri" && p.caption == "供品我收下了" }
+check("every reaction line fits the nine-character bubble") {
+    (Array(PetLines.notice.values.joined()) + Array(PetLines.poke.values.joined()) + Array(PetLines.annoyed.values.joined()) + PetLines.annoyedEating).allSatisfy { $0.count <= 9 && !$0.isEmpty }
+}
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

@@ -80,6 +80,21 @@ required_files=(
   pets/reimu/animations/eating/sources/task_5-emote-loop-v1/base.png
   pets/reimu/animations/eating/sources/task_5-emote-loop-v1/frames/frame_000.png
   pets/reimu/animations/eating/sources/task_5-emote-loop-v1/frames/frame_023.png
+  pets/reimu/animations/eating/sources/task_3-face-loop-v1/source.json
+  pets/reimu/animations/eating/sources/task_3-face-loop-v1/README.md
+  pets/reimu/animations/eating/sources/task_3-face-loop-v1/base.png
+  pets/reimu/animations/eating/sources/task_3-face-loop-v1/frames/frame_000.png
+  pets/reimu/animations/eating/sources/task_3-face-loop-v1/frames/frame_023.png
+  pets/reimu/animations/eating/sources/task_4-face-loop-v1/source.json
+  pets/reimu/animations/eating/sources/task_4-face-loop-v1/README.md
+  pets/reimu/animations/eating/sources/task_4-face-loop-v1/base.png
+  pets/reimu/animations/eating/sources/task_4-face-loop-v1/frames/frame_000.png
+  pets/reimu/animations/eating/sources/task_4-face-loop-v1/frames/frame_023.png
+  pets/reimu/animations/eating/sources/task_5-face-loop-v1/source.json
+  pets/reimu/animations/eating/sources/task_5-face-loop-v1/README.md
+  pets/reimu/animations/eating/sources/task_5-face-loop-v1/base.png
+  pets/reimu/animations/eating/sources/task_5-face-loop-v1/frames/frame_000.png
+  pets/reimu/animations/eating/sources/task_5-face-loop-v1/frames/frame_023.png
   pets/reimu/animations/eating/sources/task_2-chew-v7/source.json
   pets/reimu/animations/eating/sources/task_2-chew-v7/base.png
   pets/reimu/animations/eating/sources/task_2-chew-v9/source.json
@@ -283,24 +298,25 @@ import hashlib, json
 from pathlib import Path
 
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-for tier in (1, 3, 4, 5):
-    root = Path(f"pets/reimu/animations/eating/sources/task_{tier}-emote-loop-v1")
+# Tiers 3/4/5 additionally ship the face-loop packages that the native shell now uses.
+for tier, kind in [(t, "emote") for t in (1, 3, 4, 5)] + [(t, "face") for t in (3, 4, 5)]:
+    root = Path(f"pets/reimu/animations/eating/sources/task_{tier}-{kind}-loop-v1")
     manifest = json.loads((root / "source.json").read_text())
     still = sha(Path(f"pets/reimu/animations/eating/sources/task_{tier}-static-v1/base.png"))
     if manifest.get("state_set") != "eating" or manifest.get("state") != f"task_{tier}":
-        raise SystemExit(f"task_{tier} emote loop identity mismatch")
+        raise SystemExit(f"task_{tier} {kind} loop identity mismatch")
     if manifest.get("playback") != {"fps": 10, "frame_count": 24, "loop": True}:
-        raise SystemExit(f"task_{tier} emote loop playback mismatch")
+        raise SystemExit(f"task_{tier} {kind} loop playback mismatch")
     frames = manifest.get("frames", [])
     if len(frames) != 24 or manifest["base"] != {"file": "base.png", "sha256": still} or sha(root / "base.png") != still:
-        raise SystemExit(f"task_{tier} emote loop base drifted from the approved still")
+        raise SystemExit(f"task_{tier} {kind} loop base drifted from the approved still")
     for index, frame in enumerate(frames):
         if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
-            raise SystemExit(f"task_{tier} emote loop frame {index} declaration mismatch")
+            raise SystemExit(f"task_{tier} {kind} loop frame {index} declaration mismatch")
         if sha(root / frame["file"]) != frame["sha256"]:
-            raise SystemExit(f"task_{tier} emote loop frame {index} digest mismatch")
+            raise SystemExit(f"task_{tier} {kind} loop frame {index} digest mismatch")
     if frames[0]["sha256"] != still or frames[-1]["sha256"] != still:
-        raise SystemExit(f"task_{tier} emote loop does not start and end on the approved still")
+        raise SystemExit(f"task_{tier} {kind} loop does not start and end on the approved still")
 PY
 
 node --experimental-default-type=module tools/test_app_runtime.mjs >/dev/null

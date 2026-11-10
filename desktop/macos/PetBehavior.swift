@@ -94,7 +94,7 @@ enum PetAction: String, CaseIterable {
                              locked: true, usesReactionArt: true, frames: .still(0)),
         .landing: ActionSpec(duration: 0.3, priority: 60, caption: "站好了",
                              locked: true, frames: .still(0)),
-        .feed: ActionSpec(duration: 4, priority: 30, caption: "再吃一口", artwork: .eating,
+        .feed: ActionSpec(duration: 4, priority: 30, caption: "供品我收下了", artwork: .eating,
                           cooldown: 180, globalRest: 180, frames: .ramp(fps: 10, limit: 39)),
         .idleMeal: ActionSpec(duration: 8, priority: 29, artwork: .eating, cooldown: 180,
                               globalRest: 180, frames: .loop(fps: 10, count: 40)),
@@ -105,6 +105,75 @@ enum PetAction: String, CaseIterable {
                                                27, 27, 27, 27, 27, 27,
                                                31, 31, 0, 0, 0, 0], fps: 10)),
     ]
+}
+
+/// What Reimu is visibly doing at the moment she is clicked. A reaction's words are chosen
+/// from this, so she never says "let me finish eating" while standing, or cuts away from
+/// her bowl to answer a poke.
+enum PetScene: Hashable {
+    case idle, working, waiting, meal, slouch
+    case tier(Int)
+
+    var isEating: Bool {
+        if case .tier = self { return true }
+        return self == .meal
+    }
+    /// The seated work-eating clip this scene keeps on screen during a light reaction.
+    var heldArtwork: PetArtwork? {
+        guard case .tier(let tier) = self else { return nil }
+        return [1: .workEatingTier1, 2: .workEatingTier2, 3: .workEatingTier3,
+                4: .workEatingTier4, 5: .workEatingTier5][tier]
+    }
+    var heldFrameCount: Int {
+        if case .tier(2) = self { return 16 }
+        return 24
+    }
+}
+
+/// Reaction lines per scene. Several lines rotate in order; no random draw is consumed, so
+/// the autonomy pool's sampling sequence is untouched.
+enum PetLines {
+    // Written in Hakurei Reimu's voice: an easygoing shrine maiden who would rather drink tea
+    // than work, counts every donation, and treats incident-solving as a chore with a meal
+    // at the end. Lines are original and at most nine characters so the bubble fits 160 px.
+    static let notice: [PetScene: [String]] = [
+        .idle: ["嗯？来参拜的？", "赛钱箱在那边哦"],
+        .working: ["异变处理中，别吵"],
+        .waiting: ["那边等你确认哦"],
+        .meal: ["嗯？供品还没吃完"],
+        .slouch: ["偷个懒，别声张"],
+        .tier(1): ["就一个饭团…唉", "香火钱要是多点"],
+        .tier(2): ["嗯？（嚼嚼）", "饭团是自己捏的"],
+        .tier(3): ["有饭吃就是好日子"],
+        .tier(4): ["吸溜…嗯？", "这面是别人请的"],
+        .tier(5): ["这顿算异变报酬", "好吃！嗯？"],
+    ]
+    static let poke: [PetScene: [String]] = [
+        .idle: ["戳我可不灵验哦", "先投香火钱再戳"],
+        .working: ["别闹，正忙着呢"],
+        .waiting: ["先去确认啦"],
+        .tier(1): ["别戳，就这一口了"],
+        .tier(2): ["饭团要掉啦"],
+        .tier(3): ["别戳，饭要洒了"],
+        .tier(4): ["面要洒啦！"],
+        .tier(5): ["别抢我的肉！"],
+    ]
+    /// The annoyed drawing is the seated onigiri frown, so its eating line is kept only
+    /// where she really was eating.
+    static let annoyed: [PetScene: [String]] = [.idle: ["むっ！再闹退治你"]]
+    static let annoyedEating = ["让我吃完嘛"]
+
+    static func line(for action: PetAction, scene: PetScene, turn: Int) -> String? {
+        let lines: [String]?
+        switch action {
+        case .notice: lines = notice[scene] ?? notice[.idle]
+        case .poke: lines = poke[scene] ?? poke[.idle]
+        case .annoyed: lines = scene.isEating ? annoyedEating : annoyed[.idle]
+        default: lines = nil
+        }
+        guard let lines, !lines.isEmpty else { return nil }
+        return lines[turn % lines.count]
+    }
 }
 
 /// One weighted outcome of an autonomy tick. Weights are absolute probabilities and
@@ -148,6 +217,12 @@ final class PetBehavior {
     private var lastClick = -Double.infinity
     private var clickCount = 0
     private var clickBlockedUntil = -Double.infinity
+    /// Scene and words of the current click reaction, fixed when it starts.
+    private var reactionScene = PetScene.idle
+    private var reactionLine: String?
+    private var lineTurn = 0
+    /// Work tiers whose artwork the host last reported as loadable.
+    private var visibleWorkTiers: Set<Int> = [2]
     private var pendingChain: PetAction?
     /// Earliest next autonomy tick. Kept under the old name so the log stays readable.
     private(set) var nextMealAttempt: Double
@@ -156,6 +231,9 @@ final class PetBehavior {
     /// Per-action rest, so one action resting never silences the others.
     private var blockedUntil = [PetAction: Double]()
     private var autonomyEnabled = true
+    /// When false, observed idle is plain standing: no self-started meal or slouch. Manual
+    /// feeding and every click reaction still work. The host turns it off by default.
+    var idleAutonomy = true
     private var slouchAvailable = true
     private var quietStarted: Double
     private(set) var autonomousEpisodeActive = false
@@ -351,10 +429,31 @@ final class PetBehavior {
         clickCount = now - lastClick <= 0.5 ? min(4, clickCount + 1) : 1
         lastClick = now
         let next: PetAction = clickCount >= 4 ? .annoyed : clickCount >= 2 ? .poke : .notice
-        if start(next, now: now), next == .annoyed {
-            clickBlockedUntil = now + (spec(next).duration ?? 0) + 2
-            clickCount = 0
+        // A second or fourth click escalates a reaction that is already showing; keep the
+        // scene she was in before the first click instead of reading the reaction itself.
+        let scene = [.notice, .poke].contains(action) ? reactionScene : currentScene()
+        if start(next, now: now) {
+            reactionScene = scene
+            reactionLine = PetLines.line(for: next, scene: scene, turn: lineTurn)
+            lineTurn += 1
+            if next == .annoyed {
+                clickBlockedUntil = now + (spec(next).duration ?? 0) + 2
+                clickCount = 0
+            }
         }
+    }
+
+    /// The scene on screen right now, before any reaction replaces it.
+    private func currentScene() -> PetScene {
+        if let current = action {
+            if [.feed, .idleMeal, .pauseChew].contains(current) { return .meal }
+            if current == .tableSlouch { return .slouch }
+        }
+        if base == "working" {
+            let tier = PetBehavior.foodTier(activeTaskCount: activeTaskCount)
+            return (1...5).contains(tier) && visibleWorkTiers.contains(tier) ? .tier(tier) : .working
+        }
+        return base == "needs_input" ? .waiting : .idle
     }
 
     func feed(now: Double) { resetQuiet(now: now); _ = start(.feed, now: now) }
@@ -410,6 +509,7 @@ final class PetBehavior {
     func presentation(now: Double, motionAllowed: Bool = true, mealsAllowed: Bool = true,
                       slouchAllowed: Bool = true, availableWorkTiers: Set<Int> = [2]) -> PetPresentation {
         expire(now: now)
+        visibleWorkTiers = availableWorkTiers
         let enabled = motionAllowed && mealsAllowed
         if enabled != autonomyEnabled {
             autonomyEnabled = enabled
@@ -428,16 +528,27 @@ final class PetBehavior {
         }
         commitPendingWorkTierIfReady(now: now)
         // Only observed idle is eligible. No catch-up attempts after a delayed tick.
-        if enabled && base == "idle" && action == nil && !dragging && now >= nextMealAttempt {
+        if enabled && idleAutonomy && base == "idle" && action == nil && !dragging && now >= nextMealAttempt {
             attemptAutonomy(now: now, slouchAllowed: slouchAllowed)
         }
         if base == "failed" { return PetPresentation(node: "failed", frame: 0, caption: "", wantsAnimation: false) }
-        if dragging { return PetPresentation(node: "drag_float", frame: 0, caption: "被你挪走了", wantsAnimation: false) }
+        if dragging { return PetPresentation(node: "drag_float", frame: 0, caption: "喂，要带我去哪", wantsAnimation: false) }
         if let current = action {
             let plan = spec(current)
+            let clicked = [.notice, .poke, .annoyed].contains(current)
+            let caption = clicked ? (reactionLine ?? plan.caption) : plan.caption
+            // A light reaction while she is eating at work keeps the bowl on screen: the words
+            // answer the click, and her meal loop simply carries on underneath them.
+            if [.notice, .poke].contains(current), base == "working", let held = reactionScene.heldArtwork,
+               case .tier(let tier) = reactionScene, tier == displayedFoodTier, availableWorkTiers.contains(tier) {
+                let elapsed = max(0, now - baseStarted)
+                return PetPresentation(node: current.rawValue,
+                                       frame: motionAllowed ? Int(elapsed * 10) % reactionScene.heldFrameCount : 0,
+                                       caption: caption, wantsAnimation: true, artwork: held)
+            }
             return PetPresentation(node: current.rawValue,
                                    frame: motionAllowed ? plan.frames.index(at: now - actionStarted) : 0,
-                                   caption: plan.caption, wantsAnimation: true,
+                                   caption: caption, wantsAnimation: true,
                                    usesAnnoyedArt: motionAllowed && plan.usesReactionArt,
                                    artwork: (motionAllowed || current == .tableSlouch || current == .sleepPreview || current == .sleepChainPreview) ? plan.artwork : .standing)
         }

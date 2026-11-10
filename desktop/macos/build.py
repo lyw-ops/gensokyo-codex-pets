@@ -11,9 +11,9 @@ def main():
     p.add_argument('--standing',type=Path,required=True,help='Approved exact standing-loop package from import_standing.py')
     p.add_argument('--work-tier-1',type=Path,help='Visually approved exact 596px task_1 emote-loop work-eating package')
     p.add_argument('--work-tier-2',type=Path,help='Approved exact 596px task_2 work-eating package')
-    p.add_argument('--work-tier-3',type=Path,help='Visually approved exact 596px task_3 emote-loop work-eating package')
-    p.add_argument('--work-tier-4',type=Path,help='Visually approved exact 596px task_4 emote-loop work-eating package')
-    p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 emote-loop work-eating package')
+    p.add_argument('--work-tier-3',type=Path,help='Visually approved exact 596px task_3 face-loop work-eating package')
+    p.add_argument('--work-tier-4',type=Path,help='Visually approved exact 596px task_4 face-loop work-eating package')
+    p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 face-loop work-eating package')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--slouch',type=Path,help='Reviewed optional double-cheek package')
     p.add_argument('--sleep',type=Path,help='Selected static sleep package, preview only')
@@ -67,7 +67,7 @@ def main():
     if a.work_tier_3:
         tier3=a.work_tier_3.resolve()
         assert tier3 not in app.parents and app not in tier3.parents
-        expected_tier3_manifest='5db01e6a3837f53515646a3100892f1f073b91caf7f9f896c5a4f83c11c2ba53'
+        expected_tier3_manifest='60c219c019ef8931b8cfeb2acd6e24cd60c9d64beaf678cd12a00a35a4211b1c'
         assert sha(tier3/'source.json')==expected_tier3_manifest, 'Unreviewed task_3 manifest'
         tm=json.loads((tier3/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
@@ -83,7 +83,7 @@ def main():
     if a.work_tier_4:
         tier4=a.work_tier_4.resolve()
         assert tier4 not in app.parents and app not in tier4.parents
-        expected_tier4_manifest='793a6397383faa361055c9f5a85c25e0aa0cfae29d4a84fccea7c5c5a4963289'
+        expected_tier4_manifest='7c1406a5fc5150832a031c15a6b28bfc93a0115e5bdda0d186cd88b3764dec80'
         assert sha(tier4/'source.json')==expected_tier4_manifest, 'Unreviewed task_4 manifest'
         tm=json.loads((tier4/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
@@ -99,7 +99,7 @@ def main():
     if a.work_tier_5:
         tier5=a.work_tier_5.resolve()
         assert tier5 not in app.parents and app not in tier5.parents
-        expected_tier5_manifest='b8237c872e41c2a74a1b469f74bc1b3ac32f1440481d54e14133c0281e5576b9'
+        expected_tier5_manifest='aea015ac5490daaaf616abe18afcb061a5cbbd661245207bf81098059cc74192'
         assert sha(tier5/'source.json')==expected_tier5_manifest, 'Unreviewed task_5 manifest'
         tm=json.loads((tier5/'source.json').read_text())
         assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
@@ -147,7 +147,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.14','16') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.17','19') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',

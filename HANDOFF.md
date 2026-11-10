@@ -1,5 +1,28 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-10 Tier3/4/5 脸部动作接入，已安装 1.17 / build 19（未提交）
+
+用户看过 Harness 候选动图后回复「接入这三个」。新增 `pets/reimu/animations/eating/sources/task_{3,4,5}-face-loop-v1/`：
+在符号循环之上加入脸部动作（Tier3 咀嚼、Tier4 面条晃动、Tier5 张合嘴），24 帧 / 10 fps，首末帧是批准静帧原始字节。
+脸部姿态由已批准像素在量好的小框内形变得到，框内有新的像素值，框外不变；Tier1 眨眼尝试失败，Tier1 仍用符号循环包。
+`build.py` 改钉三个新清单并升到 1.17 / build 19，`scripts/check-repository.sh` 增加对应门禁；Swift 源码未因此变化。
+行为 217 项、原生 37 项、状态 31 项及各档位检查通过，已替换安装 1.16。记录见 Harness
+`docs/decisions/2026-11-10-reimu-tier-face-loops-runtime.md`。没有 commit 或 push。
+
+
+## 2026-11-10 按场景回应、灵梦人设台词、待机只站立；已安装 1.16 / build 18（未提交）
+
+点击反应不再用写死的文字：`PetBehavior.swift` 新增 `PetScene` 与 `PetLines`，点击时记下当前场景
+（待机 / 工作中站立 / 等待确认 / 被打断的饭团 / 托腮 / Tier1–5）再取台词，同场景多句按顺序轮换、不消耗随机数。
+工作吃饭时单击和双击保留当前档位画面并继续循环，只显示文字；四连击仍用已批准皱眉图，吃饭场景保留「让我吃完嘛」。
+台词按博丽灵梦人设重写为原创短句（每句 ≤ 9 字）。喂食文字「供品我收下了」，拖动「喂，要带我去哪」。
+
+待机默认只站立：`PetBehavior.idleAutonomy` 在正式应用里默认关闭，右键菜单「待机时偶尔吃饭和托腮」可重新打开
+（偏好键 `idleActivities`）；自主行为的实现、权重与测试保留。`build.py` 版本升到 1.16 / build 18。
+行为 217 项、原生 37 项、状态 31 项及各档位检查通过。记录见 Harness
+`docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md`。没有 commit 或 push。
+
+
 ## 2026-11-10 Tier1/3/4/5 表情符号循环接入，已安装 1.14 / build 16（未提交）
 
 用户看过 Harness 审阅动图后回复「可以，接入」。四个原本一帧静态保持的工作档位现在播放

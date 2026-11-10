@@ -422,6 +422,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         if !qa {
+            // Idle is plain standing unless the user opts back in; self-tests keep the pool on.
+            behavior.idleAutonomy = qa || preferences.bool(forKey: "idleActivities")
             behavior.onTrace = { kind, detail in PetLog.shared.write(kind, detail) }
             PetLog.shared.write("launch", ["version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
                                            "build": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
@@ -709,6 +711,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 reveal.toolTip = path.path; menu.addItem(reveal)
             }
         }
+        let idle = item("待机时偶尔吃饭和托腮", #selector(toggleIdleActivities)); idle.state = behavior.idleAutonomy ? .on : .off; menu.addItem(idle)
         let pause = item(paused ? "继续播放" : "暂停动画", #selector(togglePause)); pause.isEnabled = clips.animated && !reduced; menu.addItem(pause)
         let motion = item(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? "减弱动态（系统已开启）" : "减弱动态", #selector(toggleReduced))
         motion.state = reduced ? .on : .off; motion.isEnabled = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion; menu.addItem(motion)
@@ -730,6 +733,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         let fresh = makeMenu(); menu.removeAllItems()
         while fresh.numberOfItems > 0 { let i = fresh.item(at: 0)!; fresh.removeItem(i); menu.addItem(i) }
     }
+    @objc func toggleIdleActivities() {
+        behavior.idleAutonomy.toggle(); preferences.set(behavior.idleAutonomy, forKey: "idleActivities")
+        log("gate",["gate":"idle_activities","value":behavior.idleAutonomy ? "true" : "false"])
+        behavior.cancelTransient(now:now); syncPlayback()
+    }
     @objc func togglePause() {
         preferences.set(!paused, forKey: "paused"); log("gate",["gate":"paused","value":paused ? "true" : "false"])
         behavior.cancelTransient(now:now); syncPlayback()
@@ -747,6 +755,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     /// Describes the real autonomy timers. The 25% roll is never presented as a prediction.
     func idleMealSummary() -> String {
+        if !behavior.idleAutonomy { return "待机：只正常站立（可在下方开启偶尔吃饭）" }
         if PetBehavior.autonomousEpisodeNodes.contains(behaviorNode) { return "挂机吃饭：正在进行" }
         if behavior.autonomySuppressed { return "挂机吃饭：当前被暂停或减弱动态等条件抑制" }
         if workStatus.state != "idle" { return "挂机吃饭：仅在已观察的闲置状态尝试" }
