@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -117,6 +117,8 @@ enum PetAction: String, CaseIterable {
 /// her bowl to answer a poke.
 enum PetScene: Hashable {
     case idle, working, waiting, meal, slouch
+    /// The cup of tea at the low table after a round of work.
+    case tea
     case tier(Int)
 
     var isEating: Bool {
@@ -125,12 +127,14 @@ enum PetScene: Hashable {
     }
     /// The seated work-eating clip this scene keeps on screen during a light reaction.
     var heldArtwork: PetArtwork? {
+        if self == .tea { return .teaBreak }
         guard case .tier(let tier) = self else { return nil }
         return [1: .workEatingTier1, 2: .workEatingTier2, 3: .workEatingTier3,
                 4: .workEatingTier4, 5: .workEatingTier5][tier]
     }
     var heldFrameCount: Int {
         if case .tier(2) = self { return 16 }
+        if self == .tea { return 48 }
         return 24
     }
 }
@@ -161,6 +165,7 @@ enum PetLines {
         .waiting: ["那边等你确认哦", "你不点头我不动", "快去看看啦"],
         .meal: ["嗯？供品还没吃完", "吃饭时别搭话"],
         .slouch: ["偷个懒，别声张", "巫女也要休息"],
+        .tea: ["嗯？喝茶呢", "要来一杯吗？", "茶是刚泡的"],
         .tier(1): ["就一个饭团…唉", "香火钱要是多点", "省着点吃吧"],
         .tier(2): ["嗯？（嚼嚼）", "饭团是自己捏的", "梅干馅的，不给"],
         .tier(3): ["有饭吃就是好日子", "配茶刚刚好", "白饭最实在"],
@@ -173,6 +178,7 @@ enum PetLines {
         .waiting: ["先去确认啦", "戳我也没用哦"],
         .meal: ["别戳，会噎到", "供品不分你"],
         .slouch: ["让我再趴会儿"],
+        .tea: ["茶要洒了啦", "别碰，烫"],
         .tier(1): ["别戳，就这一口了", "掉了你赔啊"],
         .tier(2): ["饭团要掉啦", "别晃，海苔要掉"],
         .tier(3): ["别戳，饭要洒了", "筷子戳到你哦"],
@@ -186,6 +192,7 @@ enum PetLines {
         .waiting: ["……先去确认"],
         .meal: ["……让我好好吃", "……吃饭最大"],
         .slouch: ["……别吵我偷懒"],
+        .tea: ["……让我喝完"],
     ]
     /// The annoyed drawing is the seated onigiri frown, so its eating line is kept only
     /// where she really was eating.
@@ -345,6 +352,10 @@ final class PetBehavior {
     private var busySince = Double.infinity
     /// Work tiers whose artwork the host last reported as loadable.
     private var visibleWorkTiers: Set<Int> = [2]
+    /// True from the moment a round of work ends until the base moves on: she stays at the
+    /// table with a cup of tea instead of standing up at once.
+    private var teaBreak = false
+    private var teaVisible = false
     private var pendingChain: PetAction?
     /// Earliest next autonomy tick. Kept under the old name so the log stays readable.
     private(set) var nextMealAttempt: Double
@@ -520,6 +531,7 @@ final class PetBehavior {
             displayedFoodTier = PetBehavior.foodTier(activeTaskCount: normalizedCount)
             trace("work_tier", ["tier": String(displayedFoodTier), "reason": "entered_working"])
         }
+        teaBreak = state == "round_ended" && previous == "working"
         remark(onChangeFrom: previous, to: state, now: now)
         resetQuiet(now: now)
         // A reaction returns to this newly selected base when it ends.
@@ -631,6 +643,7 @@ final class PetBehavior {
             let tier = PetBehavior.foodTier(activeTaskCount: activeTaskCount)
             return (1...5).contains(tier) && visibleWorkTiers.contains(tier) ? .tier(tier) : .working
         }
+        if base == "round_ended" && teaBreak && teaVisible { return .tea }
         return base == "needs_input" ? .waiting : .idle
     }
 
@@ -691,9 +704,11 @@ final class PetBehavior {
     }
 
     func presentation(now: Double, motionAllowed: Bool = true, mealsAllowed: Bool = true,
-                      slouchAllowed: Bool = true, availableWorkTiers: Set<Int> = [2]) -> PetPresentation {
+                      slouchAllowed: Bool = true, availableWorkTiers: Set<Int> = [2],
+                      teaAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
         visibleWorkTiers = availableWorkTiers
+        teaVisible = teaAllowed
         let enabled = motionAllowed && mealsAllowed
         if enabled != autonomyEnabled {
             autonomyEnabled = enabled
@@ -735,6 +750,12 @@ final class PetBehavior {
                                        frame: motionAllowed ? Int(elapsed * 10) % reactionScene.heldFrameCount : 0,
                                        caption: caption, wantsAnimation: true, artwork: held)
             }
+            // The same holds for her tea: the cup stays in her hands while she answers.
+            if [.notice, .poke, .stare].contains(current), reactionScene == .tea, base == "round_ended", teaBreak, teaAllowed {
+                return PetPresentation(node: current.rawValue,
+                                       frame: motionAllowed ? Int(max(0, now - baseStarted) * 10) % PetScene.tea.heldFrameCount : 0,
+                                       caption: caption, wantsAnimation: true, artwork: .teaBreak)
+            }
             return PetPresentation(node: current.rawValue,
                                    frame: motionAllowed ? plan.frames.index(at: now - actionStarted) : 0,
                                    caption: caption, wantsAnimation: true,
@@ -753,6 +774,10 @@ final class PetBehavior {
             return PetPresentation(node: "work_fallback_tier_\(displayedFoodTier)",
                                    frame: motionAllowed ? Int(t * 20) % 140 : 0,
                                    caption: words, wantsAnimation: motionAllowed)
+        }
+        if base == "round_ended" && teaBreak && teaAllowed {
+            return PetPresentation(node: "tea_break", frame: motionAllowed ? Int(t * 10) % PetScene.tea.heldFrameCount : 0,
+                                   caption: words, wantsAnimation: motionAllowed, artwork: .teaBreak)
         }
         if ["idle", "round_ended"].contains(base) {
             return PetPresentation(node: "idle_relaxed",

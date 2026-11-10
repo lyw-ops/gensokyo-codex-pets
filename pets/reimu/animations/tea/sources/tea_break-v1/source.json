@@ -1,0 +1,403 @@
+{
+  "approval": {
+    "emote_motion": "steam puffs unchanged from task_3-emote-loop-v1, approved 2026-11-10",
+    "motion": "not reviewed by the maintainer; installed on the designer's decision after the maintainer delegated all further steps on 2026-11-11",
+    "request": "the maintainer asked for this action (\"画收工茶\") on 2026-11-11 after seeing its design",
+    "source_image": "derived from the approved Eating Set v1 task_3 still"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "66942d5ac94db46734ceac700d950c875de44419448c7c115ab111b927e54797"
+  },
+  "canvas": {
+    "height": 596,
+    "width": 596
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "66942d5ac94db46734ceac700d950c875de44419448c7c115ab111b927e54797"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "66942d5ac94db46734ceac700d950c875de44419448c7c115ab111b927e54797"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "cbbd6a6e32e6299c95cc2bf89a1972c98419c55e16002c3c0a72e0dd5d92b793"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "f2854819485a088019684697c542802314406539fc74b1ce1c2c88657e079315"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "e8f7838300377c84b7a8bd9718006088af9c173fbd7e8fe3eab938a99e72b173"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_005.png",
+      "sha256": "553bf2abd766c79a83843b8d82ec7166a2e5db48994c376360f062b241c85b68"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_006.png",
+      "sha256": "f0ff4118b55f6c3087230ae7ace4d6273480f82497066b7a2518472ba6b9e4bc"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_007.png",
+      "sha256": "1f37448ffdec5b7cef4653031de5efefa227644e7923cf9aab2678227ebb136d"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_008.png",
+      "sha256": "5e4bef5db2306aeb7b57e3e267350b38d8c9925521a2f175eedf953147d494ee"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_009.png",
+      "sha256": "0517f9dd9d4d5cc81e4df8ba3e71deaf7c58477b5e83e113c09cf74a9fadf5c1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_010.png",
+      "sha256": "8d9e3de922d3b1e6ee7de9bea79651145036e3638342e728ae80603da465ffc9"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_011.png",
+      "sha256": "dff81fb37107e7a39ee9bd54f8b5281beb5b2d4b717f3ee49e0f4d3d6a2d4938"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_012.png",
+      "sha256": "a627666165bb96597bb6d34c9eeb3f95c2835a3d8fdfa8efb7d651b9853eb6b7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_013.png",
+      "sha256": "fce43317967a0af70bb68e82f93a1a6b54d3e1d57d980611e477e2e9c51d4f5f"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_014.png",
+      "sha256": "a0f014fa04453fb947a1bd5a51cf980384d1b1b3755ec301e43a8355e44fc37a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_015.png",
+      "sha256": "b05b2daeb71223df9e787eaa4d5b0bafb485796a2d51505d78a65563361c93b3"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_016.png",
+      "sha256": "1364c126c2b35ced1023ee2116b5cfcf5a45974f2ddede64b9807d6a2115e86a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_017.png",
+      "sha256": "3b647ae848445345198d5e33567b9740600942944ec2b53c0740580fee877e23"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_018.png",
+      "sha256": "e0942b7c761dd42a990add3787e65c4e33961144de92ed263706b4af7f86eca6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_019.png",
+      "sha256": "b5d8746d22ec15a3012e9b90f1b73678f1c13ed1bb7cbd5d1b5b25da7f3ff4bd"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_020.png",
+      "sha256": "74ee88c8f14aceab8ff882c200a7074f14db7deafe5ebf689f8341aea76c32a1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_021.png",
+      "sha256": "6dbdfe65d08028ec87aaedfd316ef8597141e699581688728afcac5018ed5685"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_022.png",
+      "sha256": "edfadb3c5fe16463e8b4d41682e14aa7c1de58886ad9e897fb21ce806621f6eb"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_023.png",
+      "sha256": "e16461835cb465d94a69c9b0a17b11d96235238a790daabf3e14b441d7170aa5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_024.png",
+      "sha256": "71113739d0da0557a9458ce2827127031b4e95017bdcf160e5a26d409ecb2ba5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_025.png",
+      "sha256": "8d8a7482040a6fabf66346f0f0441f16ca2766cbc7e3feac4e616086294576b4"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_026.png",
+      "sha256": "79ca35feff1a7daa271cd5187d6b97ea0da869e54eb012d8c720e1cb582e9264"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_027.png",
+      "sha256": "14f0048eb9c02768f7786bdeb2dbd821238d560529cac23fc4789618b4d35f68"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_028.png",
+      "sha256": "9a55134356636962e441852908c7635ec00ac8bac5717a54be00ef7cd6174262"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_029.png",
+      "sha256": "a9fc016d618b84488f4532319b5cc673913a08c660feeff330a6a36d78a62759"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_030.png",
+      "sha256": "3d181c4eb96d1b31f9a932c80445cc030a1e542ef8383a8ca957e5ceea69c1ca"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_031.png",
+      "sha256": "fb968c63ddb88ac8403529b5ca8c2b474795fffced4edfc476b74f75f0780d7b"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_032.png",
+      "sha256": "df2df50cabac7825b147563767d3fc2ea7eea0c3195b14b8004e06084a81a8a9"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_033.png",
+      "sha256": "ad70745e4c999ecb161349d7852e45700a03cde46245e3d56caedb4f125ecc43"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_034.png",
+      "sha256": "9f126e6a0f20fa224f12dd9eb6f5d5cf0b94ee46ea8a5f65c25c1508b6e1ac1a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_035.png",
+      "sha256": "6985002a55d7a43b72e9a5c50194c3b06245df8b2ddc7afdfb7fe5243a312ec1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_036.png",
+      "sha256": "78c5ae878a130509e4e6112395b3897d66e0fd002366fafa4fa833f6e690e45d"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_037.png",
+      "sha256": "05ab0b432ca1e585479b466fc4f5c626db3bb2fd6e0d77ddbbe00d0bc2c2104e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_038.png",
+      "sha256": "aa12c381ece1463d8e5e62f7180e5baa55eb8d60ff12649088313d9118392977"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_039.png",
+      "sha256": "5685b807aa1ab8fd05337a53ca5f25d68820fa048b07933abb3554808ed7b236"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_040.png",
+      "sha256": "0de4719df243fa6ac35aa51636cad62872ebe2bc3a78fd0f1c9e599fb54ee34b"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_041.png",
+      "sha256": "4c6a58ae876dd23fa32684b7f73edb3c8ed888389aae0ae9a73794f92d040fe8"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_042.png",
+      "sha256": "15d674b4ae38c821fda105cb47abff4daac63f3e1347148a5ddd800c20a9e3cb"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_043.png",
+      "sha256": "bb66102696065c891a23ca0f1e183097f6ba4510f93480b34f49bdf1d1731d84"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_044.png",
+      "sha256": "51e650601de7a9cde32e1ea8f3c9ae661c10c7509e4e3c5b7644cb6138b4d283"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_045.png",
+      "sha256": "b1226fd14be75e01caa85b7af95d03dda1982eb284a44b3f2b94ca9d87891464"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_046.png",
+      "sha256": "66942d5ac94db46734ceac700d950c875de44419448c7c115ab111b927e54797"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_047.png",
+      "sha256": "66942d5ac94db46734ceac700d950c875de44419448c7c115ab111b927e54797"
+    }
+  ],
+  "motion": {
+    "description": "after a round of work she holds a cup of tea in both hands at the low table, lifts it to her lips for a sip, lowers it, sets it on the table, and picks it up again; the steam puffs drift as in the Tier3 meal",
+    "drawings": {
+      "k1": {
+        "delivered_sha256": "5546c8d15fa28248a406a9a30af7bcbb869d97eb7e1ce3a1e2709ac61563d7d9",
+        "px_changed_at_160px_ge_12": 1163,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "b020943540bd7947642c0089e4a23357b5636d3a3e751bf3c63f0c1b09785a24",
+        "px_changed_at_160px_ge_12": 1188,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "rest": {
+        "delivered_sha256": "638069357ea5f8a383e4c8606eb698931f89d5e3d06c2707f05627ff3eb1b460",
+        "px_changed_at_160px_ge_12": 2004,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      }
+    },
+    "feather_px": 8,
+    "mask": "inside the rectangle only the blobs that really differ are taken (blurred difference >= 30, grown 5 px, softened); the steam puffs are kept out",
+    "static": [
+      "everything outside the take rectangle and the steam layers equals the approved task_3 still"
+    ],
+    "take_rectangle_exclusive": [
+      150,
+      245,
+      425,
+      448
+    ],
+    "timeline": [
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 48,
+    "loop": true
+  },
+  "provenance": {
+    "derived_from_sha256": "45c212c88bd39053bb351d5f7bdf8da5d1a95ca743c532232290288927a2a9ff",
+    "drawing_origin": "image-model edits of the approved task_3 still and of the resulting rest pose, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "alpha_bbox": {
+        "k1": [
+          74,
+          39,
+          521,
+          586
+        ],
+        "k2": [
+          74,
+          39,
+          521,
+          586
+        ],
+        "rest": [
+          74,
+          39,
+          521,
+          586
+        ],
+        "tier3_still": [
+          74,
+          39,
+          521,
+          586
+        ]
+      },
+      "px_changed_at_160px_ge_12": {
+        "k1_vs_k2": 1458,
+        "k1_vs_rest": 1179,
+        "k2_vs_rest": 1204,
+        "rest_vs_tier3_still": 2004
+      },
+      "reduced_motion_all_frames_equal_rest_pose": true,
+      "vs_approved_tier3_still": 0,
+      "vs_rest_pose": 0
+    },
+    "harness_animation_id": "reimu_tea_break_v1",
+    "harness_build": "build/reimu-tea-break-v1",
+    "harness_plan_digest": "sha256:ea92ed33fdae4d39a12914c9664b4cb9ba9b057122007c081fc79c0049912f1c",
+    "harness_version": "0.8.0",
+    "pixel_policy": "only changed blobs inside the take rectangle come from the image-model drawings, feathered 8 px; every other pixel is the approved task_3 still; frames 0 and 47 are the rest pose bytes"
+  },
+  "state": "tea_break",
+  "state_set": "tea"
+}

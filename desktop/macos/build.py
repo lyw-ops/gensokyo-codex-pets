@@ -14,6 +14,7 @@ def main():
     p.add_argument('--work-tier-3',type=Path,help='Visually approved exact 596px task_3 eating-keyframes work-eating package')
     p.add_argument('--work-tier-4',type=Path,help='Visually approved exact 596px task_4 eating-keyframes work-eating package')
     p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 eating-keyframes work-eating package')
+    p.add_argument('--tea-break',type=Path,help='Exact 596px tea_break-v1 package shown after a round of work')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--slouch',type=Path,help='Reviewed optional double-cheek package')
     p.add_argument('--sleep',type=Path,help='Selected static sleep package, preview only')
@@ -112,6 +113,21 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(tier5/record['file'])==record['sha256']
         assert tm['frames'][0]['sha256']==tm['base']['sha256']==tm['frames'][-1]['sha256']
+    if a.tea_break:
+        tea=a.tea_break.resolve()
+        assert tea not in app.parents and app not in tea.parents
+        assert sha(tea/'source.json')=='819fd8441b6ec22ec13dd340a8a84494c2d326d9bdff4f3a821554bba8626eae', 'Unpinned tea_break manifest'
+        tm=json.loads((tea/'source.json').read_text())
+        assert tm['exact_frame_source_version']==1 and tm['character']=='reimu'
+        assert tm['state_set']=='tea' and tm['state']=='tea_break'
+        assert tm['canvas']=={'width':596,'height':596}
+        assert tm['playback']=={'fps':10,'frame_count':48,'loop':True}
+        assert tm['base']=={'file':'base.png','sha256':'66942d5ac94db46734ceac700d950c875de44419448c7c115ab111b927e54797'}
+        assert len(tm['frames'])==48 and sha(tea/'base.png')==tm['base']['sha256']
+        for i,record in enumerate(tm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(tea/record['file'])==record['sha256']
+        assert tm['frames'][0]['sha256']==tm['base']['sha256']==tm['frames'][-1]['sha256']
     if a.slouch:
         assert a.slouch.resolve() not in app.parents and app not in a.slouch.resolve().parents
         sm=json.loads((a.slouch/'source.json').read_text())
@@ -147,7 +163,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.21','23') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.22','24') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -176,6 +192,10 @@ def main():
         shutil.copytree(a.work_tier_5,resources/'WorkEatingTier5',copy_function=shutil.copyfile)
         info.update(PetWorkTier5BaseSHA256=sha(resources/'WorkEatingTier5/base.png'),
                     PetWorkTier5ManifestSHA256=sha(resources/'WorkEatingTier5/source.json'))
+    if a.tea_break:
+        shutil.copytree(a.tea_break,resources/'TeaBreak',copy_function=shutil.copyfile)
+        info.update(PetTeaBreakBaseSHA256=sha(resources/'TeaBreak/base.png'),
+                    PetTeaBreakManifestSHA256=sha(resources/'TeaBreak/source.json'))
     if a.slouch:
         shutil.copytree(a.slouch,resources/'Slouch',copy_function=shutil.copyfile)
         info.update(PetSlouchBaseSHA256=sha(resources/'Slouch/base.png'),PetSlouchManifestSHA256=sha(resources/'Slouch/source.json'))

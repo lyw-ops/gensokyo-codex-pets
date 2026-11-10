@@ -202,6 +202,14 @@ struct ClipSpec {
                  baseKey:"PetWorkTier5BaseSHA256",manifestKey:"PetWorkTier5ManifestSHA256",
                  placement:.full,supportEdge:586.0/596,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetTeaBreakManifestSHA256") == nil ? [] : [
+        // The tea break after a round of work: the Tier3 scene with the meal cleared and a cup
+        // in her hands, so it shares the work meals' canvas, scale and support edge.
+        ClipSpec(artwork:.teaBreak,directory:"TeaBreak",option:"--tea-break-root",
+                 side:596,frameCount:48,fps:10,stateSet:"tea",state:"tea_break",
+                 baseKey:"PetTeaBreakBaseSHA256",manifestKey:"PetTeaBreakManifestSHA256",
+                 placement:.full,supportEdge:585.0/596,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetSleepManifestSHA256") == nil ? [] : [
         ClipSpec(artwork:.sleeping,directory:"Sleep",option:"--sleep-root",
                  side:1254,frameCount:sleepChainPreview ? 5 : 1,fps:sleepChainPreview ? 5 : 1,
@@ -408,6 +416,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         if clips.contains(.workEatingTier5) && clips.isVerified(.workEatingTier5) { result.insert(5) }
         return result
     }
+
+    /// A damaged or missing tea package simply means she stands up when a round ends.
+    var teaAvailable: Bool { clips.contains(.teaBreak) && clips.isVerified(.teaBreak) }
 
     init(clips: ClipSet, reaction: ReactionArt, preferences: UserDefaults, qa: Bool) {
         self.clips = clips; self.reaction = reaction; self.preferences = preferences; self.qa = qa
@@ -624,7 +635,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -634,7 +645,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         let selected = clips[output.artwork]
         frameIndex = min(output.frame,selected.images.count-1)
         view.image = image(for:output)
-        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? "伏桌睡姿预览" : "吃饭坐姿")))))))
+        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? "伏桌睡姿预览" : (displayedArtwork == .teaBreak ? "收工喝茶" : "吃饭坐姿"))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
         if playing && !output.wantsAnimation {
             playing = false; timer?.invalidate(); timer = nil
@@ -657,7 +668,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -670,7 +681,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func makeMenu() -> NSMenu {
         let menu = NSMenu(); menu.delegate = self; menu.autoenablesItems = false
-        let headingText = displayedArtwork == .workEatingTier1 ? "灵梦 · 1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "灵梦 · 2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "灵梦 · 3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "灵梦 · 4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "灵梦 · 5项以上任务吃饭" : "灵梦 · 常态站姿"))))
+        let headingText = displayedArtwork == .workEatingTier1 ? "灵梦 · 1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "灵梦 · 2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "灵梦 · 3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "灵梦 · 4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "灵梦 · 5项以上任务吃饭" : (displayedArtwork == .teaBreak ? "灵梦 · 收工喝茶" : "灵梦 · 常态站姿")))))
         let heading = item(headingText, nil); heading.isEnabled = false; menu.addItem(heading)
         if !qa {
             let current = item(workStatus.label,nil); current.isEnabled = false; menu.addItem(current)
@@ -708,6 +719,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         }
         if clips.contains(.workEatingTier5), let reason = clips[.workEatingTier5].fallback {
             let warning = item("5项以上任务姿态不可用，已安全降级为站姿",nil)
+            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+        }
+        if clips.contains(.teaBreak), let reason = clips[.teaBreak].fallback {
+            let warning = item("收工茶不可用，一轮结束后直接站立",nil)
             warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
         }
         if let reason = reaction.failure {
@@ -910,6 +925,21 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 try require(degraded.artwork == .standing && degraded.node == "work_fallback_tier_5",
                             "task_5 缺失时未安全降级")
                 checks.append("task_5 native identity, capped count selection, emote-loop frame, reduced motion and safe fallback")
+            }
+            if clips.contains(.teaBreak) {
+                let tea = clips[.teaBreak]
+                try require(tea.fallback == nil && tea.images.count == 48 && abs(tea.total-4.8)<0.000001, "收工茶资源无效")
+                let round = PetBehavior(now:0); round.setWorkStatus("working",activeTaskCount:3,now:0); round.setBase("round_ended",now:60)
+                let sip = round.presentation(now:61.2,availableWorkTiers:[1,2,3,4,5],teaAllowed:true)
+                try require(sip.node == "tea_break" && sip.artwork == .teaBreak && sip.frame == 12 && image(for:sip) === tea.images[12]
+                            && tea.images[12] !== tea.images[0], "一轮结束没有显示喝茶")
+                let stillTea = round.presentation(now:61.2,motionAllowed:false,availableWorkTiers:[1,2,3,4,5],teaAllowed:true)
+                try require(stillTea.artwork == .teaBreak && stillTea.frame == 0 && !stillTea.wantsAnimation, "减弱动态下喝茶仍在动")
+                let standingUp = round.presentation(now:61.2,availableWorkTiers:[1,2,3,4,5],teaAllowed:false)
+                try require(standingUp.artwork == .standing && standingUp.node == "idle_relaxed", "收工茶不可用时没有回到站姿")
+                try require(artworkRect(in:NSRect(x:0,y:0,width:160,height:160),artwork:.teaBreak) == artworkRect(in:NSRect(x:0,y:0,width:160,height:160),artwork:.workEatingTier3),
+                            "收工茶与工作吃饭的位置不一致")
+                checks.append("tea break native identity, 48-frame selection, reduced motion, standing fallback and the work meals' placement")
             }
             try require(reaction.image != nil && reaction.failure == nil, "生气表情加载失败")
             let model = PetBehavior(now:0); model.setBase("working",now:0)
@@ -1265,7 +1295,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -1333,6 +1363,9 @@ do {
             "work_tier_5_frames":clips.contains(.workEatingTier5) ? clips[.workEatingTier5].images.count : 0,
             "work_tier_5_duration":clips.contains(.workEatingTier5) ? clips[.workEatingTier5].total : 0,
             "work_tier_5_reason":clips.contains(.workEatingTier5) ? (clips[.workEatingTier5].fallback ?? "none") : "not packaged",
+            "tea_break_frames":clips.contains(.teaBreak) ? clips[.teaBreak].images.count : 0,
+            "tea_break_duration":clips.contains(.teaBreak) ? clips[.teaBreak].total : 0,
+            "tea_break_reason":clips.contains(.teaBreak) ? (clips[.teaBreak].fallback ?? "none") : "not packaged",
             "standing_frames":standing.images.count,"standing_duration":standing.total,"standing_reason":standing.fallback ?? "none"]
         print(String(data:try JSONSerialization.data(withJSONObject:report,options:[.sortedKeys]),encoding:.utf8)!)
     } else {

@@ -782,5 +782,32 @@ check("a word is never split and a leading pause stays attached") {
 check("every line wraps to at most two lines of at most eight characters") {
     PetLines.all.allSatisfy { let w=BalloonStyle.wrap($0); return w.count <= 2 && w.allSatisfy { !$0.isEmpty && $0.count <= 8 } }
 }
-print("Dialogue, remark and balloon checks passed; total \(checks.count)")
+
+// Tea break: after a round of work she stays at the table with a cup of tea.
+func afterRound(_ tea: Bool = true) -> PetBehavior { let m=PetBehavior(now:0); m.remarksEnabled=true; m.setBase("idle",now:0); m.setWorkStatus("working",activeTaskCount:3,now:10); m.setBase("round_ended",now:100); return m }
+let tea=afterRound()
+check("a finished round sits down to tea when the drawing is available") {
+    let p=tea.presentation(now:100.5,availableWorkTiers:all,teaAllowed:true); return p.node == "tea_break" && p.artwork == .teaBreak && p.frame == 5 && p.caption == "这一轮收工了" && p.wantsAnimation
+}
+check("the tea loop runs its 48 frames and wraps") { tea.presentation(now:104.7,availableWorkTiers:all,teaAllowed:true).frame == 47 && tea.presentation(now:104.85,availableWorkTiers:all,teaAllowed:true).frame == 0 }
+check("reduced motion holds the tea rest pose") { let p=tea.presentation(now:103,motionAllowed:false,availableWorkTiers:all,teaAllowed:true); return p.artwork == .teaBreak && p.frame == 0 && !p.wantsAnimation }
+check("without the drawing a finished round stands as before") { let p=afterRound().presentation(now:100.5,availableWorkTiers:all); return p.node == "idle_relaxed" && p.artwork == .standing && p.frame == 97 }
+tea.click(now:110)
+check("a click during tea is answered over the cup") {
+    let p=tea.presentation(now:110.2,availableWorkTiers:all,teaAllowed:true); return p.node == "react_notice" && p.artwork == .teaBreak && p.caption == "嗯？喝茶呢" && p.frame == 102 % 48
+}
+tea.click(now:110.3)
+check("a poke during tea keeps the cup too") { let p=tea.presentation(now:110.4,availableWorkTiers:all,teaAllowed:true); return p.node == "react_poke" && p.artwork == .teaBreak && p.caption == "茶要洒了啦" }
+check("tea resumes after the reaction") { tea.presentation(now:112,availableWorkTiers:all,teaAllowed:true).node == "tea_break" }
+tea.setBase("idle",now:130)
+check("tea ends when the round-ended window closes") { let p=tea.presentation(now:130.5,availableWorkTiers:all,teaAllowed:true); return p.node == "idle_relaxed" && p.artwork == .standing }
+let nextRound=afterRound(); nextRound.setWorkStatus("working",activeTaskCount:2,now:110)
+check("new work during tea goes straight back to the meal") { nextRound.presentation(now:110.5,availableWorkTiers:all,teaAllowed:true).node == "work_eating_task_2" }
+nextRound.setBase("needs_input",now:120); nextRound.setBase("round_ended",now:125)
+check("a round that did not end from work does not pour tea") { nextRound.presentation(now:125.5,availableWorkTiers:all,teaAllowed:true).node == "idle_relaxed" }
+let coldStart=PetBehavior(now:0); coldStart.setBase("round_ended",now:1)
+check("launching into a finished round stands") { coldStart.presentation(now:1.5,teaAllowed:true).node == "idle_relaxed" }
+let teaFed=afterRound(); teaFed.feed(now:101)
+check("an offering during tea still plays and tea returns") { teaFed.presentation(now:102,teaAllowed:true).node == "eat_onigiri" && teaFed.presentation(now:105.5,teaAllowed:true).node == "tea_break" }
+print("Dialogue, remark, balloon and tea checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)
