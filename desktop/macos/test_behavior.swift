@@ -1130,5 +1130,105 @@ check("a click, a drag or a failure drops a bridge that is on screen; a settled 
         && !DisplayBridge.interrupts(shown("work_eating_task_2",.workEatingTier2)) && !DisplayBridge.interrupts(shown("idle_relaxed",.standing))
 }
 check("the sit drawings belong to the standing family") { PoseFamily(.sit) == .standing }
-print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep and sitting checks passed; total \(checks.count)")
+
+// The stretch: on her feet again after a round of real work.
+func stWorker(_ sitting: Double, remarks: Bool = false) -> PetBehavior {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.remarksEnabled=remarks
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = m.presentation(now:1,teaAllowed:true,stretchAllowed:true)
+    m.setBase("round_ended",now:sitting); _ = m.presentation(now:sitting+1,teaAllowed:true,stretchAllowed:true); return m
+}
+func stShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, tea: Bool = true, stretch: Bool = true) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,teaAllowed:tea,stretchAllowed:stretch)
+}
+check("after a three-minute sitting and her tea she stands up and stretches once") {
+    let m=stWorker(200); let tea=stShow(m,229); m.setBase("idle",now:230)
+    let rest=stShow(m,230.4), fists=stShow(m,230.85), half=stShow(m,231.05), wide=stShow(m,231.8), down=stShow(m,232.75), after=stShow(m,233.3)
+    return tea.artwork == .teaBreak && rest.node == "idle_stretch" && rest.artwork == .stretch && rest.frame == 0
+        && fists.frame == 1 && half.frame == 2 && wide.frame == 3 && down.frame == 2 && after.node == "idle_relaxed" && after.artwork == .standing
+}
+check("the stretch waits out the stand-up bridge on the standing still") {
+    guard case .table(let frames, let fps) = PetAction.production[.stretch]!.frames else { return false }
+    let lead = Double(frames.prefix { $0 == 0 }.count) / fps
+    return lead >= DisplayBridge.frameSeconds * Double(DisplayBridge.plan(from:.table,to:.standing,authored:true).count) && frames.last == 0
+        && abs(Double(frames.count) / fps - PetAction.production[.stretch]!.duration!) < 0.001
+}
+check("a short round earns no stretch") {
+    let m=stWorker(120); m.setBase("idle",now:150); return stShow(m,151.5).node == "idle_relaxed"
+}
+check("she stretches only once per sitting") {
+    let m=stWorker(200); m.setBase("idle",now:230); _ = stShow(m,234); m.setBase("round_ended",now:240); m.setBase("idle",now:270)
+    return stShow(m,271.5).node == "idle_relaxed"
+}
+check("without the stretch drawings she simply stands") {
+    let m=stWorker(200); _ = stShow(m,229,stretch:false); m.setBase("idle",now:230); return stShow(m,231.5,stretch:false).node == "idle_relaxed"
+}
+check("with no tea drawn she stretches as the round ends") {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.setWorkStatus("working",activeTaskCount:1,now:0); _ = stShow(m,1,tea:false)
+    m.setBase("round_ended",now:200); let wide=stShow(m,201.8,tea:false); m.setBase("idle",now:230)
+    return wide.node == "idle_stretch" && wide.frame == 3 && stShow(m,231.5,tea:false).node == "idle_relaxed"
+}
+check("work that resumes during the tea forfeits the stretch, and new work ends one in progress") {
+    let a=stWorker(200); a.setWorkStatus("working",activeTaskCount:1,now:210); a.setBase("round_ended",now:215); a.setBase("needs_input",now:220); a.setBase("idle",now:230)
+    let b=stWorker(200); b.setBase("idle",now:230); _ = stShow(b,231.8); b.setWorkStatus("working",activeTaskCount:1,now:232)
+    return stShow(a,231.5).node == "idle_relaxed" && stShow(b,232.1).node.hasPrefix("work_")
+}
+check("a click outranks the stretch") {
+    let m=stWorker(200); m.setBase("idle",now:230); _ = stShow(m,231.8); m.click(now:232); return stShow(m,232.1).node == "react_notice"
+}
+check("reduced motion keeps her standing through the stretch, with its words") {
+    let m=stWorker(200,remarks:true); m.setBase("idle",now:230); let p=stShow(m,231.8,motion:false)
+    return p.artwork == .standing && p.frame == 0 && PetLines.stretch.contains(p.caption)
+}
+check("the stretch has its own words and they rotate") {
+    let m=stWorker(200,remarks:true); m.setBase("idle",now:230); let first=stShow(m,231.8).caption
+    _ = stShow(m,234); m.setWorkStatus("working",activeTaskCount:1,now:1000); _ = stShow(m,1001); m.setBase("round_ended",now:1300); _ = stShow(m,1301); m.setBase("idle",now:1330)
+    return first == PetLines.stretch[0] && stShow(m,1331.8).caption == PetLines.stretch[1]
+}
+check("the stretch belongs to the standing family and never drops a bridge") {
+    PoseFamily(.stretch) == .standing && !DisplayBridge.interrupts(PetPresentation(node:"idle_stretch",frame:0,caption:"",wantsAnimation:true,artwork:.stretch))
+}
+
+// Left waiting on the user, she reminds twice and then lets it be.
+func wnWaiter() -> PetBehavior {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.remarksEnabled=true
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = m.presentation(now:1,waitSlouchAllowed:true); m.setBase("needs_input",now:10); return m
+}
+func wnSaid(_ m: PetBehavior, _ now: Double) -> String { m.presentation(now:now,waitSlouchAllowed:true).caption }
+check("three minutes into a wait she reminds the user once, from the table") {
+    let m=wnWaiter(); let first=wnSaid(m,11), quiet=wnSaid(m,150), nag=m.presentation(now:191,waitSlouchAllowed:true)
+    return PetLines.events[.needsInput]!.contains(first) && quiet.isEmpty && nag.caption == PetLines.events[.waitNag]![0] && nag.artwork == .slouch
+        && wnSaid(m,194).count > 0 && wnSaid(m,196).isEmpty && wnSaid(m,400).isEmpty
+}
+check("ten minutes in she says so once more, and never a third time") {
+    let m=wnWaiter(); _ = wnSaid(m,191); let long=wnSaid(m,611)
+    return long == PetLines.events[.waitLong]![0] && wnSaid(m,1300).isEmpty && wnSaid(m,4000).isEmpty
+}
+check("a click during the wait does not restart the reminder clock") {
+    let m=wnWaiter(); m.click(now:100); _ = wnSaid(m,100.1); _ = wnSaid(m,102); return wnSaid(m,191) == PetLines.events[.waitNag]![0]
+}
+check("a new wait starts its reminders over, and the lines rotate") {
+    let m=wnWaiter(); _ = wnSaid(m,191); m.setWorkStatus("working",activeTaskCount:1,now:200); m.setBase("needs_input",now:300)
+    return wnSaid(m,470).isEmpty && wnSaid(m,481) == PetLines.events[.waitNag]![1]
+}
+check("with remarks muted the wait stays silent") {
+    let m=wnWaiter(); m.remarksEnabled=false; return wnSaid(m,191).isEmpty && wnSaid(m,611).isEmpty
+}
+
+// Dated occasions of the shrine's year.
+check("dated occasions have a line, ordinary days do not") {
+    PetLines.occasionLine(PetClock(hour:9,month:2,day:3)) == "撒豆子？萃香要哭" && PetLines.occasionLine(PetClock(hour:9,month:12,day:31)) == "除夕，等着敲钟"
+        && PetLines.occasionLine(PetClock(hour:9,month:7,day:7)) != nil && PetLines.occasionLine(PetClock(hour:9,month:7,day:8)) == nil
+        && PetLines.occasionLine(PetClock(hour:9,month:11,day:11)) == nil && PetLines.occasionLine(PetClock(hour:9,month:4,day:5)) == PetLines.occasionLine(PetClock(hour:9,month:3,day:28))
+}
+check("no two occasions overlap and every date is real") {
+    var seen=Set<Int>()
+    for o in PetLines.occasions { for d in o.days { if !(1...31).contains(d) || !(1...12).contains(o.month) || !seen.insert(o.month*100+d).inserted { return false } } }
+    return !seen.isEmpty && !(1...3).contains { seen.contains(100+$0) }
+}
+check("on an occasion her idle notice rotation gains that line, and only then") {
+    let plain=PetLines.lines(for:.notice,scene:.idle,clock:PetClock(hour:9,month:11,day:11))
+    let eve=PetLines.lines(for:.notice,scene:.idle,clock:PetClock(hour:9,month:12,day:31))
+    return eve.count == plain.count + 1 && eve.last == "除夕，等着敲钟" && !PetLines.lines(for:.notice,scene:.working,clock:PetClock(hour:9,month:12,day:31)).contains("除夕，等着敲钟")
+}
+print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder and occasion checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

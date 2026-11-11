@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -78,6 +78,7 @@ enum PetAction: String, CaseIterable {
     case nightSleep = "night_sleep", nightWake = "night_wake"
     case gohei = "react_gohei"
     case sweep = "idle_sweep"
+    case stretch = "idle_stretch"
 
     /// Frame numbers index the packaged clip that the action's artwork names.
     /// Standing 96-100 are the approved eyelid poses; eating 4-7 are the chew pulse and
@@ -131,6 +132,14 @@ enum PetAction: String, CaseIterable {
         // the morning greeting.
         .sweep: ActionSpec(duration: 3.4, priority: 29, artwork: .sweep, cooldown: 600, globalRest: 180,
                            frames: .table([0] + Array(repeating: [1, 1, 1, 1, 2, 2, 2, 2], count: 4).flatMap { $0 } + [0], fps: 10)),
+        // Back on her feet after a round of real work she stretches once. Frames index the stretch
+        // clip's pose table (0 standing, 1 fists at her shoulders, 2 arms half way up, 3 arms out in
+        // a wide V with her eyes shut). The first 0.8 s are the standing still, so the display
+        // bridge that brings her up from the table has finished before the arms move. Any click
+        // outranks it.
+        .stretch: ActionSpec(duration: 3.1, priority: 35, artwork: .stretch,
+                             frames: .table(Array(repeating: 0, count: 8) + [1, 1, 2, 2] + Array(repeating: 3, count: 14)
+                                            + [2, 2, 1, 1, 0], fps: 10)),
         .annoyed: ActionSpec(duration: 1.2, priority: 73, caption: "先让我吃完！", artwork: .eating,
                              locked: true, usesReactionArt: true, frames: .still(0)),
         .landing: ActionSpec(duration: 0.3, priority: 60, caption: "站好了",
@@ -188,6 +197,8 @@ struct PetClock {
 enum PetEvent: String {
     case greeting, workStarted, workGrew, workPeak, workEased
     case roundEnded, needsInput, failed, interrupted, longWork
+    /// The observed work has been waiting for the user for a while, and for a long while.
+    case waitNag, waitLong
 }
 
 /// Reaction lines per scene. Several lines rotate in order; no random draw is consumed, so
@@ -251,6 +262,8 @@ enum PetLines {
     static let nightWake = ["嗯…谁啊", "唔…赛钱呢？", "…再睡五分钟"]
     static let morningWake = ["呼啊…天亮了"]
     static let asleep = "呼…"
+    /// Standing up from the table after a round of real work, with the stretch.
+    static let stretch = ["嗯——舒服", "坐久了，腰酸", "茶也喝完了"]
 
     /// What she says when the observed work really changes. A finished round is never
     /// called a success: the observer only knows that it ended.
@@ -265,6 +278,9 @@ enum PetLines {
         .failed: ["啧，出岔子了", "这次不太顺…", "直觉说得重来"],
         .interrupted: ["欸？这就停了？", "半路喊停啊…"],
         .longWork: ["歇会儿喝口茶吧", "坐太久会腰疼哦", "茶都凉了，歇歇"],
+        // Still waiting on the user after three minutes, and after ten. Each is said once per wait.
+        .waitNag: ["喂，还等着呢", "那边还没点头", "确认一下再走"],
+        .waitLong: ["再不来我睡了", "还没好？腿麻了", "要等到什么时候"],
     ]
 
     static func hourLine(_ clock: PetClock) -> String {
@@ -275,6 +291,23 @@ enum PetLines {
         case 18...22: return "天黑了，早点歇"
         default: return "这么晚，妖怪出没"
         }
+    }
+    /// Dated occasions of the shrine's year, by fixed solar dates (no lunar calendar): Setsubun,
+    /// flower viewing, the first tea, the rainy season, Tanabata, the summer festival, moon viewing,
+    /// the year-end cleaning and New Year's Eve.
+    static let occasions: [(month: Int, days: ClosedRange<Int>, line: String)] = [
+        (2, 2...4, "撒豆子？萃香要哭"),
+        (3, 25...31, "又要办赏花宴了"), (4, 1...10, "又要办赏花宴了"),
+        (5, 1...10, "新茶上市了"),
+        (6, 10...30, "梅雨，赛钱箱潮了"),
+        (7, 7...7, "七夕？许愿先投钱"),
+        (8, 10...20, "夏祭能赚香火钱"),
+        (9, 10...25, "赏月团子备好了"),
+        (12, 25...30, "大扫除，真麻烦"),
+        (12, 31...31, "除夕，等着敲钟"),
+    ]
+    static func occasionLine(_ clock: PetClock) -> String? {
+        occasions.first { $0.month == clock.month && $0.days.contains(clock.day) }?.line
     }
     static func seasonLine(_ clock: PetClock) -> String {
         if clock.isNewYear { return "新年参拜这边请" }
@@ -300,7 +333,7 @@ enum PetLines {
         let clocks = (0..<24).map { PetClock(hour: $0, month: 1 + $0 % 12, day: 15) }
             + [PetClock(hour: 9, month: 1, day: 1)]
         return [notice, poke, stare, annoyed].flatMap { $0.values.joined() } + annoyedEating
-            + drag + landing + feed + yawn + nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting] + events.values.joined()
+            + drag + landing + feed + yawn + stretch + occasions.map(\.line) + nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting] + events.values.joined()
             + clocks.flatMap { [hourLine($0), seasonLine($0), greeting($0)] }
     }
 
@@ -308,7 +341,10 @@ enum PetLines {
         switch action {
         case .notice:
             // Standing around the shrine is when she notices the hour and the season.
-            if scene == .idle, let clock { return notice[.idle]! + [hourLine(clock), seasonLine(clock)] }
+            // On a dated occasion that line joins the rotation too.
+            if scene == .idle, let clock {
+                return notice[.idle]! + [hourLine(clock), seasonLine(clock)] + (occasionLine(clock).map { [$0] } ?? [])
+            }
             return notice[scene] ?? notice[.idle]!
         case .poke: return poke[scene] ?? poke[.idle]!
         case .stare: return stare[scene] ?? (scene.isEating ? stare[.meal]! : stare[.idle]!)
@@ -409,6 +445,17 @@ final class PetBehavior {
     private var yawnVisible = false
     private var goheiVisible = false
     private var sweepVisible = false
+    private var stretchVisible = false
+    /// A sitting of at least this long earns the stretch when she is back on her feet.
+    static let stretchAfterWork = 180.0
+    /// When the current sitting began; unlike `busySince` the long-work remark does not move it.
+    private var sittingBegan = Double.infinity
+    private var stretchEarned = false
+    /// When the observed work started waiting for the user, and how many reminders were said.
+    private var waitingSince = Double.infinity
+    private var waitNags = 0
+    static let waitNagAfter = 180.0
+    static let waitLongAfter = 600.0
     private var dragStarted = 0.0
     /// Undisturbed standing time after which a click finds her dozing.
     static let dozeAfter = 1200.0
@@ -468,7 +515,7 @@ final class PetBehavior {
     /// session does not turn into chatter; the ones that need the user always speak.
     private func say(_ event: PetEvent, now: Double, hold: Double = 2.8) {
         guard remarksEnabled else { return }
-        let urgent = [.greeting, .needsInput, .failed, .interrupted, .roundEnded, .longWork].contains(event)
+        let urgent = [.greeting, .needsInput, .failed, .interrupted, .roundEnded, .longWork, .waitNag, .waitLong].contains(event)
         guard urgent || now - lastRemark >= 120 else { return }
         guard let text = PetLines.line(for: event, turn: nextTurn(event.rawValue), clock: clock?()) else { return }
         remark = (text, now, now + hold, PetLines.beat(for: event))
@@ -621,9 +668,26 @@ final class PetBehavior {
             displayedFoodTier = PetBehavior.foodTier(activeTaskCount: normalizedCount)
             trace("work_tier", ["tier": String(displayedFoodTier), "reason": "entered_working"])
         }
+        let hadTea = teaBreak
         teaBreak = state == "round_ended" && previous == "working"
+        if state == "needs_input" { waitingSince = now; waitNags = 0 }
         remark(onChangeFrom: previous, to: state, now: now)
         resetQuiet(now: now)
+        // The stretch belongs to the moment she is standing again: when the tea break gives way to
+        // idle, or straight after the round where no tea is drawn. Anything else forfeits it.
+        if previous == "working" { stretchEarned = state == "round_ended" && now - sittingBegan >= PetBehavior.stretchAfterWork }
+        else if state != "idle" { stretchEarned = false }
+        let standingAgain = (state == "idle" && previous == "round_ended" && hadTea) || (state == "round_ended" && !(teaBreak && teaVisible))
+        if stretchEarned && standingAgain {
+            stretchEarned = false
+            if stretchVisible, action == nil, !dragging, start(.stretch, now: now), remarksEnabled {
+                let line = PetLines.stretch[nextTurn("stretch") % PetLines.stretch.count]
+                reactionLine = line; remark = nil; lastRemark = now
+                trace("remark", ["event": "stretch", "line": line, "with": PetAction.stretch.rawValue])
+            }
+        } else if action == .stretch && state != "idle" && state != "round_ended" {
+            finishAction(now: now, reason: "left_idle")
+        }
         // A reaction returns to this newly selected base when it ends.
     }
 
@@ -632,7 +696,7 @@ final class PetBehavior {
         switch state {
         case "working":
             // A sitting that resumes within five minutes is still the same sitting.
-            if now - workEnded > 300 { busySince = now }
+            if now - workEnded > 300 { busySince = now; sittingBegan = now }
             workBegan = now
             if previous != "disconnected" { say(.workStarted, now: now) }
         case "round_ended":
@@ -651,6 +715,11 @@ final class PetBehavior {
         if base == "working" && now - busySince >= 3000 {
             busySince = now
             say(.longWork, now: now, hold: 4)
+        }
+        // Left waiting, she reminds the user twice and then lets it be.
+        if base == "needs_input" {
+            if waitNags == 0 && now - waitingSince >= PetBehavior.waitNagAfter { waitNags = 1; say(.waitNag, now: now, hold: 4) }
+            else if waitNags == 1 && now - waitingSince >= PetBehavior.waitLongAfter { waitNags = 2; say(.waitLong, now: now, hold: 4) }
         }
         guard let remark, now < remark.until else { self.remark = nil; return nil }
         return (remark.text, remark.beat?.index(at: now - remark.started))
@@ -850,8 +919,11 @@ final class PetBehavior {
                       teaAllowed: Bool = false, yawnAllowed: Bool = false,
                       waitSlouchAllowed: Bool = false, droopAllowed: Bool = false,
                       nightSleepAllowed: Bool = false, goheiAllowed: Bool = false,
-                      floatAllowed: Bool = false, sweepAllowed: Bool = false) -> PetPresentation {
+                      floatAllowed: Bool = false, sweepAllowed: Bool = false,
+                      stretchAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
+        stretchVisible = stretchAllowed
+        if !stretchAllowed && action == .stretch { finishAction(now: now, reason: "stretch_unavailable") }
         goheiVisible = goheiAllowed
         sweepVisible = sweepAllowed
         if !sweepAllowed && action == .sweep { finishAction(now: now, reason: "sweep_unavailable") }
@@ -999,7 +1071,7 @@ enum PoseFamily {
     case standing, floor, table
     init(_ artwork: PetArtwork) {
         switch artwork {
-        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit: self = .standing
+        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit, .stretch: self = .standing
         case .eating: self = .floor
         default: self = .table
         }

@@ -1,0 +1,219 @@
+{
+  "approval": {
+    "motion": "all three poses were approved by the maintainer (\"可以，安装\") on 2026-11-11 from review GIFs composited offline on the runtime steps, before installation",
+    "request": "the maintainer approved the 1.31 plan, including drawing the stretch through Codex (\"做 1.31\"), on 2026-11-11",
+    "source_image": "the approved neutral_standing_v1 still, byte-identical as base.png and as frames 0 and 4"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+  },
+  "canvas": {
+    "height": 1254,
+    "width": 1254
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "168426b1b2d1c4d6bbc8ebeba7317ad2d8cc89909169dd15e9e8e85f4f6683ab"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "d3661e8c9ccda8db1aaef49ddf463ef0a5c3748ff8a313adc529410e83329fb5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "b6dc32f9e26d650f074849d53e6ce080babdcb2139c7f87ca22e90ef9167ed4d"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    }
+  ],
+  "motion": {
+    "description": "a pose table for a stretch after work: 0 standing, 1 arms bent with her fists at her shoulders and her eyes half closed, 2 arms half way up, 3 both arms out in a wide V with her eyes shut and her mouth open, 4 standing",
+    "drawings": {
+      "k1": {
+        "delivered_sha256": "043b3a4be7d8a61c7e0c757de5efadc4677d1c3ff10163f7ab6901598ea0490f",
+        "px_changed_at_160px_ge_12": 2762,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "5424152e2f3ea175ac0a121674a06d9a10ac069e898c8979f8a9b2969a795338",
+        "px_changed_at_160px_ge_12": 3278,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "km": {
+        "delivered_sha256": "15f99c783d0e4ac0367068ce51c15a16ddc68378dd6ef425f1e5adb1d506f5ae",
+        "px_changed_at_160px_ge_12": 3632,
+        "registration_shift_px": [
+          -1,
+          0
+        ]
+      }
+    },
+    "feather_px": 16,
+    "mask": "inside the rectangle only regions that really differ in colour or alpha are taken (blurred difference >= 30, specks removed, grown and softened); blended on premultiplied pixels",
+    "runtime_action_frames_at_10fps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "static": [
+      "the skirt hem, the legs and the shoes below the take rectangle",
+      "every pixel inside it that the drawings did not change"
+    ],
+    "take_rectangles_exclusive": [
+      [
+        0,
+        0,
+        395,
+        240
+      ],
+      [
+        0,
+        200,
+        440,
+        1000
+      ],
+      [
+        890,
+        0,
+        1254,
+        240
+      ],
+      [
+        845,
+        200,
+        1254,
+        1000
+      ],
+      [
+        400,
+        320,
+        885,
+        480
+      ],
+      [
+        0,
+        440,
+        1254,
+        1000
+      ]
+    ],
+    "timeline": [
+      "rest",
+      "k1",
+      "km",
+      "k2",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 5,
+    "loop": true
+  },
+  "provenance": {
+    "derived_from_sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7",
+    "drawing_origin": "image-model edits of the approved standing still, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "alpha_bbox": {
+        "k1": [
+          316,
+          39,
+          936,
+          1230
+        ],
+        "k2": [
+          240,
+          39,
+          1013,
+          1230
+        ],
+        "km": [
+          273,
+          36,
+          970,
+          1230
+        ],
+        "still": [
+          353,
+          39,
+          932,
+          1230
+        ]
+      },
+      "changed_pixels_outside_take_rectangles": 0,
+      "px_changed_at_160px_ge_12": {
+        "k1_vs_k2": 3052,
+        "k1_vs_km": 2789,
+        "k1_vs_still": 2762,
+        "k2_vs_still": 3278,
+        "km_vs_k2": 3437,
+        "km_vs_still": 3632
+      },
+      "reduced_motion_all_frames_equal_standing_still": true
+    },
+    "harness_animation_id": "reimu_standing_stretch_v1",
+    "harness_build": "build/reimu-standing-stretch-v1",
+    "harness_plan_digest": "sha256:f3cc7464514ec9754081603e46c48d0182972e2bf5b95f5106d584ba4d83c763",
+    "harness_version": "0.8.0",
+    "pixel_policy": "only changed regions inside the take rectangle come from the image-model drawings, feathered 16 px; every other pixel is the approved standing still"
+  },
+  "state": "stretch",
+  "state_set": "standing_actions"
+}
