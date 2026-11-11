@@ -58,3 +58,4 @@
 - 倍数（1.4 / 1.2 / 1 / 0.9 / 0.7）和打哈欠的一半都是初值，要等日志里攒够带 `p` 和 `luck` 的记录再调。
 - 签只影响机会，不改台词：大吉那天来了魔理沙，灵梦不会说「果然是大吉」。
 - 打哈欠的 3 句新台词没有送 Codex 审读（计划在 1.42 一起审）。
+- 发布：提交 [bd63837](https://github.com/lyw-ops/gensokyo-codex-pets/commit/bd638378df5edb09bdb2c31ee4965116cb8ca950) 已推送到 origin/main。

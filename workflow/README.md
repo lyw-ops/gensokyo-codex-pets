@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **4 consumer integration** · **3 implementation** · **3 visual review**
+**2 blocked** · **30 complete** · **4 consumer integration** · **2 implementation** · **4 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -29,7 +29,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | Task | Derived stage | Next unsatisfied required gate |
 | --- | --- | --- |
 | [`REIMU-ACTIONS-001`](STATUS.md#reimu-actions-001) | **implementation** | implementation |
-| [`REIMU-CHANCE-TABLE-001`](STATUS.md#reimu-chance-table-001) | **implementation** | implementation |
+| [`REIMU-CHANCE-TABLE-001`](STATUS.md#reimu-chance-table-001) | **visual review** | visual review |
 | [`REIMU-CUTER-STANDING-INTAKE-001`](STATUS.md#reimu-cuter-standing-intake-001) | **blocked** | blocked |
 | [`REIMU-DIALOGUE-ACTIONS-001`](STATUS.md#reimu-dialogue-actions-001) | **complete** | — |
 | [`REIMU-EATING-KEYFRAMES-INTAKE-001`](STATUS.md#reimu-eating-keyframes-intake-001) | **complete** | — |
@@ -81,7 +81,7 @@ edge does not claim that either endpoint passed its technical or visual gates.
 ```mermaid
 flowchart LR
     N_REIMU_ACTIONS_001["◐ REIMU-ACTIONS-001<br/>Produce the six-tier work-eating, idle onigiri, and grabbed-drag action set<br/>stage: implementation"]
-    N_REIMU_CHANCE_TABLE_001["◐ REIMU-CHANCE-TABLE-001<br/>One table for every chance, the day's fortune leaning on the pleasant surprises, and a sleepy stand-up<br/>stage: implementation"]
+    N_REIMU_CHANCE_TABLE_001["◐ REIMU-CHANCE-TABLE-001<br/>One table for every chance, the day's fortune leaning on the pleasant surprises, and a sleepy stand-up<br/>stage: visual review"]
     N_REIMU_CUTER_STANDING_INTAKE_001["! REIMU-CUTER-STANDING-INTAKE-001<br/>Prepare a cuter, more chibi standing figure<br/>stage: blocked"]
     N_REIMU_DIALOGUE_ACTIONS_001["✓ REIMU-DIALOGUE-ACTIONS-001<br/>Event remarks, a deeper click ladder and eyelid beats from Reimu's persona<br/>stage: complete"]
     N_REIMU_EATING_KEYFRAMES_INTAKE_001["✓ REIMU-EATING-KEYFRAMES-INTAKE-001<br/>Author hand and mouth eating keyframes for the work tiers<br/>stage: complete"]

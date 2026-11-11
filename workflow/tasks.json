@@ -2579,11 +2579,12 @@
           "note": "Last item of the list (\"\u6709\u903b\u8f91\u7684\u7ed9\u8fd9\u4e9b\u4e8b\u4ef6\u8bbe\u7f6e\u4e3a\u968f\u673a\u89e6\u53d1\"). The chance table, which chances follow the day's slip and by how much, the traces and the sleepy stand-up are written down, with what was deliberately left out."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-chance-table.md"
+            "docs/decisions/2026-11-12-reimu-chance-table.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/bd638378df5edb09bdb2c31ee4965116cb8ca950"
           ],
-          "note": "Chance, the luck factors, the traced probabilities, the sleepy yawn and the menu line are in the working tree."
+          "note": "Chance, the luck factors, the traced probabilities, the sleepy yawn and the menu line are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2602,14 +2603,18 @@
         "consumer": {
           "status": "in_progress",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-chance-table.md"
+            "docs/decisions/2026-11-12-reimu-chance-table.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/bd638378df5edb09bdb2c31ee4965116cb8ca950"
           ],
           "note": "Installed as 1.41/build 43 at 04:27 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: traces with p and luck, and a sleepy stand-up."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed yet."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-chance-table.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/bd638378df5edb09bdb2c31ee4965116cb8ca950"
+          ],
+          "note": "The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide (\"\u662f\u5426\u5b89\u88c5\u662f\u5426\u63a8\u9001\u63d0\u4ea4\u90fd\u7531\u4f60\u51b3\u5b9a\")."
         }
       }
     }
