@@ -1,0 +1,338 @@
+{
+  "approval": {
+    "motion": "installed overnight on 2026-11-12 on the designer's call (the maintainer left install and publication to the designer: \"是否安装是否推送提交都由你决定\"); the look itself is not yet reviewed by the maintainer",
+    "request": "the maintainer told the designer to do the whole list in order (\"按顺序全做掉吧\") on 2026-11-12; the yin-yang orbs are its sixth item"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "b044a32fc91a63173855f56eb3984798c8f198b741869b33478aaefc666a352c"
+  },
+  "canvas": {
+    "height": 596,
+    "width": 596
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "b044a32fc91a63173855f56eb3984798c8f198b741869b33478aaefc666a352c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "567b91d431efae334a58058880413955ca1fd43628c3a63640cda258ac245db4"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "3781c11a3073b7735fd8513d4fb02812d5364f10b707b0e166d6e3162ee953f7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "9e768ccf7b59f1224f927847017ce337db51fa5925fb25a449ab3f398cdedf5d"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "12acf2294053faab3d02d94b85046bfc336761d811ab74a319c8cf7f24b3fe7a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_005.png",
+      "sha256": "dca4a58f55bca337f06c88bbd2403673b2d110b9e9eb03e3a000f90dd45ccfcb"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_006.png",
+      "sha256": "630c7890d126ed9c58b1f19dde3a0134398dbb839d38d5ca707253bfd2bca118"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_007.png",
+      "sha256": "c27de20fa2e203b64c190bf9392ef4d7e4d943effc8064595f5acd5ec9066622"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_008.png",
+      "sha256": "5862613135618869141ef2f04639b2af306be7fa5892e37c34b499749f542d6e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_009.png",
+      "sha256": "f953bc463c1cfb7e3d459437db8289447f931bc018cfa6e65679a1669cbb6ca7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_010.png",
+      "sha256": "f57afb3881830872991b51f5ce437317d494741f72ba5a68c5d20782434a19d8"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_011.png",
+      "sha256": "29a56ed7c17bff412f3a988c254d66bc0b5e4bed14425bcbd5946a207adc9dce"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_012.png",
+      "sha256": "b1a36a4faefe778de2309ddd155e17a3af57a2786ff9123093e6a0c1ca68c883"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_013.png",
+      "sha256": "16bb1eb1e6bde772322d3cdad5e458f8721cebc81108781540c3d6c6646e9bcb"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_014.png",
+      "sha256": "a694849a25e97eb8582e855c16791895e5165fe4b72acf6f8fefe0f6ac8596c1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_015.png",
+      "sha256": "63eeebe61dd11b26487cb28c6f87bb3aab5341c1b723d504f17ebce78ec88a77"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_016.png",
+      "sha256": "1fe705ae80bde6bf573f5135d7203e1a42b84e7ce02387778b7c33511c087997"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_017.png",
+      "sha256": "c28e26705e77f0802adeb1b4c53f6447a99edf7ee18af545b6e6c69927913dcd"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_018.png",
+      "sha256": "a35438000ecee8d530f67d5171b9bcebad9838e5976598efa719364cee0def09"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_019.png",
+      "sha256": "12bc0818de3581e47f7e164018828eb93df2a97c9f4281b30ad199692679093e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_020.png",
+      "sha256": "ce4bee2fc4f9eb05437b3ea281cd6be1d2afe93762ac77348e04505ee1db63c1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_021.png",
+      "sha256": "ed20be50e7ac7c22671037fbdcbe0516b1a9387a5876925cff4c281f33ba9f82"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_022.png",
+      "sha256": "859735dfcc95d6130a1799cf4893ac21dd8e7be79c7456932d9506b000e792d0"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_023.png",
+      "sha256": "c60a171d442cefe57afa862ccc74aef1db082c6479877a8be5e590bfc4340664"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_024.png",
+      "sha256": "1907a9dec9f3448cfde05f60ffadba5708faca60da41ab2a08704559913ff703"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_025.png",
+      "sha256": "1aa9a23f38b0aef06782a7208fe3e299de60ffd083cda4d6584b15c18aaeaf51"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_026.png",
+      "sha256": "a0ca7f7cfe1163a75f13d90ddf553117cba6b69f957149fc4ac93631a5faa2d0"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_027.png",
+      "sha256": "2218e5e8ec970720121b708fe417afbb1d15df33c48ba8b7fc74340402ec9353"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_028.png",
+      "sha256": "eb60ddaca82a2075566c251098397b9d1018c16ac401261f337ffb9cffbbfea7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_029.png",
+      "sha256": "4f9e910f419c1faed01afd6cf13668ab5aac0492c137715b71745b6b654c879a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_030.png",
+      "sha256": "be41ff4fd877b31ee5b7e1cb8521a15adce8ceadb730f37f5646f8591020497f"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_031.png",
+      "sha256": "b6115afb7b7d2ac87f238375aa26aa971ed4c4f4c7ffbb944061b4bc7d81bc11"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_032.png",
+      "sha256": "101fe7e06157902459a7b7448eadb8fd1bcbb78faaabae03403de760949bbe68"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_033.png",
+      "sha256": "1fa01a4ea485a6188b40e48022ce8d047b50293d9c408ee25e860aa86975afc7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_034.png",
+      "sha256": "dc92d15ee762c8f42b3005c71e004fe25012880e217cafee0a5e4cd195a6b4fe"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_035.png",
+      "sha256": "bd5047d05ab763b486a0b4c1d8981c358ec0f4d3b503db52cf89787c24f7a5c1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_036.png",
+      "sha256": "01c460399fddfec542b0efaa91c6178eecb5250da34560834086bbc49e77fcac"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_037.png",
+      "sha256": "f0fb71d7d06f0767bd54a0fe5a87e39eab8bec6e17649ec008495ce1ea4e955f"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_038.png",
+      "sha256": "ffc63b46ae0345ba28d3dbad0d4cde363e321c68180ec5f036de23c92cd09a19"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_039.png",
+      "sha256": "be5097ddd51439bf79a1bd63680922ea1b5e58b1eb7d4e082edde73e17b8019a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_040.png",
+      "sha256": "bda5077550798e93fd87714f9de24eca6a369c14a6729f1f16f51e4039d7e9b9"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_041.png",
+      "sha256": "1d00dfe2141c5d8f83389328503ae81f53671c24ad82eb4ba375a24019fc0d08"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_042.png",
+      "sha256": "f54ee8b357d9ccfdb8e53822498990b34ad40d399a899dfec733d05df1cf0283"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_043.png",
+      "sha256": "54e00fe00d5d1b3f9f533668a8b3b1539ca1dc6a3edc20337b437e340a32f9d4"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_044.png",
+      "sha256": "7f314c32a79495d2bee7f4d12d02685b2a192616dda7ede19664c70a7b8fa169"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_045.png",
+      "sha256": "13ac8ebc0b391636de85d4e18a2256428e38ecd2436a1c71c2dda3deeedce127"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_046.png",
+      "sha256": "7e1ae9e6c4c9989282ac16bab60afdd50e5f2662518faa0f2409f6c414801105"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_047.png",
+      "sha256": "dea0df8bff34a0ee409da97e802c4892f40eea581e6f6f8c3391f16ae6fd7838"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_048.png",
+      "sha256": "b044a32fc91a63173855f56eb3984798c8f198b741869b33478aaefc666a352c"
+    }
+  ],
+  "motion": {
+    "description": "two yin-yang orbs on a transparent canvas, one at each side of the busy work tables: each turns once in 48 frames, in opposite directions, and bobs 6 px out of phase with the other; frame 48 repeats frame 0",
+    "loop_frames": 48,
+    "overlay_of": [
+      "task_4-eating-keyframes-v1",
+      "task_5-eating-keyframes-v1"
+    ],
+    "placement": {
+      "bob_cycles": 2,
+      "bob_px": 6,
+      "orbs": {
+        "orb_left": {
+          "phase": 0.0,
+          "spin": 1,
+          "x": 60,
+          "y": 322
+        },
+        "orb_right": {
+          "phase": 0.5,
+          "spin": -1,
+          "x": 546,
+          "y": 262
+        }
+      },
+      "sprite_px": 78
+    },
+    "static": [
+      "every pixel that is not an orb is fully transparent"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 49,
+    "loop": true
+  },
+  "provenance": {
+    "delivered_sha256": "644feeb407ce930f4d683cc9759ca11407fb3b9f32c2ec9cf17c0212d044fdfe",
+    "drawing_origin": "one image-model drawing of a yin-yang orb, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "distinct_frames_in_the_turn": 48,
+      "last_frame_repeats_first": true,
+      "orb_px_at_160": {
+        "bbox": [
+          6,
+          60,
+          157,
+          97
+        ],
+        "solid_px": 668
+      },
+      "pixels_overlapping_any_frame_of_the_work_tables": {
+        "4": 0,
+        "5": 0
+      },
+      "reduced_motion_all_frames_equal_first": true,
+      "union_alpha_bbox": [
+        20,
+        217,
+        586,
+        367
+      ],
+      "work_table_sha256": {
+        "4": "9f0b18946eca4c7c0d27a8dbbd5f966da615867913d8e91c8454dd629de0b238",
+        "5": "ffd3752c4cdf333a88dc70e766dc4fbdf584662bb242365b3a3ff8a2860f8342"
+      }
+    },
+    "harness_animation_id": "reimu_yinyang_orbs_v1",
+    "harness_build": "build/reimu-work-orbs-v1",
+    "harness_plan_digest": "sha256:7ec3e67d9fc8ca4b61c9cb1619a93bf35e1abd684d66e307c4cddcfa6e504ac8",
+    "harness_version": "0.8.0",
+    "pixel_policy": "the delivered orb is cropped to its alpha box and scaled uniformly to 78 px; the Harness places, turns and moves two copies; nothing is repainted",
+    "sprite_sha256": "5db10e525a6d82c54cb07bf680d4c319d16b6767fe8ed8864e8d63c4834195cb"
+  },
+  "state": "yinyang_orbs",
+  "state_set": "work_overlays"
+}

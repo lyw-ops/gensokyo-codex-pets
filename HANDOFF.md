@@ -1,5 +1,20 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 1.39 / build 41：阴阳玉（夜里由我决定安装）
+
+清单第六项。做阴阳玉的对话 03:48 停下等用户看图；用户在新对话里去睡觉前说「是否安装是否推送提交都由你决定」，我接手装上并提交推送。
+
+- 观察到的任务涨到 4 项掷一次（`orbUnit`，`orbChance = 0.5`），5 项以上必出；降到 3 项以下或一轮结束收回；`orbs` 日志。台词「阴阳玉，出来」等三句。
+- `yinyang_orbs-v1`（`pets/reimu/animations/eating/sources/`，49 帧叠加图），`build.py --orbs` 钉 `e474c912…`（清单里的 `approval` 写明是我决定装的）。
+  宿主用 `PetView.companion` 把它和她的图画在同一个矩形里。工具包 `build/reimu-work-orbs-v1/`。
+- 行为 452 项、原生 63 项、24 个资源包与状态测试、观察器、仓库门禁在安装的这份构建上通过。回退包 `build/reimu-1.39-install-20261112/rollback-1.38-build40.zip`。
+- 构建命令现在要带 `--orbs "$C/pets/reimu/animations/eating/sources/yinyang_orbs-v1"`（或已安装资源里的 `Orbs`）。
+- **视觉待用户确认**；屏幕上还没出现过（要 4 项以上任务）。
+- **清单余下的顺序**：来客（魔理沙）→ 统一的随机触发逻辑。
+
+记录见 `docs/decisions/2026-11-12-reimu-yinyang-orbs.md`。
+
+
 ## 2026-11-12 1.38 / build 40：晚酌，被打断也算受挫
 
 清单第五项。看过图后用户回复「可以，安装」；安装后直接提交推送。

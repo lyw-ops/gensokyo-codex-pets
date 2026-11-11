@@ -19,6 +19,7 @@ def main():
     p.add_argument('--break-dango',type=Path,help='Exact 596px dango_break-v1 package: the break after work in spring, chosen by chance over the tea')
     p.add_argument('--break-ice',type=Path,help='Exact 596px ice_break-v1 package: the break after work in summer, chosen by chance over the tea')
     p.add_argument('--break-potato',type=Path,help='Exact 596px potato_break-v1 package: the break after work in autumn, chosen by chance over the tea')
+    p.add_argument('--orbs',type=Path,help='Exact 596px yinyang_orbs-v1 overlay: two orbs that float beside her while four or more tasks run')
     p.add_argument('--break-sake',type=Path,help='Exact 596px sake_break-v1 package: the evening drink after work from seven until midnight, chosen by chance')
     p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v2 pose table')
     p.add_argument('--droop',type=Path,help='Exact 1254px standing droop-v2 pose table shown once when the observed work fails')
@@ -349,6 +350,21 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(sb_ice/record['file'])==record['sha256']
         assert sbm_ice['frames'][0]['sha256']==sbm_ice['base']['sha256']==sbm_ice['frames'][-1]['sha256']
+    if a.orbs:
+        orbs=a.orbs.resolve()
+        assert orbs not in app.parents and app not in orbs.parents
+        assert sha(orbs/'source.json')=='e474c91243dace3d30ca2cb3f332f6b618876899953c1ae2419d0d0455b5176d', 'Unpinned orbs manifest'
+        obm=json.loads((orbs/'source.json').read_text())
+        assert obm['exact_frame_source_version']==1 and obm['character']=='reimu'
+        assert obm['state_set']=='work_overlays' and obm['state']=='yinyang_orbs'
+        assert obm['canvas']=={'width':596,'height':596}
+        assert obm['playback']=={'fps':10,'frame_count':49,'loop':True}
+        assert obm['base']['file']=='base.png'
+        assert len(obm['frames'])==49 and sha(orbs/'base.png')==obm['base']['sha256']
+        for i,record in enumerate(obm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(orbs/record['file'])==record['sha256']
+        assert obm['frames'][0]['sha256']==obm['base']['sha256']==obm['frames'][-1]['sha256']
     if a.break_potato:
         sb_potato=a.break_potato.resolve()
         assert sb_potato not in app.parents and app not in sb_potato.parents
@@ -429,7 +445,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.38','40') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.39','41') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -500,6 +516,9 @@ def main():
     if a.break_potato:
         shutil.copytree(a.break_potato,resources/'BreakPotato',copy_function=shutil.copyfile)
         info.update(PetBreakPotatoBaseSHA256=sha(resources/'BreakPotato/base.png'),PetBreakPotatoManifestSHA256=sha(resources/'BreakPotato/source.json'))
+    if a.orbs:
+        shutil.copytree(a.orbs,resources/'Orbs',copy_function=shutil.copyfile)
+        info.update(PetOrbsBaseSHA256=sha(resources/'Orbs/base.png'),PetOrbsManifestSHA256=sha(resources/'Orbs/source.json'))
     if a.break_sake:
         shutil.copytree(a.break_sake,resources/'BreakSake',copy_function=shutil.copyfile)
         info.update(PetBreakSakeBaseSHA256=sha(resources/'BreakSake/base.png'),PetBreakSakeManifestSHA256=sha(resources/'BreakSake/source.json'))

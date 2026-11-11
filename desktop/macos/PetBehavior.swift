@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle, breakSake }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle, breakSake, orbs }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -291,6 +291,8 @@ struct PetClock {
 enum PetEvent: String {
     case greeting, workStarted, workGrew, workPeak, workEased
     case roundEnded, needsInput, failed, interrupted, longWork
+    /// The yin-yang orbs have just come out beside her: the work has grown to four tasks or more.
+    case orbs
     /// The observed work has been waiting for the user for a while, and for a long while.
     case waitNag, waitLong
 }
@@ -426,6 +428,7 @@ enum PetLines {
         .workStarted: ["又有异变？麻烦", "好吧，开工开工", "委托来了，出发", "早点解决早喝茶"],
         .workGrew: ["还加？饭要加量", "委托越来越多了", "又添活？真麻烦"],
         .workPeak: ["看来得认真点了"],
+        .orbs: ["阴阳玉，出来", "这下得认真了", "人手不够，上"],
         .workEased: ["活少了，省点心", "总算松口气"],
         .roundEnded: ["这一轮收工了", "告一段落，喝茶", "收工，泡茶去", "先歇会儿吧"],
         .needsInput: ["喂，等你确认呢", "这个得你来定", "你不点头我不动"],
@@ -643,6 +646,16 @@ final class PetBehavior {
     var onTally: ((_ day: Int, _ visitors: Int) -> Void)?
     private var omikujiVisible = false
     private var rebattleVisible = false
+    private var orbsVisible = false
+    /// True while the yin-yang orbs are out: decided when the work grows to four tasks or more.
+    private(set) var orbsOut = false
+    /// When the orbs were last drawn after not being drawn, for the fade-in.
+    private var orbsShownSince: Double?
+    /// At four tasks they come out half the time; at five, always.
+    static let orbChance = 0.5
+    /// The orbs' loop turns once in 48 frames at 10 fps (the package's 49th frame repeats the first).
+    static let orbLoopFrames = 48
+    private let orbUnit: () -> Double
     /// Failures and interruptions in a row since the last round that ended properly, and when the last one happened.
     private var failStreak = 0
     private var lastFailure = -Double.infinity
@@ -715,10 +728,12 @@ final class PetBehavior {
          pool: [PoolEntry] = PoolEntry.production,
          breakUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          fortuneUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
-         rebattleUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+         rebattleUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
+         orbUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
         self.breakUnit = breakUnit
         self.fortuneUnit = fortuneUnit
         self.rebattleUnit = rebattleUnit
+        self.orbUnit = orbUnit
         baseStarted = now
         quietStarted = now
         undisturbedSince = now
@@ -888,7 +903,8 @@ final class PetBehavior {
             activeTaskCount = normalizedCount
             guard state == "working" else { return }
             let target = PetBehavior.foodTier(activeTaskCount: normalizedCount)
-            if target > before { say(target == 5 ? .workPeak : .workGrew, now: now) }
+            if summonOrbs(from: before, now: now) { say(.orbs, now: now) }
+            else if target > before { say(target == 5 ? .workPeak : .workGrew, now: now) }
             else if target < before && target > 0 { say(.workEased, now: now) }
             if action != nil || dragging {
                 commitLatestWorkTier(now: now)
@@ -904,10 +920,12 @@ final class PetBehavior {
             return
         }
         let previous = base
+        let tierBefore = previous == "working" ? PetBehavior.foodTier(activeTaskCount: activeTaskCount) : 0
         base = state
         activeTaskCount = normalizedCount
         baseStarted = now
         trace("base", ["from": previous, "to": state])
+        let orbsCame = summonOrbs(from: tierBefore, now: now)
         if state == "failed" || (autonomousEpisodeActive && state != "idle") {
             finishAction(now: now, reason: state == "failed" ? "failed" : "left_idle")
         }
@@ -923,7 +941,7 @@ final class PetBehavior {
         teaBreak = state == "round_ended" && previous == "working"
         if teaBreak { chosenBreak = chooseBreak() }
         if state == "needs_input" { waitingSince = now; waitNags = 0 }
-        remark(onChangeFrom: previous, to: state, now: now)
+        remark(onChangeFrom: previous, to: state, now: now, orbs: orbsCame)
         resetQuiet(now: now)
         // The stretch belongs to the moment she is standing again: when the tea break gives way to
         // idle, or straight after the round where no tea is drawn. Anything else forfeits it.
@@ -958,7 +976,7 @@ final class PetBehavior {
         // A reaction returns to this newly selected base when it ends.
     }
 
-    private func remark(onChangeFrom previous: String, to state: String, now: Double) {
+    private func remark(onChangeFrom previous: String, to state: String, now: Double, orbs: Bool = false) {
         if previous == "working" { workEnded = now }
         switch state {
         case "working":
@@ -966,7 +984,8 @@ final class PetBehavior {
             if now - workEnded > 300 { busySince = now; sittingBegan = now }
             workBegan = now
             if tryAgain(now: now) { break }
-            if previous != "disconnected" { say(.workStarted, now: now) }
+            if orbs { say(.orbs, now: now) }
+            else if previous != "disconnected" { say(.workStarted, now: now) }
         case "round_ended":
             // Only a round she visibly worked through earns a comment.
             // And only such a round counts as a visitor.
@@ -983,6 +1002,22 @@ final class PetBehavior {
             if previous == "working" { failStreak += 1; lastFailure = now; say(.interrupted, now: now) }
         default: break
         }
+    }
+
+    /// The observed work has just changed. The orbs come out when it grows into four tasks (by
+    /// chance) or five (always), stay while it holds at four or more, and leave when it eases or ends.
+    /// Returns true when they have just come out.
+    private func summonOrbs(from before: Int, now: Double) -> Bool {
+        let tier = base == "working" ? PetBehavior.foodTier(activeTaskCount: activeTaskCount) : 0
+        if tier < 4 {
+            if orbsOut { orbsOut = false; trace("orbs", ["tier": String(tier), "out": "false"]) }
+            return false
+        }
+        guard !orbsOut, orbsVisible, tier > before else { return false }
+        let certain = tier == 5, roll = certain ? 0 : orbUnit()
+        orbsOut = certain || roll < PetBehavior.orbChance
+        trace("orbs", ["tier": String(tier), "roll": PetBehavior.seconds(roll), "out": orbsOut ? "true" : "false"])
+        return orbsOut
     }
 
     /// Work has just restarted. Soon after a failure she draws her talismans instead of sitting
@@ -1242,7 +1277,37 @@ final class PetBehavior {
                       floatAllowed: Bool = false, sweepAllowed: Bool = false,
                       stretchAllowed: Bool = false, kotatsuAllowed: Bool = false,
                       delightAllowed: Bool = false, seasonalAllowed: Set<SeasonalBreak> = [],
-                      omikujiAllowed: Bool = false, rebattleAllowed: Bool = false) -> PetPresentation {
+                      omikujiAllowed: Bool = false, rebattleAllowed: Bool = false,
+                      orbsAllowed: Bool = false) -> PetPresentation {
+        orbsVisible = orbsAllowed
+        if !orbsAllowed { orbsOut = false }
+        var shown = body(now: now, motionAllowed: motionAllowed, mealsAllowed: mealsAllowed, slouchAllowed: slouchAllowed,
+                         availableWorkTiers: availableWorkTiers, teaAllowed: teaAllowed, yawnAllowed: yawnAllowed,
+                         waitSlouchAllowed: waitSlouchAllowed, droopAllowed: droopAllowed, nightSleepAllowed: nightSleepAllowed,
+                         goheiAllowed: goheiAllowed, floatAllowed: floatAllowed, sweepAllowed: sweepAllowed,
+                         stretchAllowed: stretchAllowed, kotatsuAllowed: kotatsuAllowed, delightAllowed: delightAllowed,
+                         seasonalAllowed: seasonalAllowed, omikujiAllowed: omikujiAllowed, rebattleAllowed: rebattleAllowed)
+        // The orbs float over the two busiest tables only; they wait out anything else she is shown doing.
+        guard orbsOut, shown.artwork == .workEatingTier4 || shown.artwork == .workEatingTier5, !shown.usesAnnoyedArt else {
+            orbsShownSince = nil; return shown
+        }
+        let since = orbsShownSince ?? now
+        orbsShownSince = since
+        shown.orbFrame = motionAllowed ? Int((now - since) * 10 + 0.000_001) % PetBehavior.orbLoopFrames : 0
+        shown.orbAlpha = motionAllowed ? min(1, (now - since) / 0.5) : 1
+        return shown
+    }
+
+    /// Everything she herself is shown doing; `presentation` adds what floats beside her.
+    private func body(now: Double, motionAllowed: Bool, mealsAllowed: Bool,
+                      slouchAllowed: Bool, availableWorkTiers: Set<Int>,
+                      teaAllowed: Bool, yawnAllowed: Bool,
+                      waitSlouchAllowed: Bool, droopAllowed: Bool,
+                      nightSleepAllowed: Bool, goheiAllowed: Bool,
+                      floatAllowed: Bool, sweepAllowed: Bool,
+                      stretchAllowed: Bool, kotatsuAllowed: Bool,
+                      delightAllowed: Bool, seasonalAllowed: Set<SeasonalBreak>,
+                      omikujiAllowed: Bool, rebattleAllowed: Bool) -> PetPresentation {
         expire(now: now)
         rebattleVisible = rebattleAllowed
         omikujiVisible = omikujiAllowed
@@ -1401,6 +1466,10 @@ struct PetPresentation {
     let wantsAnimation: Bool
     var usesAnnoyedArt: Bool = false
     var artwork: PetArtwork = .standing
+    /// The yin-yang orbs floating beside her over this drawing: the frame of their loop, or nil
+    /// when they are not out, and how far they have faded in (0 to 1).
+    var orbFrame: Int? = nil
+    var orbAlpha: Double = 1
     /// The manga balloon her words are drawn in.
     var balloon: BalloonStyle { BalloonStyle.pick(text: caption, node: node) }
 }

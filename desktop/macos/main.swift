@@ -322,6 +322,14 @@ struct ClipSpec {
                  baseKey:"PetOmikujiBaseSHA256",manifestKey:"PetOmikujiManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetOrbsManifestSHA256") == nil ? [] : [
+        // Not a pose of hers: two yin-yang orbs on a transparent canvas, drawn over the two busiest work tables.
+        // 48 frames turn them once; the 49th repeats the first so the package ends where it starts.
+        ClipSpec(artwork:.orbs,directory:"Orbs",option:"--orbs-root",
+                 side:596,frameCount:49,fps:10,stateSet:"work_overlays",state:"yinyang_orbs",
+                 baseKey:"PetOrbsBaseSHA256",manifestKey:"PetOrbsManifestSHA256",
+                 placement:.full,supportEdge:586.0/596,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetRebattleManifestSHA256") == nil ? [] : [
         // The same kind of pose table for trying again after a failure: 0 standing, 1 talismans drawn, 2 arm half way out, 3 talismans fanned, 4 standing.
         ClipSpec(artwork:.rebattle,directory:"Rebattle",option:"--rebattle-root",
@@ -491,6 +499,9 @@ final class PetView: NSView {
     var image: NSImage? { didSet { needsDisplay = true } }
     /// Smoke of the display bridge, drawn over the character while a pose family changes.
     var overlay: NSImage? { didSet { if overlay !== oldValue { needsDisplay = true } } }
+    /// What floats beside her (the yin-yang orbs), drawn in the same rectangle as her own drawing.
+    var companion: NSImage? { didSet { if companion !== oldValue { needsDisplay = true } } }
+    var companionAlpha: CGFloat = 1 { didSet { if companionAlpha != oldValue && companion != nil { needsDisplay = true } } }
     var dragging = false, pointerHeld = false
     var pointerStart = NSPoint.zero, windowStart = NSPoint.zero
     override var isOpaque: Bool { false }
@@ -499,6 +510,8 @@ final class PetView: NSView {
         NSGraphicsContext.current?.imageInterpolation = .high
         image?.draw(in: artworkRect(in: bounds, artwork: owner?.drawnArtwork ?? .standing), from: .zero, operation: .sourceOver, fraction: 1,
                     respectFlipped: false, hints: nil)
+        companion?.draw(in: artworkRect(in: bounds, artwork: owner?.drawnArtwork ?? .standing), from: .zero, operation: .sourceOver,
+                        fraction: companionAlpha, respectFlipped: false, hints: nil)
         overlay?.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: false, hints: nil)
         // Her words are drawn by SpeechBalloonController in its own window beside her head.
     }
@@ -606,6 +619,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var omikujiAvailable: Bool { clips.contains(.omikuji) && clips.isVerified(.omikuji) }
     /// Without the talisman drawings work restarting after a failure starts like any other.
     var rebattleAvailable: Bool { clips.contains(.rebattle) && clips.isVerified(.rebattle) }
+    /// Without the orb drawings nothing floats beside her however busy the work gets.
+    var orbsAvailable: Bool { clips.contains(.orbs) && clips.isVerified(.orbs) }
     /// Moves her window along the way back to her corner while she flies there.
     var flightTimer: Timer?
     /// Without the sit drawings a change of pose family is covered by smoke alone.
@@ -840,7 +855,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAvailable)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -877,6 +892,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             } else { bridgeStarted = nil; bridgeFrom = nil }
         }
         view.image = shown; view.overlay = puff
+        // The orbs belong to the busy table itself: not over a bridge's outgoing pose, and not without their drawings.
+        let orbs = (bridgeStarted == nil && orbsAvailable && shown === current) ? output.orbFrame.map { clips[.orbs].images[min($0,clips[.orbs].images.count-1)] } : nil
+        view.companionAlpha = CGFloat(output.orbAlpha); view.companion = orbs
         let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : (displayedArtwork == .breakDango ? "收工吃花见团子" : (displayedArtwork == .breakIce ? "收工吃刨冰" : (displayedArtwork == .breakPotato ? "收工吃烤红薯" : (displayedArtwork == .breakSake ? "收工晚酌" : (displayedArtwork == .omikuji ? "摇签" : (displayedArtwork == .rebattle ? "抽出符札再战" : "吃饭坐姿"))))))))))))))))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
         if playing && !output.wantsAnimation && bridgeStarted == nil {
@@ -906,7 +924,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAvailable).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -978,6 +996,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         }
         if clips.contains(.droop), let reason = clips[.droop].fallback {
             let warning = item("垂头叹气不可用，出错时只皱一下眼",nil)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
+        }
+        if clips.contains(.orbs), let reason = clips[.orbs].fallback {
+            let warning = item("阴阳玉不可用，任务再多身边也不浮出",nil)
             warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         for (artwork, text) in [(PetArtwork.breakDango, "花见团子不可用，春天收工后照常喝茶"), (.breakIce, "刨冰不可用，夏天收工后照常喝茶"),
@@ -1341,6 +1363,51 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 try require(roundEnd(roll:0.41,hour:21,allowed:[.sake,.potato]).artwork == (clips.contains(.breakPotato) ? .breakPotato : .teaBreak), "晚酌没掷中时没有轮到当季的休息")
                 try require(artworkRect(in:box,artwork:.breakSake) == artworkRect(in:box,artwork:.teaBreak), "晚酌与收工茶的位置不一致")
                 checks.append("sake break native identity, evening-only selection by roll, the season's break after it, tea otherwise and the tea break's placement")
+            }
+            if clips.contains(.orbs) {
+                let loop = clips[.orbs]
+                try require(loop.fallback == nil && loop.images.count == 49 && loop.images[12] !== loop.images[0], "阴阳玉资源无效")
+                func busy(tasks: Int, roll: Double, allowed: Bool = true) -> PetBehavior {
+                    let m = PetBehavior(now:0, orbUnit: { roll }); m.setBase("idle",now:0)
+                    _ = m.presentation(now:1,availableWorkTiers:[1,2,3,4,5],orbsAllowed:allowed)
+                    m.setWorkStatus("working",activeTaskCount:tasks,now:10); return m
+                }
+                func show(_ m: PetBehavior, _ t: Double, motion: Bool = true, allowed: Bool = true) -> PetPresentation {
+                    m.presentation(now:t,motionAllowed:motion,availableWorkTiers:[1,2,3,4,5],orbsAllowed:allowed)
+                }
+                let five = busy(tasks:5,roll:0.99); _ = show(five,10.25); let turning = show(five,11.45)
+                try require(turning.artwork == .workEatingTier5 && turning.orbFrame == 12 && turning.orbAlpha == 1, "五项任务时阴阳玉没有浮出")
+                try require(show(busy(tasks:3,roll:0),11.45).orbFrame == nil, "三项任务时也浮出了阴阳玉")
+                try require(show(busy(tasks:4,roll:0.49),11.45).orbFrame != nil && show(busy(tasks:4,roll:0.5),11.45).orbFrame == nil, "四项任务时没有按掷点决定")
+                let held = show(busy(tasks:5,roll:0),11.45,motion:false)
+                try require(held.orbFrame == 0 && held.orbAlpha == 1, "减弱动态下阴阳玉仍在转")
+                try require(show(busy(tasks:5,roll:0,allowed:false),11.45,allowed:false).orbFrame == nil, "没有素材时仍然浮出阴阳玉")
+                five.setWorkStatus("working",activeTaskCount:2,now:60)
+                try require(show(five,61).orbFrame == nil, "任务减少后阴阳玉没有收回")
+                // Drawn for real: the view at 160 px with the busiest table and the orbs over it. The left orb's
+                // centre (60, 322 of 596) must be an opaque red pixel (the bitmap's colour space darkens the sprite's red, so only its hue is checked), and empty without the orbs.
+                let sample = PetView(frame:NSRect(x:0,y:0,width:160,height:160)); sample.owner = self
+                let keptArtwork = drawnArtwork; drawnArtwork = .workEatingTier5; defer { drawnArtwork = keptArtwork }
+                sample.image = clips[.workEatingTier5].images[0]
+                func centre() -> NSColor? {
+                    let bitmap = sample.bitmapImageRepForCachingDisplay(in:sample.bounds)!
+                    sample.cacheDisplay(in:sample.bounds,to:bitmap)
+                    if let reportPath = option("--qa-report"), sample.companion != nil {
+                        try? bitmap.representation(using:.png,properties:[:])?.write(to:URL(fileURLWithPath:reportPath).deletingLastPathComponent().appendingPathComponent("native-orbs-over-tier5-160.png"))
+                    }
+                    let scale = CGFloat(bitmap.pixelsWide) / 160
+                    return bitmap.colorAt(x:Int(60.0/596*160*scale),y:Int(322.0/596*160*scale))
+                }
+                let bare = centre()
+                sample.companion = loop.images[0]; sample.companionAlpha = 1
+                let withOrbs = centre()
+                try require((bare?.alphaComponent ?? 1) < 0.05, "没有阴阳玉时那个位置不是空的")
+                try require((withOrbs?.alphaComponent ?? 0) > 0.95 && (withOrbs?.redComponent ?? 0) > (withOrbs?.blueComponent ?? 1) + 0.3, "阴阳玉没有画在任务桌旁的预期位置")
+                sample.companionAlpha = 0.5
+                let faded = centre()
+                try require(abs((faded?.alphaComponent ?? 0) - 0.5) < 0.1, "阴阳玉淡入时没有半透明")
+                checks.append("orbs native identity, out at five tasks, by roll at four, never at three, reduced motion, absent without drawings and gone when work eases")
+                checks.append("orbs are really drawn over the busiest table at 160 px: the left orb's centre is opaque with them, empty without, half shown mid-fade")
             }
             if clips.contains(.yawn) {
                 let yawn = clips[.yawn]
@@ -1855,7 +1922,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .breakDango || spec.artwork == .breakIce || spec.artwork == .breakPotato || spec.artwork == .breakSake || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || spec.artwork == .delight || spec.artwork == .omikuji || spec.artwork == .rebattle || (nightSleepBuild && spec.artwork == .sleeping) {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .breakDango || spec.artwork == .breakIce || spec.artwork == .breakPotato || spec.artwork == .breakSake || spec.artwork == .orbs || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || spec.artwork == .delight || spec.artwork == .omikuji || spec.artwork == .rebattle || (nightSleepBuild && spec.artwork == .sleeping) {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -1930,6 +1997,8 @@ do {
             "droop_reason":clips.contains(.droop) ? (clips[.droop].fallback ?? "none") : "not packaged",
             "rebattle_frames":clips.contains(.rebattle) ? clips[.rebattle].images.count : 0,
             "rebattle_reason":clips.contains(.rebattle) ? (clips[.rebattle].fallback ?? "none") : "not packaged",
+            "orbs_frames":clips.contains(.orbs) ? clips[.orbs].images.count : 0,
+            "orbs_reason":clips.contains(.orbs) ? (clips[.orbs].fallback ?? "none") : "not packaged",
             "omikuji_frames":clips.contains(.omikuji) ? clips[.omikuji].images.count : 0,
             "omikuji_reason":clips.contains(.omikuji) ? (clips[.omikuji].fallback ?? "none") : "not packaged",
             "delight_frames":clips.contains(.delight) ? clips[.delight].images.count : 0,

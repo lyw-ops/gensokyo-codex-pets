@@ -141,6 +141,12 @@ required_files=(
   pets/reimu/animations/tea/sources/sake_break-v1/base.png
   pets/reimu/animations/tea/sources/sake_break-v1/frames/frame_000.png
   pets/reimu/animations/tea/sources/sake_break-v1/frames/frame_047.png
+  pets/reimu/animations/eating/sources/yinyang_orbs-v1/source.json
+  pets/reimu/animations/eating/sources/yinyang_orbs-v1/README.md
+  pets/reimu/animations/eating/sources/yinyang_orbs-v1/base.png
+  pets/reimu/animations/eating/sources/yinyang_orbs-v1/frames/frame_000.png
+  pets/reimu/animations/eating/sources/yinyang_orbs-v1/frames/frame_048.png
+  desktop/macos/test_orbs.py
   desktop/macos/SpeechBalloon.swift
   desktop/macos/test_seasonal_breaks.py
   desktop/macos/test_yawn.py
@@ -600,6 +606,32 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"sake_break frame {index} digest mismatch")
 if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
     raise SystemExit("sake_break does not start and end on its rest pose")
+
+# The yin-yang orbs drawn over the two busiest work tables: 49 frames that end on the first, on a transparent canvas,
+# and whose recorded work tables are the packaged ones.
+root = Path("pets/reimu/animations/eating/sources/yinyang_orbs-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "work_overlays" or manifest.get("state") != "yinyang_orbs":
+    raise SystemExit("yinyang_orbs identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 49, "loop": True}:
+    raise SystemExit("yinyang_orbs playback mismatch")
+rest = sha(root / "base.png")
+frames = manifest.get("frames", [])
+if len(frames) != 49 or manifest["base"] != {"file": "base.png", "sha256": rest}:
+    raise SystemExit("yinyang_orbs base binding mismatch")
+gates = manifest["provenance"]["gates"]
+if gates["pixels_overlapping_any_frame_of_the_work_tables"] != {"4": 0, "5": 0}:
+    raise SystemExit("yinyang_orbs overlap the work tables")
+for tier in ("4", "5"):
+    if gates["work_table_sha256"][tier] != sha(Path(f"pets/reimu/animations/eating/sources/task_{tier}-eating-keyframes-v1/base.png")):
+        raise SystemExit(f"yinyang_orbs were not checked against the packaged task_{tier} table")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"yinyang_orbs frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"yinyang_orbs frame {index} digest mismatch")
+if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
+    raise SystemExit("yinyang_orbs does not end on its first frame")
 
 # The standing yawn: a four-pose table whose base and outer frames are the approved standing still.
 root = Path("pets/reimu/animations/standing/sources/yawn-v2")

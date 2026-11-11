@@ -1494,6 +1494,62 @@ check("the evening roll is traced with the season, the evening and the pick") {
     m.setWorkStatus("working",activeTaskCount:1,now:0); _ = sbShow(m,1); m.setBase("round_ended",now:200)
     return seen.count == 1 && seen[0]["season"] == "potato" && seen[0]["evening"] == "true" && seen[0]["picked"] == "potato"
 }
+// The yin-yang orbs: out beside her when the work grows to four tasks or more.
+func obWorker(roll: Double = 0.0, tasks: Int = 1, orbs: Bool = true) -> PetBehavior {
+    let m=PetBehavior(now:0, orbUnit: { roll }); m.idleAutonomy=false; m.remarksEnabled=true
+    m.setBase("idle",now:0); _ = obShow(m,1,orbs:orbs); m.setWorkStatus("working",activeTaskCount:tasks,now:10); return m
+}
+func obShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, orbs: Bool = true) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,availableWorkTiers:[1,2,3,4,5],orbsAllowed:orbs)
+}
+check("at three tasks nothing floats; growing to four brings the orbs out on a low roll, fading in, with their own line") {
+    let m=obWorker(roll:0.49,tasks:3); let before=obShow(m,11)
+    m.setWorkStatus("working",activeTaskCount:4,now:200)
+    let first=obShow(m,200.25), mid=obShow(m,200.55), full=obShow(m,201.25)
+    return before.orbFrame == nil && m.orbsOut && first.artwork == .workEatingTier4 && first.orbFrame == 0 && first.orbAlpha == 0
+        && mid.orbFrame == 3 && abs(mid.orbAlpha - 0.6) < 0.001 && full.orbFrame == 10 && full.orbAlpha == 1
+        && PetLines.events[.orbs]!.contains(first.caption)
+}
+check("at four tasks a roll of one half or more leaves them in, with the ordinary line; five tasks always bring them out") {
+    let m=obWorker(roll:0.5,tasks:3); _ = obShow(m,11); m.setWorkStatus("working",activeTaskCount:4,now:200)
+    let four=obShow(m,200.25); m.setWorkStatus("working",activeTaskCount:5,now:400); let five=obShow(m,400.25)
+    return four.orbFrame == nil && PetLines.events[.workGrew]!.contains(four.caption)
+        && five.artwork == .workEatingTier5 && five.orbFrame == 0 && PetLines.events[.orbs]!.contains(five.caption)
+}
+check("they are rolled once, stay while the work holds at four or more, and leave when it eases") {
+    var rolls = [0.1, 0.9]; let m=PetBehavior(now:0, orbUnit: { rolls.removeFirst() }); m.idleAutonomy=false
+    m.setBase("idle",now:0); _ = obShow(m,1); m.setWorkStatus("working",activeTaskCount:4,now:10); _ = obShow(m,10.25)
+    m.setWorkStatus("working",activeTaskCount:5,now:20); let up=obShow(m,20.25)
+    m.setWorkStatus("working",activeTaskCount:4,now:30); let down=obShow(m,30.25)
+    m.setWorkStatus("working",activeTaskCount:4,now:40); let same=obShow(m,40.25)
+    m.setWorkStatus("working",activeTaskCount:3,now:50); let eased=obShow(m,50.25)
+    m.setWorkStatus("working",activeTaskCount:4,now:60); let again=obShow(m,60.25)
+    return up.orbFrame != nil && down.orbFrame != nil && same.orbFrame != nil && eased.orbFrame == nil && !m.orbsOut
+        && again.orbFrame == nil && rolls.isEmpty
+}
+check("work that starts at five tasks brings them out with their line instead of the work-started one, and they go when the round ends") {
+    let m=obWorker(roll:0.99,tasks:5); let p=obShow(m,10.5); m.setBase("round_ended",now:100)
+    return p.orbFrame != nil && PetLines.events[.orbs]!.contains(p.caption) && obShow(m,100.5).orbFrame == nil && !m.orbsOut
+}
+check("without the orb drawings nothing is rolled and nothing floats") {
+    var rolls = 0; let m=PetBehavior(now:0, orbUnit: { rolls += 1; return 0 }); m.idleAutonomy=false
+    m.setBase("idle",now:0); _ = obShow(m,1,orbs:false); m.setWorkStatus("working",activeTaskCount:5,now:10)
+    return obShow(m,10.5,orbs:false).orbFrame == nil && rolls == 0 && !m.orbsOut
+}
+check("reduced motion shows the orbs whole and still, and their loop wraps after 48 frames") {
+    let still=obShow(obWorker(tasks:5),10.5,motion:false)
+    let m=obWorker(tasks:5); _ = obShow(m,11); let last=obShow(m,15.75), wrapped=obShow(m,15.85)
+    return still.orbFrame == 0 && still.orbAlpha == 1 && last.orbFrame == 47 && wrapped.orbFrame == 0 && PetBehavior.orbLoopFrames == 48
+}
+check("clicked at the busy table she answers from it and the orbs stay beside her") {
+    let m=obWorker(tasks:5); _ = obShow(m,11); m.click(now:12); let p=obShow(m,12.25)
+    return p.artwork == .workEatingTier5 && p.orbFrame != nil
+}
+check("every orb decision is traced") {
+    let m=PetBehavior(now:0, orbUnit: { 0.3 }); m.idleAutonomy=false; var seen = [[String: String]](); m.onTrace = { kind, detail in if kind == "orbs" { seen.append(detail) } }
+    m.setBase("idle",now:0); _ = obShow(m,1); m.setWorkStatus("working",activeTaskCount:4,now:10); m.setWorkStatus("working",activeTaskCount:2,now:20)
+    return seen.count == 2 && seen[0]["tier"] == "4" && seen[0]["roll"] == "0.300" && seen[0]["out"] == "true" && seen[1]["out"] == "false"
+}
 // The day's fortune: the first click of the day on her standing pose.
 func fxKeeper(_ d: TallyDay, roll: Double = 0.0) -> PetBehavior {
     let m=PetBehavior(now:0, fortuneUnit: { roll }); m.idleAutonomy=false; m.clock = { PetClock(hour:d.hour,month:d.month,day:d.day) }

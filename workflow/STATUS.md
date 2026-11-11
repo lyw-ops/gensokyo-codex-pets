@@ -47,6 +47,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-TIER5-RUNTIME-001` · Connect five or more observed tasks to the existing native Tier5 still | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER4-RUNTIME-001`, `REIMU-TIER5-INTAKE-001` |
 | `REIMU-WAITING-SLOUCH-001` · Slouch at the low table while the observed work waits for input | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001`, `REIMU-POOF-BRIDGE-001` |
 | `REIMU-WORK-TRANSITIONS-001` · Author transitions around native workload eating | animation-delivery | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER2-RUNTIME-001`, `REIMU-TIER3-RUNTIME-001`, `REIMU-TIER4-RUNTIME-001`, `REIMU-TIER5-RUNTIME-001`, `REIMU-TIER1-RUNTIME-001` |
+| `REIMU-YINYANG-ORBS-001` · Yin-yang orbs floating beside her while four or more tasks run | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-EVENING-SAKE-001` |
 
 <a id="reimu-actions-001"></a>
 ## `REIMU-ACTIONS-001` · Produce the six-tier work-eating, idle onigiri, and grabbed-drag action set
@@ -593,3 +594,17 @@ Derived stage: **implementation**.
 | visual | yes | `pending` | [2026-09-20-reimu-standing-tier2-entry-generation-blocked.md](../docs/decisions/2026-09-20-reimu-standing-tier2-entry-generation-blocked.md), [2026-09-20-reimu-standing-tier2-serial-generation-blocked.md](../docs/decisions/2026-09-20-reimu-standing-tier2-serial-generation-blocked.md), [2026-09-20-reimu-standing-tier2-seam-feasibility-failed.md](../docs/decisions/2026-09-20-reimu-standing-tier2-seam-feasibility-failed.md) | Rejected generation attempts and the endpoint-seam experiment are diagnostic evidence only. The closest character study remains unaccepted, no three-layer candidate or seam preview exists, and the route is neither in review nor approved. |
 | consumer | yes | `pending` | — | The Consumer still uses the approved direct switch; a future integration must preserve the single tier policy, immediate high-priority preemption, isolated route fallback, and latest-observation recovery. |
 | publication | yes | `unpublished` | — | The specification and blocked-attempt records were committed with the 2026-11-10 Harness records commit; no transition has been authored, installed, tagged, or released. |
+
+<a id="reimu-yinyang-orbs-001"></a>
+## `REIMU-YINYANG-ORBS-001` · Yin-yang orbs floating beside her while four or more tasks run
+
+Derived stage: **visual review**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-11-12-reimu-yinyang-orbs.md](../docs/decisions/2026-11-12-reimu-yinyang-orbs.md) | Sixth item of the list ("按顺序全做掉吧" on 2026-11-12). When the orbs come out and leave, the roll at four tasks and the certainty at five, the lines, how they are drawn over the work tables and the limits are written down; the trigger was first counted in the behavior log. |
+| implementation | yes | `ready` | [2026-11-12-reimu-yinyang-orbs.md](../docs/decisions/2026-11-12-reimu-yinyang-orbs.md) | yinyang_orbs-v1 (manifest e474c912..., approval text says installed on the designer's call), the summon rule and the overlay are in the commit that installs 1.39. |
+| technical | yes | `passed` | [2026-11-12-reimu-yinyang-orbs.md](../docs/decisions/2026-11-12-reimu-yinyang-orbs.md) | Harness 0.8.0 validation and pixel gates (no orb pixel overlaps any frame of either work table), 452 behavior checks, 63 native checks including a real 160 px drawing of the view, 24 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.39/build 41 bundle. |
+| visual | yes | `in_review` | [2026-11-12-reimu-yinyang-orbs.md](../docs/decisions/2026-11-12-reimu-yinyang-orbs.md) | Review images were sent to the maintainer, who went to sleep before answering and left install and publication to the designer for the night. The designer looked at them and installed; the maintainer's own verdict is still owed. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-yinyang-orbs.md](../docs/decisions/2026-11-12-reimu-yinyang-orbs.md) | Installed as 1.39/build 41 at 04:17 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: the orbs on screen, which needs four or more observed tasks. |
+| publication | yes | `unpublished` | — | Not committed. |
