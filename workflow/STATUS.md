@@ -24,7 +24,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-SHORT-MENU-001` · Shorter context menu: status line, three actions, three submenus and Quit | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001` |
 | `REIMU-SIT-BRIDGE-001` · Drawn sit-down and stand-up poses inside the display bridge | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
 | `REIMU-STANDING-YAWN-001` · Standing yawn for sleepy clicks and late greetings | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
-| `REIMU-STRETCH-NAG-OCCASIONS-001` · A stretch after work, reminders while waiting, and dated occasion lines | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-INBETWEENS-BREATH-001` |
+| `REIMU-STRETCH-NAG-OCCASIONS-001` · A stretch after work, reminders while waiting, and dated occasion lines | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-INBETWEENS-BREATH-001` |
 | `REIMU-TEA-BREAK-001` · Tea break at the low table after a round of work | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001`, `REIMU-EATING-KEYFRAMES-RUNTIME-001` |
 | `REIMU-TIER-EMOTE-LOOPS-INTAKE-001` · Prepare emote-layer life loops for the static Tier1/3/4/5 stills | animation-delivery | **complete** | specification, implementation, technical, visual | `REIMU-TIER1-INTAKE-001`, `REIMU-TIER4-INTAKE-001`, `REIMU-TIER5-INTAKE-001`, `REIMU-TIER3-RUNTIME-001` |
 | `REIMU-TIER-EMOTE-LOOPS-RUNTIME-001` · Play the Tier1/3/4/5 emote loops in the native pet | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER-EMOTE-LOOPS-INTAKE-001`, `REIMU-TIER1-RUNTIME-001` |
@@ -268,16 +268,16 @@ Derived stage: **complete**.
 <a id="reimu-stretch-nag-occasions-001"></a>
 ## `REIMU-STRETCH-NAG-OCCASIONS-001` · A stretch after work, reminders while waiting, and dated occasion lines
 
-Derived stage: **implementation**.
+Derived stage: **complete**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
 | specification | yes | `ready` | [2026-11-11-reimu-stretch-wait-reminders-and-occasions.md](../docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md) | The maintainer asked what else could be done, drawing on other desktop pets and Gensokyo lore; the first batch was proposed as 1.31 and answered "做 1.31" on 2026-11-11. Triggers, timings, lines and limits are written down. |
-| implementation | yes | `in_progress` | [2026-11-11-reimu-stretch-wait-reminders-and-occasions.md](../docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md) | stretch-v1 (with the approval record), the stretch action, the two wait reminders and the occasion table are in the working tree, not committed. |
+| implementation | yes | `ready` | [2026-11-11-reimu-stretch-wait-reminders-and-occasions.md](../docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/9d2ec8aa8393641c850a9bd4268c674d8ecd0f20) | stretch-v1 (with the approval record), the stretch action, the two wait reminders and the occasion table are in the published commit. |
 | technical | yes | `passed` | [2026-11-11-reimu-stretch-wait-reminders-and-occasions.md](../docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md) | Harness 0.8.0 validation and pixel gates for the three stretch poses, 382 behavior checks, 52 native checks, 18 package and status tests, the repository gate and strict signatures passed on the installed 1.31/build 33 bundle. |
 | visual | yes | `approved` | [2026-11-11-reimu-stretch-wait-reminders-and-occasions.md](../docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md) | With three review images delivered and told that the GIFs were offline composites, the maintainer replied "可以，安装" on 2026-11-11. The in-app look had not been seen at approval time; the reminder and occasion lines were approved as text. |
-| consumer | yes | `verified` | [2026-11-11-reimu-stretch-wait-reminders-and-occasions.md](../docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md) | Installed as 1.31/build 33, identical to the build; every asset reason is none and the stretch table has five frames. Built from the working tree, which is not committed yet. |
-| publication | yes | `unpublished` | — | Not committed. |
+| consumer | yes | `verified` | [2026-11-11-reimu-stretch-wait-reminders-and-occasions.md](../docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/9d2ec8aa8393641c850a9bd4268c674d8ecd0f20) | Installed as 1.31/build 33, built from the sources later published unchanged; every asset reason is none and the stretch table has five frames. |
+| publication | yes | `published` | [2026-11-11-reimu-stretch-wait-reminders-and-occasions.md](../docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/9d2ec8aa8393641c850a9bd4268c674d8ecd0f20) | The commit is on origin/main; the maintainer answered "提交并推送" on 2026-11-11. No tag was asked for; the last tag is v1.30. |
 
 <a id="reimu-tea-break-001"></a>
 ## `REIMU-TEA-BREAK-001` · Tea break at the low table after a round of work

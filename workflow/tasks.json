@@ -1959,11 +1959,12 @@
           "note": "The maintainer asked what else could be done, drawing on other desktop pets and Gensokyo lore; the first batch was proposed as 1.31 and answered \"\u505a 1.31\" on 2026-11-11. Triggers, timings, lines and limits are written down."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md"
+            "docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/9d2ec8aa8393641c850a9bd4268c674d8ecd0f20"
           ],
-          "note": "stretch-v1 (with the approval record), the stretch action, the two wait reminders and the occasion table are in the working tree, not committed."
+          "note": "stretch-v1 (with the approval record), the stretch action, the two wait reminders and the occasion table are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -1982,14 +1983,18 @@
         "consumer": {
           "status": "verified",
           "evidence": [
-            "docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md"
+            "docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/9d2ec8aa8393641c850a9bd4268c674d8ecd0f20"
           ],
-          "note": "Installed as 1.31/build 33, identical to the build; every asset reason is none and the stretch table has five frames. Built from the working tree, which is not committed yet."
+          "note": "Installed as 1.31/build 33, built from the sources later published unchanged; every asset reason is none and the stretch table has five frames."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/9d2ec8aa8393641c850a9bd4268c674d8ecd0f20"
+          ],
+          "note": "The commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag was asked for; the last tag is v1.30."
         }
       }
     }

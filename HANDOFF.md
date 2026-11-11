@@ -10,6 +10,7 @@
 - 岁时台词：`PetLines.occasions` 九段公历日期，当天站着被点第一下时多一句；最早能见到的是 12 月 25 日。
 - `build.py --stretch` 钉的是带确认记录的清单 `9f7865f2…`。行为 382 项、原生 52 项、18 个资源包与状态测试、仓库门禁在安装的这份构建上通过。
 - 回退包 `build/reimu-1.31-install-20261111/rollback-1.30-build32.zip`。工具包 `build/reimu-standing-stretch-v1/`（取用区域是六个重叠的矩形，蝴蝶结主体和头顶锁在批准的站姿上）。
+- 已发布：提交 `9d2ec8a`，没有打新标签（最近的标签是 `v1.30`）。
 - 后续批次（已向用户说明，未开始）：被炉和蜜柑、正月初诣；香火账和喜色图、摸头；来客（先魔理沙）。另有按行为日志调参的待办。
 
 记录见 `docs/decisions/2026-11-11-reimu-stretch-wait-reminders-and-occasions.md`。
