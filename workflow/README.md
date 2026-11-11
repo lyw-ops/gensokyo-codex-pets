@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **28 complete** · **3 implementation** · **1 visual review**
+**2 blocked** · **28 complete** · **1 consumer integration** · **2 implementation** · **1 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -46,7 +46,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-SIT-BRIDGE-001`](STATUS.md#reimu-sit-bridge-001) | **complete** | — |
 | [`REIMU-STANDING-YAWN-001`](STATUS.md#reimu-standing-yawn-001) | **complete** | — |
 | [`REIMU-STRETCH-NAG-OCCASIONS-001`](STATUS.md#reimu-stretch-nag-occasions-001) | **complete** | — |
-| [`REIMU-TALLY-DELIGHT-001`](STATUS.md#reimu-tally-delight-001) | **implementation** | implementation |
+| [`REIMU-TALLY-DELIGHT-001`](STATUS.md#reimu-tally-delight-001) | **consumer integration** | consumer integration |
 | [`REIMU-TEA-BREAK-001`](STATUS.md#reimu-tea-break-001) | **complete** | — |
 | [`REIMU-TIER-EMOTE-LOOPS-INTAKE-001`](STATUS.md#reimu-tier-emote-loops-intake-001) | **complete** | — |
 | [`REIMU-TIER-EMOTE-LOOPS-RUNTIME-001`](STATUS.md#reimu-tier-emote-loops-runtime-001) | **complete** | — |
@@ -90,7 +90,7 @@ flowchart LR
     N_REIMU_SIT_BRIDGE_001["✓ REIMU-SIT-BRIDGE-001<br/>Drawn sit-down and stand-up poses inside the display bridge<br/>stage: complete"]
     N_REIMU_STANDING_YAWN_001["✓ REIMU-STANDING-YAWN-001<br/>Standing yawn for sleepy clicks and late greetings<br/>stage: complete"]
     N_REIMU_STRETCH_NAG_OCCASIONS_001["✓ REIMU-STRETCH-NAG-OCCASIONS-001<br/>A stretch after work, reminders while waiting, and dated occasion lines<br/>stage: complete"]
-    N_REIMU_TALLY_DELIGHT_001["◐ REIMU-TALLY-DELIGHT-001<br/>The shrine's daily tally of visitors and her delight at a milestone<br/>stage: implementation"]
+    N_REIMU_TALLY_DELIGHT_001["◐ REIMU-TALLY-DELIGHT-001<br/>The shrine's daily tally of visitors and her delight at a milestone<br/>stage: consumer integration"]
     N_REIMU_TEA_BREAK_001["✓ REIMU-TEA-BREAK-001<br/>Tea break at the low table after a round of work<br/>stage: complete"]
     N_REIMU_TIER_EMOTE_LOOPS_INTAKE_001["✓ REIMU-TIER-EMOTE-LOOPS-INTAKE-001<br/>Prepare emote-layer life loops for the static Tier1/3/4/5 stills<br/>stage: complete"]
     N_REIMU_TIER_EMOTE_LOOPS_RUNTIME_001["✓ REIMU-TIER-EMOTE-LOOPS-RUNTIME-001<br/>Play the Tier1/3/4/5 emote loops in the native pet<br/>stage: complete"]

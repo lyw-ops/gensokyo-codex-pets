@@ -2083,11 +2083,12 @@
           "note": "Third batch of the plan shown to the maintainer; after first choosing to wait, they answered \"\u76f4\u63a5\u505a\u5427\" on 2026-11-11. What counts, the milestones, the lines and the limits are written down. The head pat of the same batch is left out."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md"
+            "docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/ff8f917637936a3571256752f15a067a83846e57"
           ],
-          "note": "delight-v1 (with the approval record), the tally with its persistence and menu line, and the delight action are in the working tree, not committed."
+          "note": "delight-v1 (with the approval record), the tally with its persistence and menu line, and the delight action are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2106,14 +2107,18 @@
         "consumer": {
           "status": "in_progress",
           "evidence": [
-            "docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md"
+            "docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/ff8f917637936a3571256752f15a067a83846e57"
           ],
           "note": "Installed as 1.33/build 35, identical to the build; every asset reason is none. Not working in practice yet: a Codex session stuck in 'working' for about 22 hours makes every finished round read as 'unknown' instead of 'round_ended' (an older merge rule in WorkStatus.load), so no tally event, tea break, stretch or delight has occurred on this machine since the install."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/ff8f917637936a3571256752f15a067a83846e57"
+          ],
+          "note": "The commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag was asked for; the last tag is v1.30."
         }
       }
     }
