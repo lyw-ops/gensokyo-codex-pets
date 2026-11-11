@@ -473,6 +473,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var teaAvailable: Bool { clips.contains(.teaBreak) && clips.isVerified(.teaBreak) }
     /// Without the yawn drawings a sleepy click is answered with the ordinary blink.
     var yawnAvailable: Bool { clips.contains(.yawn) && clips.isVerified(.yawn) }
+    /// The approved slouch loop, also shown while the observed work waits for the user.
+    var slouchAvailable: Bool { ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil }
 
     init(clips: ClipSet, reaction: ReactionArt, preferences: UserDefaults, qa: Bool) {
         self.clips = clips; self.reaction = reaction; self.preferences = preferences; self.qa = qa
@@ -689,7 +691,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -745,7 +747,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -758,7 +760,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func makeMenu() -> NSMenu {
         let menu = NSMenu(); menu.delegate = self; menu.autoenablesItems = false
-        let headingText = displayedArtwork == .workEatingTier1 ? "灵梦 · 1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "灵梦 · 2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "灵梦 · 3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "灵梦 · 4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "灵梦 · 5项以上任务吃饭" : (displayedArtwork == .teaBreak ? "灵梦 · 收工喝茶" : "灵梦 · 常态站姿")))))
+        let headingText = displayedArtwork == .workEatingTier1 ? "灵梦 · 1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "灵梦 · 2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "灵梦 · 3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "灵梦 · 4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "灵梦 · 5项以上任务吃饭" : (displayedArtwork == .teaBreak ? "灵梦 · 收工喝茶" : (displayedArtwork == .slouch ? "灵梦 · 双手托腮" : "灵梦 · 常态站姿"))))))
         let heading = item(headingText, nil); heading.isEnabled = false; menu.addItem(heading)
         if !qa {
             let current = item(workStatus.label,nil); current.isEnabled = false; menu.addItem(current)
@@ -1137,6 +1139,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 try require(image(for:autoRest.presentation(now:194)) === standing.images[0],"自动托腮未恢复站姿")
                 checks.append("automatic slouch native selection, blink and return")
                 checks.append("slouch native selection, blink, reduced motion, hit mask and approved support alignment")
+                let asked=PetBehavior(now:0); asked.setBase("needs_input",now:0)
+                try require(image(for:asked.presentation(now:6.4,waitSlouchAllowed:true)) === slouch.images[128],"等确认未选择托腮素材")
+                try require(image(for:asked.presentation(now:6.4,motionAllowed:false,waitSlouchAllowed:true)) === slouch.images[0],"等确认减弱动态未冻结")
+                try require(image(for:asked.presentation(now:6.4)) === standing.images[0],"缺少托腮素材时等确认未保持站姿")
+                checks.append("waiting for input shows the slouch loop, freezes under reduced motion and falls back to standing")
             }
 
             if ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) {

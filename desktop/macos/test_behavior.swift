@@ -875,5 +875,31 @@ check("the swap happens under the full cloud and the bridge lasts 0.4 s") {
     let s={ (t:Double) in DisplayBridge.step(at:t) }
     return s(0)! == (true,0) && s(0.08)! == (true,1) && s(0.16)! == (false,1) && s(0.24)! == (false,2) && s(0.32)! == (false,3) && s(0.4) == nil && s(-0.1) == nil && abs(DisplayBridge.duration-0.4)<0.000_001
 }
-print("Dialogue, remark, balloon, tea, yawn and bridge checks passed; total \(checks.count)")
+// Waiting for the user's answer: chin in her hands at the low table instead of the idle stance.
+let hold=PetBehavior(now:0); hold.setBase("working",now:0); hold.setBase("needs_input",now:5)
+check("waiting for input rests her chin at the table") {
+    let p=hold.presentation(now:6,waitSlouchAllowed:true); return p.node == "needs_input" && p.artwork == .slouch && p.frame == 20 && p.wantsAnimation
+}
+check("the waiting loop wraps at 140 frames") { hold.presentation(now:12.5,waitSlouchAllowed:true).frame == 10 }
+check("reduced motion holds the waiting pose at the table") {
+    let p=hold.presentation(now:6,motionAllowed:false,waitSlouchAllowed:true); return p.node == "needs_input" && p.artwork == .slouch && p.frame == 0 && !p.wantsAnimation
+}
+check("without the slouch clip she waits standing as before") { let p=hold.presentation(now:6); return p.node == "needs_input" && p.artwork == .standing }
+hold.click(now:20)
+check("a click while waiting is answered from the table") {
+    let p=hold.presentation(now:20.2,waitSlouchAllowed:true)
+    return p.node == "react_notice" && p.artwork == .slouch && p.caption == "那边等你确认哦" && p.frame == Int(15.2*20) % 140 && p.wantsAnimation
+}
+check("after the answer she is still waiting at the table") { let p=hold.presentation(now:23,waitSlouchAllowed:true); return p.node == "needs_input" && p.artwork == .slouch }
+hold.setBase("idle",now:30)
+check("once the user has answered she stands again") { hold.presentation(now:31,waitSlouchAllowed:true).artwork == .standing }
+let idleOnly=PetBehavior(now:0); idleOnly.setBase("idle",now:0)
+check("the waiting pose never shows while idle") { idleOnly.presentation(now:50,waitSlouchAllowed:true).artwork == .standing }
+check("smoke covers standing to waiting, not the work table to waiting") {
+    DisplayBridge.covers(from:shown("idle_relaxed",.standing),to:shown("needs_input",.slouch)) &&
+    DisplayBridge.covers(from:shown("needs_input",.slouch),to:shown("idle_relaxed",.standing)) &&
+    !DisplayBridge.covers(from:shown("work_eating_task_2",.workEatingTier2),to:shown("needs_input",.slouch)) &&
+    !DisplayBridge.covers(from:shown("needs_input",.slouch),to:shown("react_notice",.slouch))
+}
+print("Dialogue, remark, balloon, tea, yawn, bridge and waiting checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

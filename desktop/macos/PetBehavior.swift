@@ -369,6 +369,8 @@ final class PetBehavior {
     private var yawnVisible = false
     /// Undisturbed standing time after which a click finds her dozing.
     static let dozeAfter = 1200.0
+    /// The slouch loop shown while the observed work waits for the user: 140 frames at 20 fps.
+    static let waitSlouchFrames = 140
     private var pendingChain: PetAction?
     /// Earliest next autonomy tick. Kept under the old name so the log stays readable.
     private(set) var nextMealAttempt: Double
@@ -743,7 +745,8 @@ final class PetBehavior {
 
     func presentation(now: Double, motionAllowed: Bool = true, mealsAllowed: Bool = true,
                       slouchAllowed: Bool = true, availableWorkTiers: Set<Int> = [2],
-                      teaAllowed: Bool = false, yawnAllowed: Bool = false) -> PetPresentation {
+                      teaAllowed: Bool = false, yawnAllowed: Bool = false,
+                      waitSlouchAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
         visibleWorkTiers = availableWorkTiers
         teaVisible = teaAllowed
@@ -789,6 +792,12 @@ final class PetBehavior {
                                        frame: motionAllowed ? Int(elapsed * 10) % reactionScene.heldFrameCount : 0,
                                        caption: caption, wantsAnimation: true, artwork: held)
             }
+            // Waiting for the user she rests her chin at the table, and answers from there.
+            if [.notice, .poke, .stare].contains(current), reactionScene == .waiting, base == "needs_input", waitSlouchAllowed {
+                return PetPresentation(node: current.rawValue,
+                                       frame: motionAllowed ? Int(max(0, now - baseStarted) * 20) % PetBehavior.waitSlouchFrames : 0,
+                                       caption: caption, wantsAnimation: true, artwork: .slouch)
+            }
             // The same holds for her tea: the cup stays in her hands while she answers.
             if [.notice, .poke, .stare].contains(current), reactionScene == .tea, base == "round_ended", teaBreak, teaAllowed {
                 return PetPresentation(node: current.rawValue,
@@ -817,6 +826,12 @@ final class PetBehavior {
         if base == "round_ended" && teaBreak && teaAllowed {
             return PetPresentation(node: "tea_break", frame: motionAllowed ? Int(t * 10) % PetScene.tea.heldFrameCount : 0,
                                    caption: words, wantsAnimation: motionAllowed, artwork: .teaBreak)
+        }
+        // Waiting on the user's answer is visibly different from idling: chin in her hands at the
+        // low table, the approved slouch loop. Without that clip she stands, as before.
+        if base == "needs_input" && waitSlouchAllowed {
+            return PetPresentation(node: "needs_input", frame: motionAllowed ? Int(t * 20) % PetBehavior.waitSlouchFrames : 0,
+                                   caption: words, wantsAnimation: motionAllowed, artwork: .slouch)
         }
         if ["idle", "round_ended"].contains(base) {
             return PetPresentation(node: "idle_relaxed",
