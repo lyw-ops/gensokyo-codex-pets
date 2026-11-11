@@ -114,6 +114,12 @@ required_files=(
   desktop/macos/test_tea_break.py
   desktop/macos/test_yawn.py
   desktop/macos/test_poof.py
+  desktop/macos/test_droop.py
+  pets/reimu/animations/standing/sources/droop-v1/source.json
+  pets/reimu/animations/standing/sources/droop-v1/README.md
+  pets/reimu/animations/standing/sources/droop-v1/base.png
+  pets/reimu/animations/standing/sources/droop-v1/frames/frame_000.png
+  pets/reimu/animations/standing/sources/droop-v1/frames/frame_003.png
   pets/reimu/effects/poof-v1/source.json
   pets/reimu/effects/poof-v1/README.md
   pets/reimu/effects/poof-v1/frames/puff_0.png
@@ -404,6 +410,24 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"yawn frame {index} digest mismatch")
 if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 3:
     raise SystemExit("yawn does not start and end on the approved standing still with two distinct poses between")
+
+# The failure droop: the same kind of four-pose table on the approved standing still.
+root = Path("pets/reimu/animations/standing/sources/droop-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "standing_actions" or manifest.get("state") != "droop":
+    raise SystemExit("droop identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 4, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
+    raise SystemExit("droop playback or canvas mismatch")
+frames = manifest.get("frames", [])
+if len(frames) != 4 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
+    raise SystemExit("droop base is not the approved standing still")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"droop frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"droop frame {index} digest mismatch")
+if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 3:
+    raise SystemExit("droop does not start and end on the approved standing still with two distinct poses between")
 
 # The display-bridge smoke: four digest-pinned drawings, labelled as a display bridge.
 root = Path("pets/reimu/effects/poof-v1")

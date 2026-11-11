@@ -901,5 +901,38 @@ check("smoke covers standing to waiting, not the work table to waiting") {
     !DisplayBridge.covers(from:shown("work_eating_task_2",.workEatingTier2),to:shown("needs_input",.slouch)) &&
     !DisplayBridge.covers(from:shown("needs_input",.slouch),to:shown("react_notice",.slouch))
 }
-print("Dialogue, remark, balloon, tea, yawn, bridge and waiting checks passed; total \(checks.count)")
+// A failure: she hangs her head and sighs once, then stands again.
+let upset=talker(); upset.setBase("working",now:0); upset.setBase("failed",now:10)
+check("a failure starts on the standing pose and sinks into the droop") {
+    let a=upset.presentation(now:10.05,droopAllowed:true), b=upset.presentation(now:10.2,droopAllowed:true)
+    return a.node == "failed" && a.artwork == .droop && a.frame == 0 && b.frame == 1 && b.wantsAnimation && b.caption == "啧，出岔子了"
+}
+check("the sigh is held with the head down") { [10.45,1.0+10,11.95].allSatisfy { upset.presentation(now:$0,droopAllowed:true).frame == 2 } }
+check("the head comes back up through the half pose") {
+    upset.presentation(now:12.1,droopAllowed:true).frame == 1 && upset.presentation(now:12.45,droopAllowed:true).frame == 0
+}
+check("after the sigh a failure is the standing pose again") {
+    let p=upset.presentation(now:12.6,droopAllowed:true); return p.node == "failed" && p.artwork == .standing && p.frame == 0
+}
+check("the droop does not replay while the failure lasts, even after a drag") {
+    upset.beginDrag(now:20); upset.endDrag(now:21)
+    return upset.presentation(now:21.5,droopAllowed:true).artwork == .standing && upset.presentation(now:60,droopAllowed:true).artwork == .standing
+}
+upset.setBase("working",now:70); upset.setBase("failed",now:80)
+check("a new failure droops again") { let p=upset.presentation(now:81,droopAllowed:true); return p.artwork == .droop && p.frame == 2 }
+check("reduced motion keeps a failure on the standing pose") {
+    let p=upset.presentation(now:81,motionAllowed:false,droopAllowed:true); return p.node == "failed" && p.artwork == .standing && p.frame == 0
+}
+check("without the droop drawings a failure keeps the eyelid wince") {
+    let fresh=talker(); fresh.setBase("working",now:0); fresh.setBase("failed",now:10)
+    let p=fresh.presentation(now:10.2); return p.artwork == .standing && p.frame == 97 && p.wantsAnimation
+}
+check("a muted pet still droops") {
+    let quiet=PetBehavior(now:0); quiet.setBase("working",now:0); quiet.setBase("failed",now:10)
+    let p=quiet.presentation(now:11,droopAllowed:true); return p.artwork == .droop && p.frame == 2 && p.caption.isEmpty
+}
+check("the droop belongs to the standing family and never draws smoke") {
+    PoseFamily(.droop) == .standing && !DisplayBridge.covers(from:shown("work_eating_task_2",.workEatingTier2),to:shown("failed",.droop))
+}
+print("Dialogue, remark, balloon, tea, yawn, bridge, waiting and droop checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

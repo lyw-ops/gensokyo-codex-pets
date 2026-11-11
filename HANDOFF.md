@@ -1,5 +1,17 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 1.25 / build 27：出错时垂头叹气（已安装，未提交）
+
+用户说「画」，看过对照动图后回复「可以，安装」。随 1.25 / build 27 安装；**本仓库的改动还没有提交**（用户这次只说了安装）。
+
+- 资源包 `pets/reimu/animations/standing/sources/droop-v1/`（站姿画布上的 4 帧姿态表：站姿、头下沉、垂头叹气、站姿；`base.png` 就是批准的站姿）。
+- `PetBehavior.presentation(droopAllowed:)`：状态变为 `failed` 的那一刻按 `droopPlan` 选帧，2.5 秒，每次出错一遍；之后仍是站姿。
+  减弱动态下不播；缺素材时保留原来的眼皮皱一下。它不是 `PetAction`。宿主 `droopAvailable`、`build.py --droop`、`test_droop.py`、仓库门禁。
+- `build.py` 钉的是带确认记录的清单（`144ce67d…`）。`--droop` 可选，缺失时行为与 1.24 相同。
+- 行为 311 项、原生 44 项、垂头 4 项及其余检查、仓库门禁在安装的这份构建上通过。回退包：Harness `build/reimu-1.25-install-20261111/rollback-1.24-build26.zip`。
+记录见 Harness `docs/decisions/2026-11-11-reimu-failure-droop.md`。
+
+
 ## 2026-11-11 1.24 / build 26：等你确认时她托腮坐在矮桌前
 
 设计里留着一项「等确认时改用已批准的托腮图」，用户回复「做」。不加任何新图：观察到的状态是 `needs_input` 时，

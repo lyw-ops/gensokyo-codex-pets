@@ -249,6 +249,14 @@ struct ClipSpec {
                  baseKey:"PetYawnBaseSHA256",manifestKey:"PetYawnManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetDroopManifestSHA256") == nil ? [] : [
+        // The same kind of pose table for a failure: 0 standing, 1 head sinking, 2 head down with a
+        // sigh, 3 standing.
+        ClipSpec(artwork:.droop,directory:"Droop",option:"--droop-root",
+                 side:1254,frameCount:4,fps:10,stateSet:"standing_actions",state:"droop",
+                 baseKey:"PetDroopBaseSHA256",manifestKey:"PetDroopManifestSHA256",
+                 placement:.full,supportEdge:1230.0/1254.0,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetSleepManifestSHA256") == nil ? [] : [
         ClipSpec(artwork:.sleeping,directory:"Sleep",option:"--sleep-root",
                  side:1254,frameCount:sleepChainPreview ? 5 : 1,fps:sleepChainPreview ? 5 : 1,
@@ -473,6 +481,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var teaAvailable: Bool { clips.contains(.teaBreak) && clips.isVerified(.teaBreak) }
     /// Without the yawn drawings a sleepy click is answered with the ordinary blink.
     var yawnAvailable: Bool { clips.contains(.yawn) && clips.isVerified(.yawn) }
+    /// Without the droop drawings a failure keeps the eyelid wince on the standing pose.
+    var droopAvailable: Bool { clips.contains(.droop) && clips.isVerified(.droop) }
     /// The approved slouch loop, also shown while the observed work waits for the user.
     var slouchAvailable: Bool { ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil }
 
@@ -691,7 +701,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -718,7 +728,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             } else { bridgeStarted = nil; bridgeFrom = nil }
         }
         view.image = shown; view.overlay = puff
-        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? "伏桌睡姿预览" : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : "吃饭坐姿")))))))))
+        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? "伏桌睡姿预览" : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : "吃饭坐姿"))))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
         if playing && !output.wantsAnimation && bridgeStarted == nil {
             playing = false; timer?.invalidate(); timer = nil
@@ -747,7 +757,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -802,6 +812,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         }
         if clips.contains(.yawn), let reason = clips[.yawn].fallback {
             let warning = item("哈欠不可用，困的时候只眨眼",nil)
+            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+        }
+        if clips.contains(.droop), let reason = clips[.droop].fallback {
+            let warning = item("垂头叹气不可用，出错时只皱一下眼",nil)
             warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
         }
         if clips.contains(.teaBreak), let reason = clips[.teaBreak].fallback {
@@ -1043,6 +1057,19 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 let box = NSRect(x:0,y:0,width:160,height:160)
                 try require(artworkRect(in:box,artwork:.yawn) == artworkRect(in:box,artwork:.standing), "哈欠与站姿的位置不一致")
                 checks.append("standing yawn native identity, pose selection, reduced motion and the standing placement")
+            }
+            if clips.contains(.droop) {
+                let droop = clips[.droop]
+                try require(droop.fallback == nil && droop.images.count == 4 && droop.images[0] === droop.images[3]
+                            && droop.images[1] !== droop.images[0] && droop.images[2] !== droop.images[1], "垂头资源无效")
+                let upset = PetBehavior(now:0); upset.setBase("working",now:0); upset.setBase("failed",now:10)
+                let sigh = upset.presentation(now:11,droopAllowed:true)
+                try require(sigh.node == "failed" && sigh.artwork == .droop && image(for:sigh) === droop.images[2], "出错时没有垂头")
+                try require(image(for:upset.presentation(now:11,motionAllowed:false,droopAllowed:true)) === standing.images[0], "减弱动态下垂头仍在动")
+                try require(image(for:upset.presentation(now:13,droopAllowed:true)) === standing.images[0], "叹完气没有回到站姿")
+                let box = NSRect(x:0,y:0,width:160,height:160)
+                try require(artworkRect(in:box,artwork:.droop) == artworkRect(in:box,artwork:.standing), "垂头与站姿的位置不一致")
+                checks.append("failure droop native identity, pose selection, reduced motion, return and the standing placement")
             }
             try require(reaction.image != nil && reaction.failure == nil, "生气表情加载失败")
             let model = PetBehavior(now:0); model.setBase("working",now:0)
@@ -1405,7 +1432,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .yawn {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .yawn || spec.artwork == .droop {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -1476,6 +1503,8 @@ do {
             "poof_frames":poof?.puffs.count ?? 0, "poof_reason":poof.map { $0.failure ?? "none" } ?? "not packaged",
             "yawn_frames":clips.contains(.yawn) ? clips[.yawn].images.count : 0,
             "yawn_reason":clips.contains(.yawn) ? (clips[.yawn].fallback ?? "none") : "not packaged",
+            "droop_frames":clips.contains(.droop) ? clips[.droop].images.count : 0,
+            "droop_reason":clips.contains(.droop) ? (clips[.droop].fallback ?? "none") : "not packaged",
             "tea_break_frames":clips.contains(.teaBreak) ? clips[.teaBreak].images.count : 0,
             "tea_break_duration":clips.contains(.teaBreak) ? clips[.teaBreak].total : 0,
             "tea_break_reason":clips.contains(.teaBreak) ? (clips[.teaBreak].fallback ?? "none") : "not packaged",

@@ -16,6 +16,7 @@ def main():
     p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 eating-keyframes work-eating package')
     p.add_argument('--tea-break',type=Path,help='Exact 596px tea_break-v1 package shown after a round of work')
     p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v1 pose table')
+    p.add_argument('--droop',type=Path,help='Exact 1254px standing droop-v1 pose table shown once when the observed work fails')
     p.add_argument('--poof',type=Path,help='poof-v1 display-bridge smoke drawings')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--slouch',type=Path,help='Reviewed optional double-cheek package')
@@ -139,6 +140,21 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(yawn/record['file'])==record['sha256']
         assert ym['frames'][0]['sha256']==BASE_SHA==ym['frames'][-1]['sha256']
+    if a.droop:
+        droop=a.droop.resolve()
+        assert droop not in app.parents and app not in droop.parents
+        assert sha(droop/'source.json')=='144ce67dcf533b98c24c3e62bcd92573b2b9f9bfb3a3a5c29e97c0bbf9990819', 'Unpinned droop manifest'
+        dm=json.loads((droop/'source.json').read_text())
+        assert dm['exact_frame_source_version']==1 and dm['character']=='reimu'
+        assert dm['state_set']=='standing_actions' and dm['state']=='droop'
+        assert dm['canvas']=={'width':1254,'height':1254}
+        assert dm['playback']=={'fps':10,'frame_count':4,'loop':True}
+        assert dm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(droop/'base.png')==BASE_SHA, 'Droop must start from the approved standing still'
+        assert len(dm['frames'])==4
+        for i,record in enumerate(dm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(droop/record['file'])==record['sha256']
+        assert dm['frames'][0]['sha256']==BASE_SHA==dm['frames'][-1]['sha256']
     if a.tea_break:
         tea=a.tea_break.resolve()
         assert tea not in app.parents and app not in tea.parents
@@ -189,7 +205,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.24','26') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.25','27') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -224,6 +240,9 @@ def main():
     if a.yawn:
         shutil.copytree(a.yawn,resources/'Yawn',copy_function=shutil.copyfile)
         info.update(PetYawnBaseSHA256=sha(resources/'Yawn/base.png'),PetYawnManifestSHA256=sha(resources/'Yawn/source.json'))
+    if a.droop:
+        shutil.copytree(a.droop,resources/'Droop',copy_function=shutil.copyfile)
+        info.update(PetDroopBaseSHA256=sha(resources/'Droop/base.png'),PetDroopManifestSHA256=sha(resources/'Droop/source.json'))
     if a.tea_break:
         shutil.copytree(a.tea_break,resources/'TeaBreak',copy_function=shutil.copyfile)
         info.update(PetTeaBreakBaseSHA256=sha(resources/'TeaBreak/base.png'),

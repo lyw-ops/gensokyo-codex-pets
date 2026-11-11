@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -369,6 +369,11 @@ final class PetBehavior {
     private var yawnVisible = false
     /// Undisturbed standing time after which a click finds her dozing.
     static let dozeAfter = 1200.0
+    /// When the observed work fails she hangs her head and sighs once, then stands again.
+    /// Frames index the droop clip's pose table (0 standing, 1 head sinking, 2 head down with a sigh).
+    static let droopPlan = FramePlan.table([0, 1, 1, 1] + Array(repeating: 2, count: 16) + [1, 1, 1, 1, 0], fps: 10)
+    static let droopDuration = 2.5
+    private var droopStarted = -Double.infinity
     /// The slouch loop shown while the observed work waits for the user: 140 frames at 20 fps.
     static let waitSlouchFrames = 140
     private var pendingChain: PetAction?
@@ -574,7 +579,9 @@ final class PetBehavior {
             // Only a round she visibly worked through earns a comment.
             if previous == "working" && now - workBegan >= 45 { say(.roundEnded, now: now) }
         case "needs_input": say(.needsInput, now: now)
-        case "failed": say(.failed, now: now)
+        case "failed":
+            droopStarted = now
+            say(.failed, now: now)
         case "interrupted": if previous == "working" { say(.interrupted, now: now) }
         default: break
         }
@@ -746,7 +753,7 @@ final class PetBehavior {
     func presentation(now: Double, motionAllowed: Bool = true, mealsAllowed: Bool = true,
                       slouchAllowed: Bool = true, availableWorkTiers: Set<Int> = [2],
                       teaAllowed: Bool = false, yawnAllowed: Bool = false,
-                      waitSlouchAllowed: Bool = false) -> PetPresentation {
+                      waitSlouchAllowed: Bool = false, droopAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
         visibleWorkTiers = availableWorkTiers
         teaVisible = teaAllowed
@@ -777,6 +784,11 @@ final class PetBehavior {
         // The eyelid beat that goes with a remark, wherever the standing drawing is shown.
         let beat = motionAllowed ? said?.frame : nil
         if base == "failed" {
+            // The sigh replaces the eyelid wince when its drawings are there; it plays once per failure.
+            if droopAllowed, motionAllowed, now - droopStarted < PetBehavior.droopDuration {
+                return PetPresentation(node: "failed", frame: PetBehavior.droopPlan.index(at: now - droopStarted),
+                                       caption: words, wantsAnimation: true, artwork: .droop)
+            }
             return PetPresentation(node: "failed", frame: beat ?? 0, caption: words, wantsAnimation: beat != nil)
         }
         if dragging { return PetPresentation(node: "drag_float", frame: 0, caption: dragLine, wantsAnimation: false) }
@@ -859,7 +871,7 @@ enum PoseFamily {
     case standing, floor, table
     init(_ artwork: PetArtwork) {
         switch artwork {
-        case .standing, .yawn: self = .standing
+        case .standing, .yawn, .droop: self = .standing
         case .eating: self = .floor
         default: self = .table
         }

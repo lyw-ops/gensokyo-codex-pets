@@ -1,0 +1,156 @@
+{
+  "approval": {
+    "motion": "approved by the maintainer on 2026-11-11 (\"可以，安装\") from the side-by-side review GIF at 320 px, composited offline on the runtime timing, before installation; not yet seen running in the app at approval time",
+    "request": "the maintainer asked for this action (\"画\") on 2026-11-11 after it was proposed as the next one",
+    "source_image": "the approved neutral_standing_v1 still, byte-identical as base.png and as frames 0 and 3"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+  },
+  "canvas": {
+    "height": 1254,
+    "width": 1254
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "32154e1470192986d8dc5f921f9c1adcfc510988eb6f39654a92fb8c99599246"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "047c0d243db821ad45d97c43da585768ff41ec1f7cf7ad4a993f44dab4d510f3"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    }
+  ],
+  "motion": {
+    "description": "a pose table for hanging her head and sighing when the observed work fails: 0 standing, 1 head tipped forward and sunk a little with half-closed downcast eyes, 2 head hanging lower with closed eyes, an open mouth, a small breath puff and a wilted bow, 3 standing; the runtime picks poses by index (sink, sigh, rise) once per failure",
+    "drawings": {
+      "k1": {
+        "delivered_sha256": "6b33b1eae4a43ddb80526e62949aa89c87bcb0d25e31431d8fe1280d025eb473",
+        "px_changed_at_160px_ge_12": 3298,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "7513bdc273e1f321affbf390f5ba500c51f19487317b853fe1415e936674613d",
+        "px_changed_at_160px_ge_12": 3648,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      }
+    },
+    "feather_px": 16,
+    "mask": "inside the rectangle only regions that really differ in colour or alpha are taken (blurred difference >= 30, specks removed, grown and softened); blended on premultiplied pixels",
+    "runtime_action_frames_at_10fps": [
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "static": [
+      "everything outside the take rectangle equals the approved standing still: both arms and sleeves below the shoulders, the dress, the skirt, the legs and the shoes"
+    ],
+    "take_rectangles_exclusive": [
+      [
+        270,
+        0,
+        985,
+        615
+      ]
+    ],
+    "timeline": [
+      "rest",
+      "k1",
+      "k2",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 4,
+    "loop": true
+  },
+  "provenance": {
+    "derived_from_sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7",
+    "drawing_origin": "image-model edits of the approved standing still, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "alpha_bbox": {
+        "k1": [
+          351,
+          66,
+          917,
+          1230
+        ],
+        "k2": [
+          320,
+          49,
+          915,
+          1230
+        ],
+        "still": [
+          353,
+          39,
+          932,
+          1230
+        ]
+      },
+      "changed_pixels_outside_take_rectangles": 0,
+      "px_changed_at_160px_ge_12": {
+        "k1_vs_k2": 3248,
+        "k1_vs_still": 3298,
+        "k2_vs_still": 3648
+      },
+      "reduced_motion_all_frames_equal_standing_still": true
+    },
+    "harness_animation_id": "reimu_standing_droop_v1",
+    "harness_build": "build/reimu-standing-droop-v1",
+    "harness_plan_digest": "sha256:34b020684d0503ea5e9fa6cda56fc42792498f8fbe650b9e99828dc86e790624",
+    "harness_version": "0.8.0",
+    "pixel_policy": "only changed regions inside the take rectangle come from the image-model drawings, feathered 16 px; every other pixel is the approved standing still"
+  },
+  "state": "droop",
+  "state_set": "standing_actions"
+}
