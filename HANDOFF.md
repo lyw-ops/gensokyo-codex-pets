@@ -1,5 +1,19 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 1.27 / build 29：举御币、飘起来、扫地，以及 Codex 审过的台词
+
+用户说「做完，台词你可以让codex去…review」，看过三张对照动图后回复「可以，安装」。随 1.27 / build 29 安装。
+
+- 资源包 `pets/reimu/animations/standing/sources/{gohei,float,sweep}-v1/`，都是站姿画布上的 4 帧姿态表，`base.png` 就是批准的站姿。飘浮的两张是整张取用的重画图。
+- `PetAction.gohei`：站姿下第四下连点举御币（矮桌吃饭时仍是原来的生气图）。拖动时 `drag_float` 显示飘浮的两张图交替；减弱动态下保持第一张。
+  `PetAction.sweep`：`greet(sweep:)` 在 8–10 点启动时扫地问候；动作池末尾新增一项（权重 0.06，秋季加倍），仍受「待机时偶尔…」开关控制。
+  三个 `presentation(...Allowed:)` 参数默认 false，缺素材时各自回到原来的行为。
+- 台词：Codex 按灵梦的性格审了全部 135 句，改了 16 句（去掉假名「むっ！」开头、「円」、撒娇语气和与画面不符的细节；「Zzz…」改为「呼…」）。
+- `build.py --gohei / --float / --sweep`（可选，缺失时行为与 1.26 相同）、`test_gohei.py`、`test_float.py`、`test_sweep.py`、仓库门禁；`build.py` 钉的是带确认记录的清单。
+- 行为 353 项、原生 49 项、16 个资源包与状态测试、仓库门禁在安装的这份构建上通过。回退包：Harness `build/reimu-1.27-install-20261111/rollback-1.26-build28.zip`。
+记录见 Harness `docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md`。
+
+
 ## 2026-11-11 1.26 / build 28：夜里伏桌睡
 
 用户说「做」，看过对照动图后回复「可以，安装」。随 1.26 / build 28 安装。

@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -76,6 +76,8 @@ enum PetAction: String, CaseIterable {
     case sleepPreview = "sleep_table_preview"
     case sleepChainPreview = "sleep_chain_preview"
     case nightSleep = "night_sleep", nightWake = "night_wake"
+    case gohei = "react_gohei"
+    case sweep = "idle_sweep"
 
     /// Frame numbers index the packaged clip that the action's artwork names.
     /// Standing 96-100 are the approved eyelid poses; eating 4-7 are the chew pulse and
@@ -115,7 +117,17 @@ enum PetAction: String, CaseIterable {
         // Any click outranks it, so a yawn never makes her deaf to the user.
         .yawn: ActionSpec(duration: 2.3, priority: 40, artwork: .yawn,
                           frames: .table([0, 1, 1, 1] + Array(repeating: 2, count: 12) + [1, 1, 1, 0, 0, 0, 0], fps: 10)),
-        .annoyed: ActionSpec(duration: 1.2, priority: 73, caption: "让我吃完嘛", artwork: .eating,
+        // The fourth click on her standing pose: she draws her gohei and brandishes it. Frames index
+        // the gohei clip's pose table (0 standing, 1 wand drawn, 2 wand raised). It stands in for the
+        // seated onigiri frown, which only fits when she really is eating.
+        .gohei: ActionSpec(duration: 1.4, priority: 73, artwork: .gohei, locked: true,
+                           frames: .table([1, 1, 1] + Array(repeating: 2, count: 9) + [1, 1], fps: 10)),
+        // Sweeping the shrine grounds: four two-beat strokes (0 standing, 1 broom to one side,
+        // 2 broom to the other). Self-started only when idle activities are switched on, or as
+        // the morning greeting.
+        .sweep: ActionSpec(duration: 3.4, priority: 29, artwork: .sweep, cooldown: 600, globalRest: 180,
+                           frames: .table([0] + Array(repeating: [1, 1, 1, 1, 2, 2, 2, 2], count: 4).flatMap { $0 } + [0], fps: 10)),
+        .annoyed: ActionSpec(duration: 1.2, priority: 73, caption: "先让我吃完！", artwork: .eating,
                              locked: true, usesReactionArt: true, frames: .still(0)),
         .landing: ActionSpec(duration: 0.3, priority: 60, caption: "站好了",
                              locked: true, frames: .still(0)),
@@ -189,23 +201,23 @@ enum PetLines {
         .slouch: ["偷个懒，别声张", "巫女也要休息"],
         .tea: ["嗯？喝茶呢", "要来一杯吗？", "茶是刚泡的"],
         .tier(1): ["就一个饭团…唉", "香火钱要是多点", "省着点吃吧"],
-        .tier(2): ["嗯？（嚼嚼）", "饭团是自己捏的", "梅干馅的，不给"],
+        .tier(2): ["嗯？等我咽下去", "饭团是自己捏的", "梅干馅的，不给"],
         .tier(3): ["有饭吃就是好日子", "配茶刚刚好", "白饭最实在"],
         .tier(4): ["吸溜…嗯？", "这面是别人请的", "汤也要喝完"],
-        .tier(5): ["这顿算异变报酬", "好吃！嗯？", "天天异变也不错"],
+        .tier(5): ["这顿算异变报酬", "好吃！嗯？", "天天吃肉倒不错"],
     ]
     static let poke: [PetScene: [String]] = [
-        .idle: ["戳我可不灵验哦", "先投香火钱再戳", "我可不是许愿池", "戳一下一百円"],
+        .idle: ["戳我可不灵验哦", "先投香火钱再戳", "我可不是许愿池", "戳一下，一百日元"],
         .working: ["别闹，正忙着呢", "想被一起退治？"],
         .waiting: ["先去确认啦", "戳我也没用哦"],
         .meal: ["别戳，会噎到", "供品不分你"],
-        .slouch: ["让我再趴会儿"],
+        .slouch: ["我还没歇够呢"],
         .tea: ["茶要洒了啦", "别碰，烫"],
-        .tier(1): ["别戳，就这一口了", "掉了你赔啊"],
+        .tier(1): ["别戳，饭团就一个", "掉了你赔啊"],
         .tier(2): ["饭团要掉啦", "别晃，海苔要掉"],
-        .tier(3): ["别戳，饭要洒了", "筷子戳到你哦"],
-        .tier(4): ["面要洒啦！", "汤溅到衣服了"],
-        .tier(5): ["别抢我的肉！", "这桌没你的份"],
+        .tier(3): ["别戳，饭要洒了", "别闹，筷子要掉"],
+        .tier(4): ["面汤要洒了！", "汤要溅到衣服上了"],
+        .tier(5): ["别抢我的肉！", "这顿没你的份"],
     ]
     /// The third click. While she eats the words stay with the meal, whatever is in the bowl.
     static let stare: [PetScene: [String]] = [
@@ -218,29 +230,32 @@ enum PetLines {
     ]
     /// The annoyed drawing is the seated onigiri frown, so its eating line is kept only
     /// where she really was eating.
-    static let annoyed: [PetScene: [String]] = [.idle: ["むっ！再闹退治你", "再闹就梦想封印"]]
-    static let annoyedEating = ["让我吃完嘛", "吃饭都不安生"]
+    static let annoyed: [PetScene: [String]] = [.idle: ["啧，再闹就退治你", "再闹就梦想封印"]]
+    static let annoyedEating = ["先让我吃完！", "吃饭都不安生"]
 
     // She can fly, so being carried is an indignity rather than a ride.
     static let drag = ["喂，要带我去哪", "我自己会飞啦", "轻点，别晃", "放我下来啦"]
     static let landing = ["站好了", "就这儿吧", "这里风水不错", "新神社选址？"]
-    static let feed = ["供品我收下了", "多谢款待", "下次带点茶来", "香火钱也欢迎"]
+    static let feed = ["供品我收下了", "谢了，正好饿了", "下次带点茶来", "香火钱也欢迎"]
     /// Clicked after standing undisturbed for a long while: she had dozed off on her feet.
     static let yawn = ["哈啊…嗯？", "呼啊…有事？", "嗯…睡着了"]
+    /// While she sweeps the grounds on her own, and the morning greeting with the broom in hand.
+    static let sweep = ["扫完再喝茶", "神社得自己扫", "参道要扫干净"]
+    static let sweepGreeting = "早，正扫地呢"
     /// Said as she settles at the table for the night, when a click wakes her, and at daybreak.
     static let nightDoze = ["困了…睡会儿", "夜深了…呼啊", "今天就到这…"]
     static let nightWake = ["嗯…谁啊", "唔…赛钱呢？", "…再睡五分钟"]
     static let morningWake = ["呼啊…天亮了"]
-    static let asleep = "Zzz…"
+    static let asleep = "呼…"
 
     /// What she says when the observed work really changes. A finished round is never
     /// called a success: the observer only knows that it ended.
     static let events: [PetEvent: [String]] = [
         .greeting: ["哟，来了啊"],
         .workStarted: ["又有异变？麻烦", "好吧，开工开工", "委托来了，出发", "早点解决早喝茶"],
-        .workGrew: ["还加？饭要加量", "委托越来越多了", "忙不过来了啦"],
-        .workPeak: ["大异变！全力上"],
-        .workEased: ["少了一件，轻松", "总算松口气"],
+        .workGrew: ["还加？饭要加量", "委托越来越多了", "又添活？真麻烦"],
+        .workPeak: ["看来得认真点了"],
+        .workEased: ["活少了，省点心", "总算松口气"],
         .roundEnded: ["这一轮收工了", "告一段落，喝茶", "收工，泡茶去", "先歇会儿吧"],
         .needsInput: ["喂，等你确认呢", "这个得你来定", "你不点头我不动"],
         .failed: ["啧，出岔子了", "这次不太顺…", "直觉说得重来"],
@@ -281,7 +296,7 @@ enum PetLines {
         let clocks = (0..<24).map { PetClock(hour: $0, month: 1 + $0 % 12, day: 15) }
             + [PetClock(hour: 9, month: 1, day: 1)]
         return [notice, poke, stare, annoyed].flatMap { $0.values.joined() } + annoyedEating
-            + drag + landing + feed + yawn + nightDoze + nightWake + morningWake + [asleep] + events.values.joined()
+            + drag + landing + feed + yawn + nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting] + events.values.joined()
             + clocks.flatMap { [hourLine($0), seasonLine($0), greeting($0)] }
     }
 
@@ -348,6 +363,8 @@ struct PoolEntry {
         PoolEntry(action: .idleMeal, weight: 0.15),
         PoolEntry(action: .idleMeal, weight: 0.10, then: .pauseChew),
         PoolEntry(action: .tableSlouch, weight: 0.05, minimumQuiet: 180),
+        // Appended last, so the meals and the slouch keep exactly the draws they had.
+        PoolEntry(action: .sweep, weight: 0.06, minimumQuiet: 120),
     ]
 }
 
@@ -386,6 +403,9 @@ final class PetBehavior {
     private var teaBreak = false
     private var teaVisible = false
     private var yawnVisible = false
+    private var goheiVisible = false
+    private var sweepVisible = false
+    private var dragStarted = 0.0
     /// Undisturbed standing time after which a click finds her dozing.
     static let dozeAfter = 1200.0
     /// Late at night, with nothing to do and nobody touching her for this long, she goes to sleep.
@@ -452,8 +472,15 @@ final class PetBehavior {
     }
 
     /// The host calls this once after launch. At sleepy hours, standing, she yawns the greeting.
-    func greet(now: Double, yawn: Bool = false) {
+    func greet(now: Double, yawn: Bool = false, sweep: Bool = false) {
         guard remarksEnabled else { return }
+        // A morning launch finds her sweeping the grounds.
+        if sweep, action == nil, ["idle", "round_ended"].contains(base), !teaBreak, let clock = clock?(), (8...10).contains(clock.hour),
+           start(.sweep, now: now) {
+            reactionLine = PetLines.sweepGreeting; lastRemark = now
+            trace("remark", ["event": PetEvent.greeting.rawValue, "line": PetLines.sweepGreeting, "with": PetAction.sweep.rawValue])
+            return
+        }
         if yawn, action == nil, ["idle", "round_ended"].contains(base), !teaBreak, let clock = clock?(), clock.isSleepy,
            start(.yawn, now: now) {
             let text = PetLines.greeting(clock)
@@ -721,14 +748,16 @@ final class PetBehavior {
                 }
             }
         }
-        if start(yawned == nil ? next : .yawn, now: now) {
+        // Standing, the fourth click draws the gohei instead of the seated onigiri frown.
+        let shown: PetAction = yawned != nil ? .yawn : (next == .annoyed && scene == .idle && goheiVisible ? .gohei : next)
+        if start(shown, now: now) {
             reactionScene = scene
             remark = nil // She answers the click; the earlier remark is over.
             let lines = yawned == nil ? PetLines.lines(for: next, scene: scene, clock: clock?()) : []
             reactionLine = yawned ?? (lines.isEmpty ? nil
                 : lines[nextTurn("\(next.rawValue)/\(scene)") % lines.count])
             if next == .annoyed {
-                clickBlockedUntil = now + (spec(next).duration ?? 0) + 2
+                clickBlockedUntil = now + (spec(shown).duration ?? 0) + 2
                 clickCount = 0
             }
         }
@@ -757,6 +786,7 @@ final class PetBehavior {
         finishAction(now: now, reason: "drag") // Physical pointer movement owns the body immediately.
         commitLatestWorkTier(now: now)
         dragging = true
+        dragStarted = now
         clickCount = 0
         dragLine = PetLines.drag[nextTurn("drag") % PetLines.drag.count]
     }
@@ -786,13 +816,19 @@ final class PetBehavior {
         for entry in pool {
             guard now >= blockedUntil[entry.action] ?? -.infinity, entry.requires(base),
                   now - quietStarted >= entry.minimumQuiet,
-                  entry.action != .tableSlouch || slouchAllowed else { continue }
-            cumulative += entry.weight
+                  entry.action != .tableSlouch || slouchAllowed,
+                  entry.action != .sweep || sweepVisible else { continue }
+            // Autumn leaves: she sweeps twice as often from September to November.
+            let autumn = entry.action == .sweep && (clock?()).map { (9...11).contains($0.month) } == true
+            cumulative += autumn ? entry.weight * 2 : entry.weight
             if roll < cumulative { chosen = entry; break }
         }
         if let chosen {
             pendingChain = chosen.then
-            if start(chosen.action, now: now) { autonomousEpisodeActive = true }
+            if start(chosen.action, now: now) {
+                autonomousEpisodeActive = true
+                if chosen.action == .sweep, remarksEnabled { reactionLine = PetLines.sweep[nextTurn("sweep") % PetLines.sweep.count] }
+            }
             else { pendingChain = nil }
         }
         var detail = ["roll": PetBehavior.seconds(roll), "hit": chosen != nil ? "true" : "false",
@@ -808,8 +844,12 @@ final class PetBehavior {
                       slouchAllowed: Bool = true, availableWorkTiers: Set<Int> = [2],
                       teaAllowed: Bool = false, yawnAllowed: Bool = false,
                       waitSlouchAllowed: Bool = false, droopAllowed: Bool = false,
-                      nightSleepAllowed: Bool = false) -> PetPresentation {
+                      nightSleepAllowed: Bool = false, goheiAllowed: Bool = false,
+                      floatAllowed: Bool = false, sweepAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
+        goheiVisible = goheiAllowed
+        sweepVisible = sweepAllowed
+        if !sweepAllowed && action == .sweep { finishAction(now: now, reason: "sweep_unavailable") }
         visibleWorkTiers = availableWorkTiers
         teaVisible = teaAllowed
         yawnVisible = yawnAllowed
@@ -847,7 +887,13 @@ final class PetBehavior {
             }
             return PetPresentation(node: "failed", frame: beat ?? 0, caption: words, wantsAnimation: beat != nil)
         }
-        if dragging { return PetPresentation(node: "drag_float", frame: 0, caption: dragLine, wantsAnimation: false) }
+        if dragging {
+            // Carried, she floats: feet off the ground, cloth fluttering between two drawings. The
+            // pose is a state, so reduced motion holds the first floating drawing instead of standing.
+            guard floatAllowed else { return PetPresentation(node: "drag_float", frame: 0, caption: dragLine, wantsAnimation: false) }
+            return PetPresentation(node: "drag_float", frame: motionAllowed ? 1 + Int(max(0, now - dragStarted) * 3) % 2 : 1,
+                                   caption: dragLine, wantsAnimation: motionAllowed, artwork: .float)
+        }
         if let current = action {
             let plan = spec(current)
             let caption = reactionLine ?? (plan.caption.isEmpty ? words : plan.caption)
@@ -942,7 +988,7 @@ enum PoseFamily {
     case standing, floor, table
     init(_ artwork: PetArtwork) {
         switch artwork {
-        case .standing, .yawn, .droop: self = .standing
+        case .standing, .yawn, .droop, .gohei, .float, .sweep: self = .standing
         case .eating: self = .floor
         default: self = .table
         }
@@ -982,7 +1028,7 @@ enum BalloonStyle: String {
     case flat
 
     static func pick(text: String, node: String) -> BalloonStyle {
-        if node == PetAction.annoyed.rawValue || text.contains("！") { return .shout }
+        if node == PetAction.annoyed.rawValue || node == PetAction.gohei.rawValue || text.contains("！") { return .shout }
         if node == PetAction.stare.rawValue || text.contains("…") || text.contains("——") { return .thought }
         if ["failed", "interrupted", "drag_float"].contains(node) { return .flat }
         return .speech

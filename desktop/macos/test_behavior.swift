@@ -24,7 +24,7 @@ check("double click escalates to poke") { b.presentation(now:0.11).node == "reac
 b.click(now:0.2); b.click(now:0.3)
 check("four rapid clicks escalate once") { b.presentation(now:0.31).node == "react_annoyed" }
 check("annoyed selects authored art for the full reaction hold") { b.presentation(now:0.31).usesAnnoyedArt && b.presentation(now:1.49).usesAnnoyedArt }
-check("reduced motion suppresses annoyed art but keeps its caption") { let p=b.presentation(now:1.49,motionAllowed:false); return !p.usesAnnoyedArt && p.frame == 0 && p.caption == "むっ！再闹退治你" }
+check("reduced motion suppresses annoyed art but keeps its caption") { let p=b.presentation(now:1.49,motionAllowed:false); return !p.usesAnnoyedArt && p.frame == 0 && p.caption == "啧，再闹就退治你" }
 for t in [0.4,0.5,0.6,1.0,1.4] { b.click(now:t) }
 check("click spam does not extend or queue locked reactions") { b.presentation(now:1.6).node == "work_fallback_tier_0" }
 check("annoyed art is cleared on return to work") { !b.presentation(now:1.6).usesAnnoyedArt }
@@ -518,7 +518,7 @@ let failedRest=PetBehavior(now:0); failedRest.setBase("failed",now:0);failedRest
 check("slouch respects failure priority") { failedRest.presentation(now:2).node == "failed" }
 let draggedRest=PetBehavior(now:0);draggedRest.previewSlouch(now:1);draggedRest.beginDrag(now:2)
 check("drag interrupts slouch") { draggedRest.presentation(now:2).node == "drag_float" }
-check("slouch does not change approved autonomous weights") { PoolEntry.production.count == 3 && abs(PoolEntry.production.filter{$0.action == .idleMeal}.reduce(0){$0+$1.weight}-0.25)<0.0000001 }
+check("slouch does not change approved autonomous weights") { PoolEntry.production.prefix(3).map(\.action) == [.idleMeal,.idleMeal,.tableSlouch] && PoolEntry.production.count == 4 && PoolEntry.production[3].action == .sweep && abs(PoolEntry.production.filter{$0.action == .idleMeal}.reduce(0){$0+$1.weight}-0.25)<0.0000001 }
 print("Slouch integration checks passed; total \(checks.count)")
 
 func autoRest() -> PetBehavior {
@@ -550,7 +550,7 @@ let pausedRest=autoRest(); _=pausedRest.presentation(now:180); pausedRest.cancel
 check("pause discards automatic slouch") { pausedRest.presentation(now:10000,motionAllowed:false).artwork == .standing && pausedRest.action == nil }
 let interacted=autoRest(); interacted.click(now:170); _=interacted.presentation(now:171)
 check("interaction resets slouch quiet period") { interacted.presentation(now:340).artwork == .standing }
-check("slouch leaves seventy percent no-op probability") { abs(PoolEntry.production.reduce(0){$0+$1.weight}-0.30)<0.0000001 }
+check("meals and slouch keep thirty percent of the draw; the sweep adds six when its drawings exist") { abs(PoolEntry.production.prefix(3).reduce(0){$0+$1.weight}-0.30)<0.0000001 && abs(PoolEntry.production[3].weight-0.06)<0.0000001 }
 let sleepy=PetBehavior(now:0); sleepy.setBase("idle",now:0); sleepy.previewSleep(now:1)
 check("sleep preview holds selected still") { sleepy.presentation(now:20).artwork == .sleeping && sleepy.presentation(now:20).frame == 0 }
 check("reduced sleep preview holds the same drawing") { sleepy.presentation(now:21,motionAllowed:false).artwork == .sleeping }
@@ -606,7 +606,7 @@ check("the meal resumes by itself after the light reaction") {
 let noodlePoke=eatingAt(4); noodlePoke.click(now:1); noodlePoke.click(now:1.1)
 check("a double click while eating ramen warns about the bowl and stays seated") {
     let p=noodlePoke.presentation(now:1.2,availableWorkTiers:all)
-    return p.node == "react_poke" && p.artwork == .workEatingTier4 && p.caption == "面要洒啦！"
+    return p.node == "react_poke" && p.artwork == .workEatingTier4 && p.caption == "面汤要洒了！"
 }
 let chewPoke=eatingAt(2); chewPoke.click(now:1)
 check("the animated task_2 loop keeps its sixteen frames under a click") {
@@ -614,16 +614,16 @@ check("the animated task_2 loop keeps its sixteen frames under a click") {
     return p.node == "work_eating_task_2" || (p.artwork == .workEatingTier2 && p.frame < 16)
 }
 check("task_2 answers with its own line") {
-    let m=eatingAt(2); m.click(now:1); return m.presentation(now:1.1,availableWorkTiers:all).caption == "嗯？（嚼嚼）"
+    let m=eatingAt(2); m.click(now:1); return m.presentation(now:1.1,availableWorkTiers:all).caption == "嗯？等我咽下去"
 }
 let riceAngry=eatingAt(3); for t in [1.0,1.1,1.2,1.3] { riceAngry.click(now:t) }
 check("four clicks while eating keep the eating complaint and the authored frown") {
     let p=riceAngry.presentation(now:1.4,availableWorkTiers:all)
-    return p.node == "react_annoyed" && p.usesAnnoyedArt && p.caption == "让我吃完嘛"
+    return p.node == "react_annoyed" && p.usesAnnoyedArt && p.caption == "先让我吃完！"
 }
 let idleAngry=PetBehavior(now:0); idleAngry.setBase("idle",now:0); for t in [1.0,1.1,1.2,1.3] { idleAngry.click(now:t) }
 check("four clicks while standing never claim she was eating") {
-    let p=idleAngry.presentation(now:1.4); return p.node == "react_annoyed" && p.caption == "むっ！再闹退治你"
+    let p=idleAngry.presentation(now:1.4); return p.node == "react_annoyed" && p.caption == "啧，再闹就退治你"
 }
 let waiting=PetBehavior(now:0); waiting.setBase("needs_input",now:0); waiting.click(now:1)
 check("a click while a session waits for input points at the confirmation") {
@@ -692,7 +692,7 @@ check("being carried and set down rotate their own lines") {
 }
 let fedTwice=PetBehavior(now:0); fedTwice.setBase("idle",now:0); fedTwice.feed(now:1)
 let firstFed=fedTwice.presentation(now:1.5).caption; _=fedTwice.presentation(now:6); fedTwice.feed(now:400)
-check("a second offering gets a different thank-you") { firstFed == "供品我收下了" && fedTwice.presentation(now:400.5).caption == "多谢款待" }
+check("a second offering gets a different thank-you") { firstFed == "供品我收下了" && fedTwice.presentation(now:400.5).caption == "谢了，正好饿了" }
 let seasonal=PetBehavior(now:0); seasonal.clock={ PetClock(hour:15,month:11,day:11) }; seasonal.setBase("idle",now:0)
 var heard=[String]()
 for i in 0..<8 { seasonal.click(now:Double(10+i*5)); heard.append(seasonal.presentation(now:Double(10+i*5)+0.1).caption) }
@@ -719,9 +719,9 @@ check("a routine remark keeps its two-minute gap") { talk.presentation(now:20.5,
 talk.setWorkStatus("working",activeTaskCount:4,now:140)
 check("more work after the gap is remarked on") { talk.presentation(now:140.5,availableWorkTiers:all).caption == "还加？饭要加量" }
 talk.setWorkStatus("working",activeTaskCount:5,now:300)
-check("the capped tier has its own line") { talk.presentation(now:300.5,availableWorkTiers:all).caption == "大异变！全力上" }
+check("the capped tier has its own line") { talk.presentation(now:300.5,availableWorkTiers:all).caption == "看来得认真点了" }
 talk.setWorkStatus("working",activeTaskCount:2,now:500)
-check("less work is a relief") { talk.presentation(now:500.5,availableWorkTiers:all).caption == "少了一件，轻松" }
+check("less work is a relief") { talk.presentation(now:500.5,availableWorkTiers:all).caption == "活少了，省点心" }
 talk.setWorkStatus("round_ended",activeTaskCount:0,now:520)
 check("a finished round is announced without claiming success") {
     let p=talk.presentation(now:520.2); return p.node == "idle_relaxed" && p.caption == "这一轮收工了" && p.frame == 97
@@ -765,7 +765,7 @@ check("a remark never resets the quiet clock") { undisturbed.mealEta(now:1) == e
 
 // Manga balloons: the shape follows how the line is said; breaks only follow punctuation.
 check("ordinary lines get the oval speech balloon") { ladder4.presentation(now:100).balloon == .speech && BalloonStyle.pick(text:"赛钱箱在那边哦",node:"react_notice") == .speech }
-check("shouting gets the burst") { BalloonStyle.pick(text:"让我吃完嘛",node:"react_annoyed") == .shout && BalloonStyle.pick(text:"面要洒啦！",node:"react_poke") == .shout }
+check("shouting gets the burst") { BalloonStyle.pick(text:"先让我吃完！",node:"react_annoyed") == .shout && BalloonStyle.pick(text:"面汤要洒了！",node:"react_poke") == .shout }
 check("the stare and trailing-off lines get the thought cloud") {
     BalloonStyle.pick(text:"盯——",node:"react_stare") == .thought && BalloonStyle.pick(text:"就一个饭团…唉",node:"react_notice") == .thought
 }
@@ -774,7 +774,7 @@ check("being carried and failures get the hard-edged panel") {
 }
 check("a presentation carries the balloon for its own words") { let m=PetBehavior(now:0); m.setBase("idle",now:0); for t in [1.0,1.1,1.2] { m.click(now:t) }; return m.presentation(now:1.3).balloon == .thought }
 check("long lines break after punctuation and drop the comma") {
-    BalloonStyle.wrap("异变处理中，别吵") == ["异变处理中","别吵"] && BalloonStyle.wrap("むっ！再闹退治你") == ["むっ！","再闹退治你"] && BalloonStyle.wrap("别戳，就这一口了") == ["别戳","就这一口了"]
+    BalloonStyle.wrap("异变处理中，别吵") == ["异变处理中","别吵"] && BalloonStyle.wrap("谢了，正好饿了") == ["谢了","正好饿了"] && BalloonStyle.wrap("别戳，饭团就一个") == ["别戳","饭团就一个"] && BalloonStyle.wrap("啧，再闹就退治你") == ["啧，再闹就退治你"]
 }
 check("a word is never split and a leading pause stays attached") {
     BalloonStyle.wrap("有饭吃就是好日子") == ["有饭吃就是好日子"] && BalloonStyle.wrap("……让我好好吃") == ["……让我好好吃"] && BalloonStyle.wrap("嗯？供品还没吃完") == ["嗯？供品还没吃完"] && BalloonStyle.wrap("盯——") == ["盯——"]
@@ -955,7 +955,7 @@ check("then she sits down awake, says she is sleepy, yawns and droops") {
 check("she nods off once before she sleeps") { nightShow(nsDozer,1203.5).frame == 0 && nightShow(nsDozer,1204.1).frame == 3 && nightShow(nsDozer,1204.9).frame == 0 }
 check("asleep she shows Zzz for a few seconds, then nothing, and stops animating") {
     let a=nightShow(nsDozer,1206), b=nightShow(nsDozer,1210)
-    return a.caption == "Zzz…" && a.balloon == .thought && a.wantsAnimation && b.frame == 0 && b.caption.isEmpty && !b.wantsAnimation
+    return a.caption == "呼…" && a.balloon == .thought && a.wantsAnimation && b.frame == 0 && b.caption.isEmpty && !b.wantsAnimation
 }
 check("she sleeps for hours without a timer") { let p=nightShow(nsDozer,9000); return p.node == "night_sleep" && p.artwork == .sleeping && p.frame == 0 }
 nsDozer.click(now:9001)
@@ -1014,5 +1014,87 @@ check("smoke covers standing to the sleep table and back, and nsNever a click re
 }
 let nsSleepLog=Trace(); let (nsLogged2, _) = nightModel(hour:1, nsSleepLog); _ = nightShow(nsLogged2,1300)
 check("falling asleep is traced with the hour") { nsSleepLog.first("night_sleep")?["hour"] == "1" }
-print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop and night sleep checks passed; total \(checks.count)")
+// The gohei: the fourth click on her standing pose.
+let gzCross=PetBehavior(now:0); gzCross.setBase("idle",now:0); _ = gzCross.presentation(now:0.1,goheiAllowed:true)
+for t in [1.0,1.1,1.2,1.3] { gzCross.click(now:t) }
+check("the fourth click on her standing pose draws the gohei, then brandishes it") {
+    let a=gzCross.presentation(now:1.4,goheiAllowed:true), b=gzCross.presentation(now:1.9,goheiAllowed:true)
+    return a.node == "react_gohei" && a.artwork == .gohei && a.frame == 1 && b.frame == 2 && !b.usesAnnoyedArt
+        && a.caption == "啧，再闹就退治你" && a.balloon == .shout
+}
+check("the gohei is put away and clicks rest for a moment, as after the frown") {
+    let p=gzCross.presentation(now:2.8,goheiAllowed:true); gzCross.click(now:3)
+    return p.artwork == .standing && p.node == "idle_relaxed" && gzCross.presentation(now:3.1,goheiAllowed:true).node == "idle_relaxed"
+}
+check("reduced motion answers the fourth click from the standing pose") {
+    let m=PetBehavior(now:0); m.setBase("idle",now:0); _ = m.presentation(now:0.1,motionAllowed:false,goheiAllowed:true)
+    for t in [1.0,1.1,1.2,1.3] { m.click(now:t) }
+    let p=m.presentation(now:1.5,motionAllowed:false,goheiAllowed:true); return p.node == "react_gohei" && p.artwork == .standing && p.frame == 0
+}
+check("without the gohei drawings the fourth click keeps the old frown") {
+    let m=PetBehavior(now:0); m.setBase("idle",now:0); for t in [1.0,1.1,1.2,1.3] { m.click(now:t) }
+    return m.presentation(now:1.5).node == "react_annoyed"
+}
+check("at the work table the fourth click is still the eating frown") {
+    let m=PetBehavior(now:0); m.setWorkStatus("working",activeTaskCount:2,now:0); _ = m.presentation(now:0.1,goheiAllowed:true)
+    for t in [1.0,1.1,1.2,1.3] { m.click(now:t) }
+    return m.presentation(now:1.5,goheiAllowed:true).node == "react_annoyed"
+}
+// Floating while she is dragged.
+let gzCarried=PetBehavior(now:0); gzCarried.setBase("idle",now:0); gzCarried.beginDrag(now:10)
+check("dragged, she floats and her cloth flutters between two drawings") {
+    let a=gzCarried.presentation(now:10.1,floatAllowed:true), b=gzCarried.presentation(now:10.4,floatAllowed:true), c=gzCarried.presentation(now:10.7,floatAllowed:true)
+    return a.node == "drag_float" && a.artwork == .float && a.frame == 1 && b.frame == 2 && c.frame == 1 && a.wantsAnimation && !a.caption.isEmpty
+}
+check("reduced motion holds one floating drawing") {
+    let p=gzCarried.presentation(now:10.4,motionAllowed:false,floatAllowed:true); return p.artwork == .float && p.frame == 1 && !p.wantsAnimation
+}
+check("without the float drawings a drag keeps the standing pose") { let p=gzCarried.presentation(now:10.4); return p.artwork == .standing && p.frame == 0 }
+gzCarried.endDrag(now:12)
+check("put down, she lands on her feet") { let p=gzCarried.presentation(now:12.1,floatAllowed:true); return p.node == "drag_land" && p.artwork == .standing }
+check("a failure outranks the float") {
+    let m=PetBehavior(now:0); m.setBase("failed",now:0); m.beginDrag(now:5); return m.presentation(now:5.1,floatAllowed:true).node == "failed"
+}
+// Sweeping: the morning greeting, and an idle activity when those are switched on.
+func gzKeeper(hour: Int, month: Int = 11) -> PetBehavior {
+    let m=PetBehavior(now:0); m.remarksEnabled = true; m.clock = { PetClock(hour:hour,month:month,day:11) }; m.idleAutonomy = false; m.setBase("idle",now:0)
+    _ = m.presentation(now:0.1,sweepAllowed:true); return m
+}
+let gzMorning=gzKeeper(hour:9); gzMorning.greet(now:1,sweep:true)
+check("a morning launch finds her sweeping, with a greeting that says so") {
+    let a=gzMorning.presentation(now:1.3,sweepAllowed:true), b=gzMorning.presentation(now:1.7,sweepAllowed:true)
+    return a.node == "idle_sweep" && a.artwork == .sweep && a.frame == 1 && b.frame == 2 && a.caption == "早，正扫地呢"
+}
+check("four strokes, then she stands again") { gzMorning.presentation(now:4.2,sweepAllowed:true).frame == 2 && gzMorning.presentation(now:4.5,sweepAllowed:true).artwork == .standing }
+check("at other hours the greeting is the ordinary one") {
+    let m=gzKeeper(hour:15); m.greet(now:1,sweep:true); let p=m.presentation(now:1.3,sweepAllowed:true); return p.artwork == .standing && p.caption == "下午好，喝茶吗"
+}
+check("a click while she sweeps is answered standing") {
+    let m=gzKeeper(hour:9); m.greet(now:1,sweep:true); m.click(now:2); let p=m.presentation(now:2.1,sweepAllowed:true); return p.node == "react_notice" && p.artwork == .standing
+}
+check("idle sweeping needs idle activities switched on and the drawings") {
+    let off=PetBehavior(now:0,randomUnit:{0.31}); off.idleAutonomy = false; off.setBase("idle",now:0)
+    let none=PetBehavior(now:0,randomUnit:{0.31}); none.setBase("idle",now:0)
+    return (0...400).allSatisfy { off.presentation(now:Double($0),sweepAllowed:true).artwork != .sweep }
+        && (0...400).allSatisfy { none.presentation(now:Double($0)).artwork != .sweep }
+}
+check("with idle activities on she sometimes sweeps, and says a sweeping line") {
+    let m=PetBehavior(now:0,randomUnit:{0.31}); m.remarksEnabled = true; m.setBase("idle",now:0)
+    let seen=(0...400).map { m.presentation(now:Double($0),sweepAllowed:true) }.first { $0.artwork == .sweep }
+    return seen?.node == "idle_sweep" && seen?.caption == "扫完再喝茶"
+}
+check("adding the sweep leaves the meal and slouch draws where they were") {
+    let meal=PetBehavior(now:0,randomUnit:{0.10}); meal.setBase("idle",now:0)
+    let rest=PetBehavior(now:0,randomUnit:{0.27}); rest.setBase("idle",now:0)
+    return (0...400).contains { meal.presentation(now:Double($0),sweepAllowed:true).artwork == .eating }
+        && (0...400).contains { rest.presentation(now:Double($0),sweepAllowed:true).artwork == .slouch }
+}
+check("in autumn the sweep's share of the draw doubles") {
+    let fall=PetBehavior(now:0,randomUnit:{0.40}); fall.clock = { PetClock(hour:14,month:10,day:11) }; fall.setBase("idle",now:0)
+    let spring=PetBehavior(now:0,randomUnit:{0.40}); spring.clock = { PetClock(hour:14,month:4,day:11) }; spring.setBase("idle",now:0)
+    return (0...400).contains { fall.presentation(now:Double($0),sweepAllowed:true).artwork == .sweep }
+        && !(0...400).contains { spring.presentation(now:Double($0),sweepAllowed:true).artwork == .sweep }
+}
+check("the three new poses belong to the standing family") { [PetArtwork.gohei,.float,.sweep].allSatisfy { PoseFamily($0) == .standing } }
+print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float and sweep checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

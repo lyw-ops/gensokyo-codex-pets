@@ -17,6 +17,9 @@ def main():
     p.add_argument('--tea-break',type=Path,help='Exact 596px tea_break-v1 package shown after a round of work')
     p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v1 pose table')
     p.add_argument('--droop',type=Path,help='Exact 1254px standing droop-v1 pose table shown once when the observed work fails')
+    p.add_argument('--gohei',type=Path,help='Exact 1254px standing gohei-v1 pose table drawn on the fourth click of her standing pose')
+    p.add_argument('--float',type=Path,help='Exact 1254px standing float-v1 pose table shown while she is dragged')
+    p.add_argument('--sweep',type=Path,help='Exact 1254px standing sweep-v1 pose table for sweeping the grounds')
     p.add_argument('--poof',type=Path,help='poof-v1 display-bridge smoke drawings')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--slouch',type=Path,help='Reviewed optional double-cheek package')
@@ -156,6 +159,51 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(droop/record['file'])==record['sha256']
         assert dm['frames'][0]['sha256']==BASE_SHA==dm['frames'][-1]['sha256']
+    if a.gohei:
+        gohei=a.gohei.resolve()
+        assert gohei not in app.parents and app not in gohei.parents
+        assert sha(gohei/'source.json')=='e38e57413d5f78ceafa2cf4eb633ad49354182804ade8e04522d22318e7945d3', 'Unpinned gohei manifest'
+        gm=json.loads((gohei/'source.json').read_text())
+        assert gm['exact_frame_source_version']==1 and gm['character']=='reimu'
+        assert gm['state_set']=='standing_actions' and gm['state']=='gohei'
+        assert gm['canvas']=={'width':1254,'height':1254}
+        assert gm['playback']=={'fps':10,'frame_count':4,'loop':True}
+        assert gm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(gohei/'base.png')==BASE_SHA, 'Gohei must start from the approved standing still'
+        assert len(gm['frames'])==4
+        for i,record in enumerate(gm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(gohei/record['file'])==record['sha256']
+        assert gm['frames'][0]['sha256']==BASE_SHA==gm['frames'][-1]['sha256']
+    if a.float:
+        float=a.float.resolve()
+        assert float not in app.parents and app not in float.parents
+        assert sha(float/'source.json')=='8038a93daee5e369998fdacb6f1d34cc22e586af80401e221b532c693191a967', 'Unpinned float manifest'
+        fm=json.loads((float/'source.json').read_text())
+        assert fm['exact_frame_source_version']==1 and fm['character']=='reimu'
+        assert fm['state_set']=='standing_actions' and fm['state']=='float'
+        assert fm['canvas']=={'width':1254,'height':1254}
+        assert fm['playback']=={'fps':10,'frame_count':4,'loop':True}
+        assert fm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(float/'base.png')==BASE_SHA, 'Float must start from the approved standing still'
+        assert len(fm['frames'])==4
+        for i,record in enumerate(fm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(float/record['file'])==record['sha256']
+        assert fm['frames'][0]['sha256']==BASE_SHA==fm['frames'][-1]['sha256']
+    if a.sweep:
+        sweep=a.sweep.resolve()
+        assert sweep not in app.parents and app not in sweep.parents
+        assert sha(sweep/'source.json')=='a1b164a21b1454da2a229251e15024e94b6fadeb109e83b4309311d807f14d21', 'Unpinned sweep manifest'
+        sm=json.loads((sweep/'source.json').read_text())
+        assert sm['exact_frame_source_version']==1 and sm['character']=='reimu'
+        assert sm['state_set']=='standing_actions' and sm['state']=='sweep'
+        assert sm['canvas']=={'width':1254,'height':1254}
+        assert sm['playback']=={'fps':10,'frame_count':4,'loop':True}
+        assert sm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(sweep/'base.png')==BASE_SHA, 'Sweep must start from the approved standing still'
+        assert len(sm['frames'])==4
+        for i,record in enumerate(sm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(sweep/record['file'])==record['sha256']
+        assert sm['frames'][0]['sha256']==BASE_SHA==sm['frames'][-1]['sha256']
     if a.tea_break:
         tea=a.tea_break.resolve()
         assert tea not in app.parents and app not in tea.parents
@@ -221,7 +269,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.26','28') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.27','29') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -259,6 +307,15 @@ def main():
     if a.droop:
         shutil.copytree(a.droop,resources/'Droop',copy_function=shutil.copyfile)
         info.update(PetDroopBaseSHA256=sha(resources/'Droop/base.png'),PetDroopManifestSHA256=sha(resources/'Droop/source.json'))
+    if a.gohei:
+        shutil.copytree(a.gohei,resources/'Gohei',copy_function=shutil.copyfile)
+        info.update(PetGoheiBaseSHA256=sha(resources/'Gohei/base.png'),PetGoheiManifestSHA256=sha(resources/'Gohei/source.json'))
+    if a.float:
+        shutil.copytree(a.float,resources/'Float',copy_function=shutil.copyfile)
+        info.update(PetFloatBaseSHA256=sha(resources/'Float/base.png'),PetFloatManifestSHA256=sha(resources/'Float/source.json'))
+    if a.sweep:
+        shutil.copytree(a.sweep,resources/'Sweep',copy_function=shutil.copyfile)
+        info.update(PetSweepBaseSHA256=sha(resources/'Sweep/base.png'),PetSweepManifestSHA256=sha(resources/'Sweep/source.json'))
     if a.tea_break:
         shutil.copytree(a.tea_break,resources/'TeaBreak',copy_function=shutil.copyfile)
         info.update(PetTeaBreakBaseSHA256=sha(resources/'TeaBreak/base.png'),

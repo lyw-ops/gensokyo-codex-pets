@@ -260,6 +260,27 @@ struct ClipSpec {
                  baseKey:"PetDroopBaseSHA256",manifestKey:"PetDroopManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetGoheiManifestSHA256") == nil ? [] : [
+        // The same kind of pose table for the fourth click on her standing pose: 0 standing, 1 wand drawn, 2 wand raised, 3 standing.
+        ClipSpec(artwork:.gohei,directory:"Gohei",option:"--gohei-root",
+                 side:1254,frameCount:4,fps:10,stateSet:"standing_actions",state:"gohei",
+                 baseKey:"PetGoheiBaseSHA256",manifestKey:"PetGoheiManifestSHA256",
+                 placement:.full,supportEdge:1230.0/1254.0,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetFloatManifestSHA256") == nil ? [] : [
+        // The same kind of pose table for being carried: 0 standing, 1 and 2 floating with the cloth fluttering, 3 standing.
+        ClipSpec(artwork:.float,directory:"Float",option:"--float-root",
+                 side:1254,frameCount:4,fps:10,stateSet:"standing_actions",state:"float",
+                 baseKey:"PetFloatBaseSHA256",manifestKey:"PetFloatManifestSHA256",
+                 placement:.full,supportEdge:1230.0/1254.0,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetSweepManifestSHA256") == nil ? [] : [
+        // The same kind of pose table for sweeping the grounds: 0 standing, 1 broom to one side, 2 broom to the other, 3 standing.
+        ClipSpec(artwork:.sweep,directory:"Sweep",option:"--sweep-root",
+                 side:1254,frameCount:4,fps:10,stateSet:"standing_actions",state:"sweep",
+                 baseKey:"PetSweepBaseSHA256",manifestKey:"PetSweepManifestSHA256",
+                 placement:.full,supportEdge:1230.0/1254.0,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetSleepManifestSHA256") == nil ? [] : [
         ClipSpec(artwork:.sleeping,directory:"Sleep",option:"--sleep-root",
                  side:1254,frameCount:sleepPoseTable ? 5 : 1,fps:sleepPoseTable ? 5 : 1,
@@ -488,6 +509,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var nightSleepAvailable: Bool { nightSleepBuild && clips.contains(.sleeping) && clips.isVerified(.sleeping) }
     var nightSleepEnabled: Bool { !preferences.bool(forKey: "noNightSleep") }
     var nightSleepAllowed: Bool { nightSleepAvailable && nightSleepEnabled && !paused && !suspended }
+    /// Each of these falls back to what the pet did before when its drawings are missing or damaged.
+    var goheiAvailable: Bool { clips.contains(.gohei) && clips.isVerified(.gohei) }
+    var floatAvailable: Bool { clips.contains(.float) && clips.isVerified(.float) }
+    var sweepAvailable: Bool { clips.contains(.sweep) && clips.isVerified(.sweep) }
     /// Without the droop drawings a failure keeps the eyelid wince on the standing pose.
     var droopAvailable: Bool { clips.contains(.droop) && clips.isVerified(.droop) }
     /// The approved slouch loop, also shown while the observed work waits for the user.
@@ -534,7 +559,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         status.menu = makeMenu()
         if qa { behavior.setBase("idle",now:now) }
         restorePosition(); panel.orderFrontRegardless(); statusBubble.panel.orderFrontRegardless(); pollWorkState()
-        if !qa { behavior.greet(now:now, yawn:yawnAvailable && !paused && !reduced) }
+        if !qa { behavior.greet(now:now, yawn:yawnAvailable && !paused && !reduced, sweep:sweepAvailable && !paused && !reduced) }
         syncPlayback()
         if !qa {
             workTimer = Timer(timeInterval:1,repeats:true) { [weak self] _ in
@@ -708,7 +733,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -735,7 +760,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             } else { bridgeStarted = nil; bridgeFrom = nil }
         }
         view.image = shown; view.overlay = puff
-        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : "吃饭坐姿"))))))))))
+        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : "吃饭坐姿")))))))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
         if playing && !output.wantsAnimation && bridgeStarted == nil {
             playing = false; timer?.invalidate(); timer = nil
@@ -764,7 +789,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -862,7 +887,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 reveal.toolTip = path.path; menu.addItem(reveal)
             }
         }
-        let idle = item("待机时偶尔吃饭和托腮", #selector(toggleIdleActivities)); idle.state = behavior.idleAutonomy ? .on : .off; menu.addItem(idle)
+        let idle = item(sweepAvailable ? "待机时偶尔吃饭、托腮和扫地" : "待机时偶尔吃饭和托腮", #selector(toggleIdleActivities)); idle.state = behavior.idleAutonomy ? .on : .off; menu.addItem(idle)
         if nightSleepBuild {
             let night = item("深夜没人理就趴桌睡", #selector(toggleNightSleep)); night.state = nightSleepEnabled && nightSleepAvailable ? .on : .off
             night.isEnabled = nightSleepAvailable; night.toolTip = clips.contains(.sleeping) ? clips[.sleeping].fallback : nil; menu.addItem(night)
@@ -929,6 +954,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     /// Describes the real autonomy timers. The 25% roll is never presented as a prediction.
     func idleMealSummary() -> String {
         if !behavior.idleAutonomy { return "待机：只正常站立（可在下方开启偶尔吃饭）" }
+        if behaviorNode == PetAction.sweep.rawValue { return "挂机扫地：正在进行" }
         if PetBehavior.autonomousEpisodeNodes.contains(behaviorNode) { return "挂机吃饭：正在进行" }
         if behavior.autonomySuppressed { return "挂机吃饭：当前被暂停或减弱动态等条件抑制" }
         if workStatus.state != "idle" { return "挂机吃饭：仅在已观察的闲置状态尝试" }
@@ -1086,6 +1112,38 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 let box = NSRect(x:0,y:0,width:160,height:160)
                 try require(artworkRect(in:box,artwork:.droop) == artworkRect(in:box,artwork:.standing), "垂头与站姿的位置不一致")
                 checks.append("failure droop native identity, pose selection, reduced motion, return and the standing placement")
+            }
+            for (artwork, label) in [(PetArtwork.gohei, "御币"), (.float, "飘浮"), (.sweep, "扫地")] where clips.contains(artwork) {
+                let table = clips[artwork], box = NSRect(x:0,y:0,width:160,height:160)
+                try require(table.fallback == nil && table.images.count == 4 && table.images[0] === table.images[3]
+                            && table.images[1] !== table.images[0] && table.images[2] !== table.images[1], label + "资源无效")
+                try require(artworkRect(in:box,artwork:artwork) == artworkRect(in:box,artwork:.standing), label + "与站姿的位置不一致")
+            }
+            if clips.contains(.gohei) {
+                let cross = PetBehavior(now:0); cross.setBase("idle",now:0); _ = cross.presentation(now:0.1,goheiAllowed:true)
+                for t in [1.0,1.1,1.2,1.3] { cross.click(now:t) }
+                let raised = cross.presentation(now:1.8,goheiAllowed:true)
+                try require(raised.node == "react_gohei" && image(for:raised) === clips[.gohei].images[2], "站姿第四下点击没有举御币")
+                try require(image(for:cross.presentation(now:1.8,motionAllowed:false,goheiAllowed:true)) === standing.images[0], "减弱动态下御币仍在动")
+                checks.append("gohei native identity, fourth-click selection, reduced motion and the standing placement")
+            }
+            if clips.contains(.float) {
+                let carried = PetBehavior(now:0); carried.setBase("idle",now:0); carried.beginDrag(now:1)
+                try require(image(for:carried.presentation(now:1.1,floatAllowed:true)) === clips[.float].images[1]
+                            && image(for:carried.presentation(now:1.4,floatAllowed:true)) === clips[.float].images[2], "拖动时没有飘起来")
+                try require(image(for:carried.presentation(now:1.4,motionAllowed:false,floatAllowed:true)) === clips[.float].images[1], "减弱动态下没有保持飘浮姿态")
+                carried.endDrag(now:2)
+                try require(image(for:carried.presentation(now:2.1,floatAllowed:true)) === standing.images[0], "放下后没有站好")
+                checks.append("float native identity, drag selection, reduced motion hold, landing and the standing placement")
+            }
+            if clips.contains(.sweep) {
+                let keeper = PetBehavior(now:0); keeper.remarksEnabled = true; keeper.clock = { PetClock(hour:9,month:11,day:11) }; keeper.setBase("idle",now:0)
+                keeper.greet(now:1,sweep:true)
+                let stroke = keeper.presentation(now:1.3,sweepAllowed:true)
+                try require(stroke.node == "idle_sweep" && image(for:stroke) === clips[.sweep].images[1]
+                            && image(for:keeper.presentation(now:1.7,sweepAllowed:true)) === clips[.sweep].images[2], "早晨问候没有扫地")
+                try require(image(for:keeper.presentation(now:5,sweepAllowed:true)) === standing.images[0], "扫完没有回到站姿")
+                checks.append("sweep native identity, morning greeting selection, return and the standing placement")
             }
             try require(reaction.image != nil && reaction.failure == nil, "生气表情加载失败")
             let model = PetBehavior(now:0); model.setBase("working",now:0)
@@ -1419,10 +1477,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                         "闲置摘要未报告真实倒计时")
             for node in PetBehavior.autonomousEpisodeNodes.sorted() {
                 behaviorNode = node
-                try require(idleMealSummary() == "挂机吃饭：正在进行", "进行中摘要错误：" + node)
+                try require(idleMealSummary() == (node == PetAction.sweep.rawValue ? "挂机扫地：正在进行" : "挂机吃饭：正在进行"), "进行中摘要错误：" + node)
             }
             try require(PetBehavior.autonomousEpisodeNodes == [PetAction.idleMeal.rawValue,
-                                                               PetAction.pauseChew.rawValue, PetAction.tableSlouch.rawValue],
+                                                               PetAction.pauseChew.rawValue, PetAction.tableSlouch.rawValue,
+                                                               PetAction.sweep.rawValue],
                         "挂机动作集合与动作池不一致")
             behaviorNode = "idle_relaxed"
             _=summaryModel
@@ -1464,7 +1523,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .yawn || spec.artwork == .droop || (nightSleepBuild && spec.artwork == .sleeping) {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || (nightSleepBuild && spec.artwork == .sleeping) {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -1476,8 +1535,8 @@ do {
         // Review sheet only: the real drawings at 160 px with the balloon each kind of line gets.
         let samples: [(String, String, PetArtwork, Int)] = [
             ("嗯？来参拜的？", "react_notice", .standing, 0), ("……你很闲吗", "react_stare", .standing, 96),
-            ("むっ！再闹退治你", "react_annoyed", .eating, 0), ("我自己会飞啦", "drag_float", .standing, 0),
-            ("告一段落，喝茶", "idle_relaxed", .standing, 97), ("面要洒啦！", "react_poke", .workEatingTier4, 0),
+            ("啧，再闹就退治你", "react_annoyed", .eating, 0), ("我自己会飞啦", "drag_float", .standing, 0),
+            ("告一段落，喝茶", "idle_relaxed", .standing, 97), ("面汤要洒了！", "react_poke", .workEatingTier4, 0),
             ("有饭吃就是好日子", "react_notice", .workEatingTier3, 0), ("啧，出岔子了", "failed", .standing, 97)]
         let cell = NSSize(width: 300, height: 290), columns = 4, rows = 2, scale = 2
         let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(cell.width) * columns * scale,
@@ -1537,6 +1596,12 @@ do {
             "yawn_reason":clips.contains(.yawn) ? (clips[.yawn].fallback ?? "none") : "not packaged",
             "droop_frames":clips.contains(.droop) ? clips[.droop].images.count : 0,
             "droop_reason":clips.contains(.droop) ? (clips[.droop].fallback ?? "none") : "not packaged",
+            "gohei_frames":clips.contains(.gohei) ? clips[.gohei].images.count : 0,
+            "gohei_reason":clips.contains(.gohei) ? (clips[.gohei].fallback ?? "none") : "not packaged",
+            "float_frames":clips.contains(.float) ? clips[.float].images.count : 0,
+            "float_reason":clips.contains(.float) ? (clips[.float].fallback ?? "none") : "not packaged",
+            "sweep_frames":clips.contains(.sweep) ? clips[.sweep].images.count : 0,
+            "sweep_reason":clips.contains(.sweep) ? (clips[.sweep].fallback ?? "none") : "not packaged",
             "tea_break_frames":clips.contains(.teaBreak) ? clips[.teaBreak].images.count : 0,
             "tea_break_duration":clips.contains(.teaBreak) ? clips[.teaBreak].total : 0,
             "tea_break_reason":clips.contains(.teaBreak) ? (clips[.teaBreak].fallback ?? "none") : "not packaged",

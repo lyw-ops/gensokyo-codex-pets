@@ -1,0 +1,165 @@
+{
+  "approval": {
+    "motion": "approved by the maintainer on 2026-11-11 (\"可以，安装\") from the side-by-side review GIF at 320 px, composited offline on the runtime timing, with the weak spots listed; not yet seen running in the app at approval time",
+    "request": "the maintainer asked for the remaining designed actions (\"做完\") on 2026-11-11",
+    "source_image": "the approved neutral_standing_v1 still, byte-identical as base.png and as frames 0 and 3"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+  },
+  "canvas": {
+    "height": 1254,
+    "width": 1254
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "24ade4922a7a91a5b6c88958d3710eaf6d64d0076216564d078c96af75a3fb48"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "b14ee07645f91f0c51f402d46b75208ec1b2277c6a36afeb9a8236b1d54ac79c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    }
+  ],
+  "motion": {
+    "description": "a pose table for sweeping the shrine grounds with a bamboo broom: 0 standing, 1 the broom swept to one side, 2 the broom swept to the other, 3 standing; the runtime action alternates poses 1 and 2 for four strokes",
+    "drawings": {
+      "k1": {
+        "delivered_sha256": "c05af1c865ca79cb1b21a8a1761567b69aef824cb8c4cf5da51b4bb82982e930",
+        "px_changed_at_160px_ge_12": 3147,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "5d43b66a50855b0488410197480ba7754855a985e8364b7eaa21494a37111610",
+        "px_changed_at_160px_ge_12": 3829,
+        "registration_shift_px": [
+          -1,
+          0
+        ]
+      }
+    },
+    "feather_px": 16,
+    "mask": "inside the rectangle only regions that really differ in colour or alpha are taken (blurred difference >= 30, specks removed, grown and softened); blended on premultiplied pixels",
+    "runtime_action_frames_at_10fps": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "static": [
+      "everything outside the take rectangle equals the approved standing still: the head, the hair and the bow above the neck"
+    ],
+    "take_rectangles_exclusive": [
+      [
+        240,
+        425,
+        1015,
+        1254
+      ]
+    ],
+    "timeline": [
+      "rest",
+      "k1",
+      "k2",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 4,
+    "loop": true
+  },
+  "provenance": {
+    "derived_from_sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7",
+    "drawing_origin": "image-model edits of the approved standing still, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "alpha_bbox": {
+        "k1": [
+          274,
+          39,
+          932,
+          1230
+        ],
+        "k2": [
+          353,
+          39,
+          979,
+          1230
+        ],
+        "still": [
+          353,
+          39,
+          932,
+          1230
+        ]
+      },
+      "changed_pixels_outside_take_rectangles": 0,
+      "px_changed_at_160px_ge_12": {
+        "k1_vs_k2": 3887,
+        "k1_vs_still": 3147,
+        "k2_vs_still": 3829
+      },
+      "reduced_motion_all_frames_equal_standing_still": true
+    },
+    "harness_animation_id": "reimu_standing_sweep_v1",
+    "harness_build": "build/reimu-standing-sweep-v1",
+    "harness_plan_digest": "sha256:ef7b9ae883139c99d6c845a36cc7ca1ce07a387ad20d5a9d476ed1da079e2c9e",
+    "harness_version": "0.8.0",
+    "pixel_policy": "only changed regions inside the take rectangle come from the image-model drawings, feathered 16 px; every other pixel is the approved standing still"
+  },
+  "state": "sweep",
+  "state_set": "standing_actions"
+}
