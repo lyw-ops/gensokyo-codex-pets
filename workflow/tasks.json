@@ -2741,6 +2741,63 @@
           "note": "The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide (\"\u662f\u5426\u5b89\u88c5\u662f\u5426\u63a8\u9001\u63d0\u4ea4\u90fd\u7531\u4f60\u51b3\u5b9a\")."
         }
       }
+    },
+    "REIMU-WORK-START-VARIETY-001": {
+      "title": "More ways to say the most frequent remarks, and a night set for work that starts in the small hours",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-LINE-REVIEW-2-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-work-start-variety.md"
+          ],
+          "note": "Counted first: workStarted 44 times in two days (14 between 23 and 8 h) on four lines. The new lines, the night rule and Codex's review are written down."
+        },
+        "implementation": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-work-start-variety.md"
+          ],
+          "note": "The lines and the night selection are in the working tree."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-work-start-variety.md"
+          ],
+          "note": "469 behavior checks, 65 native checks, 25 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.44/build 46 bundle."
+        },
+        "visual": {
+          "status": "in_review",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-work-start-variety.md"
+          ],
+          "note": "Lines reviewed by Codex; the maintainer has not read them."
+        },
+        "consumer": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-work-start-variety.md"
+          ],
+          "note": "Installed as 1.44/build 46 at 04:56 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged."
+        },
+        "publication": {
+          "status": "unpublished",
+          "evidence": [],
+          "note": "Not committed yet."
+        }
+      }
     }
   }
 }

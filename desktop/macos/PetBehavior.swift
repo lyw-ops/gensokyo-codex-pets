@@ -475,11 +475,11 @@ enum PetLines {
     /// called a success: the observer only knows that it ended.
     static let events: [PetEvent: [String]] = [
         .greeting: ["哟，来了啊"],
-        .workStarted: ["又有异变？麻烦", "好吧，开工开工", "委托来了，出发", "早点解决早喝茶"],
-        .workGrew: ["还加？饭要加量", "委托越来越多了", "又添活？真麻烦"],
+        .workStarted: ["又有异变？麻烦", "好吧，开工开工", "委托来了，出发", "早点解决早喝茶", "又来活了？行吧", "先吃口饭再说"],
+        .workGrew: ["还加？饭要加量", "委托越来越多了", "又添活？真麻烦", "饭碗都不够用了"],
         .workPeak: ["看来得认真点了"],
         .orbs: ["阴阳玉，出来", "这下得认真了", "人手不够，上"],
-        .workEased: ["活少了，省点心", "总算松口气"],
+        .workEased: ["活少了，省点心", "总算松口气", "少一件是一件"],
         .roundEnded: ["这一轮收工了", "告一段落，喝茶", "收工，泡茶去", "先歇会儿吧"],
         .needsInput: ["喂，等你确认呢", "这个得你来定", "你不点头我不动"],
         .failed: ["啧，出岔子了", "这次不太顺…", "直觉说得重来"],
@@ -489,6 +489,9 @@ enum PetLines {
         .waitNag: ["喂，还等着呢", "你倒是点头啊", "确认一下再走"],
         .waitLong: ["再不来我睡了", "还不点头？腿麻了", "要等到什么时候"],
     ]
+
+    /// Said instead of the work-started line between 23:00 and 07:59 (late night and early morning), when work drags her to the table.
+    static let workStartedNight = ["这会儿也有异变？", "吃口饭都不清静", "折腾我，赛钱呢？", "困…好吧，开工"]
 
     static func hourLine(_ clock: PetClock) -> String {
         switch clock.hour {
@@ -551,7 +554,7 @@ enum PetLines {
         lines += [1, 9, 42, 99, 100].map(nightTally)
         lines += occasions.map(\.line)
         lines += nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting]
-        lines += events.values.joined()
+        lines += events.values.joined() + workStartedNight
         for clock in clocks { lines += [hourLine(clock), seasonLine(clock), greeting(clock)] }
         return lines
     }
@@ -856,7 +859,15 @@ final class PetBehavior {
         let turn = nextTurn(event.rawValue)
         // The round-end remark names what she is about to do, so it follows the break that was picked.
         let seasonal = event == .roundEnded ? activeBreak.flatMap { PetLines.roundEndedSeasonal[$0] } : nil
-        guard let text = seasonal.map({ $0[turn % $0.count] }) ?? PetLines.line(for: event, turn: turn, clock: clock?()) else { return }
+        // Work that starts in the small hours gets its own grumble; it rotates on its own counter.
+        let sleepy = clock.map { $0().isSleepy } ?? false
+        var text: String? = seasonal.map { $0[turn % $0.count] }
+        if text == nil, event == .workStarted, sleepy {
+            let night = PetLines.workStartedNight
+            text = night[nextTurn("workStarted/night") % night.count]
+        }
+        if text == nil { text = PetLines.line(for: event, turn: turn, clock: clock?()) }
+        guard let text else { return }
         remark = (text, now, now + hold, PetLines.beat(for: event))
         lastRemark = now
         trace("remark", ["event": event.rawValue, "line": text])

@@ -1,5 +1,13 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 1.44 / build 46：开工那句多几种说法，深夜清晨另有一套（夜里由我决定安装）
+
+- 开工（两天 44 次，最常说）加 2 句；23:00–07:59 开工用 `PetLines.workStartedNight`；任务变多、变少各加 1 句。Codex 审过（`build/reimu-line-review-v3/`）。
+- 行为 469 项、原生 65 项等全部通过。回退包 `build/reimu-1.44-install-20261112/rollback-1.43-build45.zip`。
+
+记录见 `docs/decisions/2026-11-12-reimu-work-start-variety.md`。
+
+
 ## 2026-11-12 1.43 / build 45：没人来抽签，她自己抽（夜里由我决定安装）
 
 - 起因：日志里御神签从没抽过（点击很少），1.41 的运势几乎不起作用。

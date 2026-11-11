@@ -1845,5 +1845,17 @@ check("the self-drawn slip leans on the next break's chances, is traced as her o
     return m.todayFortune() == .daikichi && Chance.luck(m.todayFortune()) == 1.4 && soShow(other,231.1).node != "idle_self_omikuji"
         && other.todayFortune() == .kyo && seen.count == 1 && seen[0]["by"] == "self" && seen[0]["fortune"] == "shokichi"
 }
+// Work that starts between 23:00 and 07:59 gets its own grumble.
+check("in the small hours the work-started remark comes from the night set, by day from the usual one, each on its own rotation") {
+    func started(_ hour: Int, _ m: PetBehavior? = nil) -> (PetBehavior, String) {
+        let b = m ?? { let x=PetBehavior(now:0); x.idleAutonomy=false; x.remarksEnabled=true; x.setBase("idle",now:0); return x }()
+        b.clock = { PetClock(hour:hour,month:11,day:12) }
+        let t = Double(b === m ? 1000 : 10)
+        b.setWorkStatus("working",activeTaskCount:1,now:t); return (b, b.presentation(now:t+0.1,availableWorkTiers:[1,2,3,4,5]).caption)
+    }
+    let (m, night) = started(2); m.setBase("idle",now:500); let (_, day) = started(15, m)
+    return night == PetLines.workStartedNight[0] && day == PetLines.events[.workStarted]![1] && started(7).1 == PetLines.workStartedNight[0]
+        && started(8).1 == PetLines.events[.workStarted]![0] && PetLines.workStartedNight.allSatisfy { $0.count <= 9 }
+}
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)
