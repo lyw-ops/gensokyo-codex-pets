@@ -10,7 +10,7 @@
 - 夜里入睡改看 `undisturbedSince`：她自己起头的动作（`PetBehavior.selfStarted`）正常播完不再清零，所以挂机动作开着也能睡。扫地限定 6:00–18:59。
 - `build.py --break-dango / --break-ice / --break-potato` 钉的是带确认记录的清单。行为 418 项、原生 57 项、21 个资源包与状态测试、仓库门禁在安装的这份构建上通过。
 - 回退包 `build/reimu-1.35-install-20261112/rollback-1.34-build36.zip`。工具包 `build/reimu-seasonal-breaks-v1/{potato,ice,dango}/`（三季并行跑 Codex，每季两次调用）。
-- **待确认**：下次对话先读日志里的 `break`、`potato_break`、`night_sleep`。
+- 已发布：提交 `75686d8`。核对：`break` 掷点已见（0.958，喝茶）；烤红薯上屏和夜里入睡还没见到，继续留意 `potato_break`、`night_sleep`。
 - **清单余下的顺序**：御神签 → 再战 → 飞过去 → 晚酌 → 阴阳玉 → 来客 → 统一的随机触发逻辑。
 
 记录见 `docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md`。

@@ -2207,11 +2207,12 @@
           "note": "First item of the list the maintainer answered with \"\u6309\u987a\u5e8f\u5168\u505a\u6389\u5427\uff0c\u7136\u540e\u6211\u4eec\u53ef\u4ee5\u6709\u903b\u8f91\u7684\u7ed9\u8fd9\u4e9b\u4e8b\u4ef6\u8bbe\u7f6e\u4e3a\u968f\u673a\u89e6\u53d1\" on 2026-11-12. The four seasons, their chances, the lines, the night-sleep cause and fix are written down."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md"
+            "docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/75686d81dd9bd8b6bb3156f5dd9ffbd960004bac"
           ],
-          "note": "dango_break-v1, ice_break-v1 and potato_break-v1 (with the approval records), the seasonal choice, the undisturbed timer and the daylight rule for sweeping are in the working tree, not committed."
+          "note": "The three seasonal packages (with the approval records), the seasonal choice, the undisturbed timer and the daylight rule for sweeping are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2230,14 +2231,18 @@
         "consumer": {
           "status": "in_progress",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md"
+            "docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/75686d81dd9bd8b6bb3156f5dd9ffbd960004bac"
           ],
-          "note": "Installed as 1.35/build 37, identical to the build; every asset reason is none and each of the five break loops has 48 frames. Still to be seen in the log: a break choice, the sweet potato on screen and a night's sleep."
+          "note": "Installed as 1.35/build 37. Seen in the log: the break roll (0.958, tea). Not seen yet: the sweet potato on screen and a night's sleep."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/75686d81dd9bd8b6bb3156f5dd9ffbd960004bac"
+          ],
+          "note": "The commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u7ee7\u7eed\" on 2026-11-12. No tag was asked for."
         }
       }
     }
