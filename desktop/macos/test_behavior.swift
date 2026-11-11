@@ -1216,7 +1216,7 @@ check("with remarks muted the wait stays silent") {
 
 // Dated occasions of the shrine's year.
 check("dated occasions have a line, ordinary days do not") {
-    PetLines.occasionLine(PetClock(hour:9,month:2,day:3)) == "撒豆子？萃香要哭" && PetLines.occasionLine(PetClock(hour:9,month:12,day:31)) == "除夕，等着敲钟"
+    PetLines.occasionLine(PetClock(hour:9,month:2,day:3)) == "撒豆子？萃香要哭" && PetLines.occasionLine(PetClock(hour:9,month:12,day:31)) == "明天该有香火钱吧"
         && PetLines.occasionLine(PetClock(hour:9,month:7,day:7)) != nil && PetLines.occasionLine(PetClock(hour:9,month:7,day:8)) == nil
         && PetLines.occasionLine(PetClock(hour:9,month:11,day:11)) == nil && PetLines.occasionLine(PetClock(hour:9,month:4,day:5)) == PetLines.occasionLine(PetClock(hour:9,month:3,day:28))
 }
@@ -1228,7 +1228,7 @@ check("no two occasions overlap and every date is real") {
 check("on an occasion her idle notice rotation gains that line, and only then") {
     let plain=PetLines.lines(for:.notice,scene:.idle,clock:PetClock(hour:9,month:11,day:11))
     let eve=PetLines.lines(for:.notice,scene:.idle,clock:PetClock(hour:9,month:12,day:31))
-    return eve.count == plain.count + 1 && eve.last == "除夕，等着敲钟" && !PetLines.lines(for:.notice,scene:.working,clock:PetClock(hour:9,month:12,day:31)).contains("除夕，等着敲钟")
+    return eve.count == plain.count + 1 && eve.last == "明天该有香火钱吧" && !PetLines.lines(for:.notice,scene:.working,clock:PetClock(hour:9,month:12,day:31)).contains("除夕，等着敲钟")
 }
 
 // Winter: the break after work is spent in the kotatsu.
@@ -1299,7 +1299,7 @@ check("work that is interrupted, fails or waits for the user is no visitor") {
 }
 check("the first, the fifth and every tenth visitor are milestones") {
     (1...40).filter(PetLines.isMilestone) == [1,5,10,20,30,40] && PetLines.milestone(1) == "今天第一位参拜客" && PetLines.milestone(5) == "五位了，难得热闹"
-        && PetLines.milestone(10) == "十位！要发财了" && PetLines.milestone(30) == "30位！赛钱箱满了" && PetLines.milestone(300).count <= 9
+        && PetLines.milestone(10) == "十位！要发财了" && PetLines.milestone(30) == "30位！别忘赛钱" && PetLines.milestone(300).count <= 9
 }
 check("the first visitor of the day makes her light up once she is standing again") {
     let d=TallyDay(), m=tlKeeper(d); let up=tlRound(m,from:10)
@@ -1571,7 +1571,7 @@ check("the first click of the day draws a fortune: she shakes the box, then show
     let d=TallyDay(), m=fxKeeper(d,roll:0.0); m.click(now:10)
     let shake=fxShow(m,10.05), tilt=fxShow(m,10.25), slip=fxShow(m,11.5), last=fxShow(m,12.95), after=fxShow(m,13.3)
     return shake.node == "react_omikuji" && shake.artwork == .omikuji && shake.frame == 1 && shake.caption == PetLines.fortuneShake && tilt.frame == 2
-        && slip.frame == 3 && slip.caption == "大吉！今天全顺" && last.frame == 3 && after.node == "idle_relaxed" && m.todayFortune() == .daikichi
+        && slip.frame == 3 && slip.caption == "大吉，运气不错" && last.frame == 3 && after.node == "idle_relaxed" && m.todayFortune() == .daikichi
 }
 check("the draw cannot be interrupted by more clicks, and the second click of the day is an ordinary one") {
     let d=TallyDay(), m=fxKeeper(d,roll:0.5); m.click(now:10); m.click(now:10.2); m.click(now:10.4)
@@ -1602,7 +1602,7 @@ check("the host is told the draw and can restore the same day's fortune") {
 }
 check("reduced motion shows the result on the standing pose, and the omikuji sits in the standing family") {
     let d=TallyDay(), m=fxKeeper(d,roll:0.0); m.click(now:10); let p=fxShow(m,10.1,motion:false)
-    return p.artwork == .standing && p.frame == 0 && p.caption == "大吉！今天全顺" && PoseFamily(.omikuji) == .standing
+    return p.artwork == .standing && p.frame == 0 && p.caption == "大吉，运气不错" && PoseFamily(.omikuji) == .standing
 }
 check("on New Year's Day the same roll is luckier") {
     let d=TallyDay(); d.month = 1; d.day = 1; let m=fxKeeper(d,roll:0.2); m.click(now:10); return m.todayFortune() == .daikichi

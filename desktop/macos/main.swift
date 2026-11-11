@@ -1409,6 +1409,34 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 comes.setBase("idle",now:200); comes.setWorkStatus("working",activeTaskCount:1,now:300); comes.setBase("round_ended",now:400)
                 try require(show(comes,408).guestFrame == nil, "魔理沙一天来了两次")
                 checks.append("guest native identity, Marisa comes six seconds into a break by roll, leaves after the visit, not at night, not twice a day, not under reduced motion, absent without drawings")
+                // Drawn for real: the view at 160 px with the tea break and Marisa hovering (visit frame 21) over it. She must
+                // change a fair number of pixels, all of them inside her own box (x 375-565, y 16-194 of 596), so she is drawn
+                // in the break scene's rectangle and nowhere else.
+                if clips.contains(.teaBreak) {
+                    let sample = PetView(frame:NSRect(x:0,y:0,width:160,height:160)); sample.owner = self
+                    let keptArtwork = drawnArtwork; drawnArtwork = .teaBreak; defer { drawnArtwork = keptArtwork }
+                    sample.image = clips[.teaBreak].images[0]
+                    func render() -> NSBitmapImageRep {
+                        let bitmap = sample.bitmapImageRepForCachingDisplay(in:sample.bounds)!
+                        sample.cacheDisplay(in:sample.bounds,to:bitmap); return bitmap
+                    }
+                    let bare = render(); sample.companion = visit.images[21]; sample.companionAlpha = 1; let visited = render()
+                    if let reportPath = option("--qa-report") {
+                        try? visited.representation(using:.png,properties:[:])?.write(to:URL(fileURLWithPath:reportPath).deletingLastPathComponent().appendingPathComponent("native-guest-over-tea-160.png"))
+                    }
+                    let scale = CGFloat(bare.pixelsWide) / 160
+                    var changed = 0, outside = 0
+                    for y in 0..<bare.pixelsHigh { for x in 0..<bare.pixelsWide {
+                        guard let a = bare.colorAt(x:x,y:y), let b = visited.colorAt(x:x,y:y) else { continue }
+                        let d = abs(a.redComponent-b.redComponent) + abs(a.greenComponent-b.greenComponent) + abs(a.blueComponent-b.blueComponent) + abs(a.alphaComponent-b.alphaComponent)
+                        guard d > 0.1 else { continue }
+                        changed += 1
+                        let cx = CGFloat(x) / scale / 160 * 596, cy = CGFloat(y) / scale / 160 * 596
+                        if cx < 370 || cx > 570 || cy < 11 || cy > 199 { outside += 1 }
+                    } }
+                    try require(changed > Int(800 * scale * scale) && outside == 0, "魔理沙没有画在收工茶画面的预期位置（变化 \(changed)，框外 \(outside)）")
+                    checks.append("Marisa is really drawn over the tea break at 160 px: \(changed) device pixels change, all inside her own box")
+                }
             }
             if clips.contains(.orbs) {
                 let loop = clips[.orbs]

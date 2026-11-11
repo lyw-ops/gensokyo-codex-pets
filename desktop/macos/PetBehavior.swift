@@ -352,8 +352,8 @@ enum PetLines {
         .kotatsu: ["嗯？剥蜜柑呢", "被炉里最暖和", "要来一瓣吗？"],
         .seasonal(.dango): ["嗯？吃团子呢", "花见团子，三色的", "要来一串吗？"],
         .seasonal(.ice): ["嗯？吃刨冰呢", "草莓味的", "要来一口吗？"],
-        .seasonal(.potato): ["嗯？烤红薯呢", "落叶烤的，香吧", "要掰一半吗？"],
-        .seasonal(.sake): ["嗯？晚酌呢", "这酒是别人送的", "你也喝一杯？"],
+        .seasonal(.potato): ["嗯？吃红薯呢", "落叶烤的，香吧", "要掰一半吗？"],
+        .seasonal(.sake): ["嗯？喝酒呢", "这酒是别人送的", "你也喝一杯？"],
         .tier(1): ["就一个饭团…唉", "香火钱要是多点", "省着点吃吧"],
         .tier(2): ["嗯？等我咽下去", "饭团是自己捏的", "梅干馅的，不给"],
         .tier(3): ["有饭吃就是好日子", "配茶刚刚好", "白饭最实在"],
@@ -369,7 +369,7 @@ enum PetLines {
         .tea: ["茶要洒了啦", "别碰，烫"],
         .kotatsu: ["别掀被子，冷", "蜜柑不分你"],
         .seasonal(.dango): ["别碰，团子要掉", "这串不给"],
-        .seasonal(.ice): ["别碰，要化了", "头…冰得疼"],
+        .seasonal(.ice): ["别碰，要化了", "嘶…冰得头疼"],
         .seasonal(.potato): ["烫！别碰", "红薯不分你"],
         .seasonal(.sake): ["酒要洒了啦", "这壶不分你"],
         .tier(1): ["别戳，饭团就一个", "掉了你赔啊"],
@@ -414,12 +414,12 @@ enum PetLines {
     /// Standing up from the table after a round of real work, with the stretch.
     static let stretch = ["嗯——舒服", "坐久了，腰酸", "茶也喝完了"]
     /// Standing up after a long sitting in the small hours, she sometimes yawns instead of stretching.
-    static let sleepyStandUp = ["呼啊…总算干完", "困死了…收工", "哈啊…该睡了"]
+    static let sleepyStandUp = ["呼啊…坐太久了", "困死了…收工", "哈啊…该睡了"]
     /// The winter counterparts, when the break was spent in the kotatsu: the round-end remark and the stretch.
     static let roundEndedSeasonal: [SeasonalBreak: [String]] = [
         .dango: ["收工，赏花去", "告一段落，吃团子", "花开得正好"],
-        .ice: ["收工，吃刨冰去", "热死了，刨冰", "先凉快一下"],
-        .potato: ["收工，烤红薯去", "落叶堆里有红薯", "趁热吃一个"],
+        .ice: ["收工，吃刨冰去", "热死了，先吃冰", "先凉快一下"],
+        .potato: ["收工，吃红薯去", "红薯还热着呢", "趁热吃一个"],
         .kotatsu: ["收工，钻被炉", "告一段落，吃蜜柑", "先暖和一会儿"],
         .sake: ["收工，喝一杯", "晚上就该喝酒", "今晚月色不错"],
     ]
@@ -435,18 +435,18 @@ enum PetLines {
     static var stretchWinter: [String] { stretchLines(after: .kotatsu) }
     /// Work restarting soon after a failure: once, and after failing twice or more in a row.
     static let rebattle = ["啧，再来一次", "重来，这次小心", "哼，再战"]
-    static let rebattleSerious = ["这次认真了", "梦想封印伺候", "不退治不罢休"]
+    static let rebattleSerious = ["这次认真了", "梦想封印伺候", "啧，还挺难缠"]
     /// Marisa flying past her break after work: Reimu's word for the guest who never comes in by the gate.
-    static let guest = ["魔理沙？又来蹭茶", "走正门啊，魔理沙", "茶只泡了一人份", "又来借东西了？"]
+    static let guest = ["魔理沙？又来蹭茶", "走正门啊，魔理沙", "我可没备你的份", "又来借东西了？", "来了就坐会儿"]
     /// Flying back to her corner on her own, when the menu sends her there.
     static let flight = ["我自己飞过去", "回老地方", "嗖——"]
     /// The day's fortune. While she shakes the box she invites the draw; then the slip speaks.
     static let fortuneShake = "来，摇一支签"
     static let fortune: [Fortune: [String]] = [
-        .daikichi: ["大吉！今天全顺", "大吉，记得还愿"],
+        .daikichi: ["大吉，运气不错", "大吉，记得还愿"],
         .chukichi: ["中吉，还不错嘛", "中吉，稳着来"],
         .shokichi: ["小吉，别太贪心", "小吉，喝口茶吧"],
-        .suekichi: ["末吉…慢慢来", "末吉，多检查吧"],
+        .suekichi: ["末吉…慢慢来", "末吉，总比凶强"],
         .kyo: ["凶…系在树上吧", "凶？重抽要加钱"],
     ]
     /// The shrine's tally: every round of real work that ends counts as one visitor today. She
@@ -457,7 +457,7 @@ enum PetLines {
         case ...1: return "今天第一位参拜客"
         case 5: return "五位了，难得热闹"
         case 10: return "十位！要发财了"
-        case ..<100: return "\(visitors)位！赛钱箱满了"
+        case ..<100: return "\(visitors)位！别忘赛钱"
         default: return "多到数不过来了"
         }
     }
@@ -478,8 +478,8 @@ enum PetLines {
         .interrupted: ["欸？这就停了？", "半路喊停啊…"],
         .longWork: ["歇会儿喝口茶吧", "坐太久会腰疼哦", "茶都凉了，歇歇"],
         // Still waiting on the user after three minutes, and after ten. Each is said once per wait.
-        .waitNag: ["喂，还等着呢", "那边还没点头", "确认一下再走"],
-        .waitLong: ["再不来我睡了", "还没好？腿麻了", "要等到什么时候"],
+        .waitNag: ["喂，还等着呢", "你倒是点头啊", "确认一下再走"],
+        .waitLong: ["再不来我睡了", "还不点头？腿麻了", "要等到什么时候"],
     ]
 
     static func hourLine(_ clock: PetClock) -> String {
@@ -503,7 +503,7 @@ enum PetLines {
         (8, 10...20, "夏祭能赚香火钱"),
         (9, 10...25, "赏月团子备好了"),
         (12, 25...30, "大扫除，真麻烦"),
-        (12, 31...31, "除夕，等着敲钟"),
+        (12, 31...31, "明天该有香火钱吧"),
     ]
     static func occasionLine(_ clock: PetClock) -> String? {
         occasions.first { $0.month == clock.month && $0.days.contains(clock.day) }?.line
