@@ -315,6 +315,13 @@ struct ClipSpec {
                  baseKey:"PetOmikujiBaseSHA256",manifestKey:"PetOmikujiManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetRebattleManifestSHA256") == nil ? [] : [
+        // The same kind of pose table for trying again after a failure: 0 standing, 1 talismans drawn, 2 arm half way out, 3 talismans fanned, 4 standing.
+        ClipSpec(artwork:.rebattle,directory:"Rebattle",option:"--rebattle-root",
+                 side:1254,frameCount:5,fps:10,stateSet:"standing_actions",state:"rebattle",
+                 baseKey:"PetRebattleBaseSHA256",manifestKey:"PetRebattleManifestSHA256",
+                 placement:.full,supportEdge:1230.0/1254.0,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetFloatManifestSHA256") == nil ? [] : [
         // The same kind of pose table for being carried: 0 standing, 1 and 2 floating with the cloth fluttering, 3 standing.
         ClipSpec(artwork:.float,directory:"Float",option:"--float-root",
@@ -434,6 +441,15 @@ func fit(_ proposed: NSRect, in screen: NSRect) -> NSRect {
 }
 func translated(_ origin: NSPoint, from start: NSPoint, to end: NSPoint) -> NSPoint {
     NSPoint(x: origin.x + end.x - start.x, y: origin.y + end.y - start.y)
+}
+
+/// The way back to her corner: a straight line, eased at both ends, over a time that grows with the distance.
+enum FlightPath {
+    static func duration(distance: CGFloat) -> Double { min(1.1, max(0.45, Double(distance) / 900)) }
+    static func ease(_ progress: Double) -> Double { let t = min(1, max(0, progress)); return t * t * (3 - 2 * t) }
+    static func origin(from: NSPoint, to: NSPoint, progress: Double) -> NSPoint {
+        let e = CGFloat(ease(progress)); return NSPoint(x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e)
+    }
 }
 
 final class PetPanel: NSPanel {
@@ -581,6 +597,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var delightAvailable: Bool { clips.contains(.delight) && clips.isVerified(.delight) }
     /// Without the omikuji drawings the first click of the day is an ordinary click.
     var omikujiAvailable: Bool { clips.contains(.omikuji) && clips.isVerified(.omikuji) }
+    /// Without the talisman drawings work restarting after a failure starts like any other.
+    var rebattleAvailable: Bool { clips.contains(.rebattle) && clips.isVerified(.rebattle) }
+    /// Moves her window along the way back to her corner while she flies there.
+    var flightTimer: Timer?
     /// Without the sit drawings a change of pose family is covered by smoke alone.
     var sitAvailable: Bool { clips.contains(.sit) && clips.isVerified(.sit) }
     /// Without the droop drawings a failure keeps the eyelid wince on the standing pose.
@@ -792,7 +812,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         PetLog.shared.write(kind, detail)
     }
     func clicked() { log("input",["source":"click"]); behavior.click(now:now); syncPlayback() }
-    func beginInteractionDrag() { log("input",["source":"drag_begin"]); behavior.beginDrag(now:now); syncPlayback() }
+    func beginInteractionDrag() { cancelFlight(); log("input",["source":"drag_begin"]); behavior.beginDrag(now:now); syncPlayback() }
     func endInteractionDrag() { log("input",["source":"drag_end"]); behavior.endDrag(now:now); finishDrag(); syncPlayback() }
     @objc func previewSleepChain() {
         guard previewBuild, sleepChainPreview, clips[.sleeping].fallback == nil else { return }
@@ -813,7 +833,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -850,7 +870,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             } else { bridgeStarted = nil; bridgeFrom = nil }
         }
         view.image = shown; view.overlay = puff
-        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : (displayedArtwork == .breakDango ? "收工吃花见团子" : (displayedArtwork == .breakIce ? "收工吃刨冰" : (displayedArtwork == .breakPotato ? "收工吃烤红薯" : (displayedArtwork == .omikuji ? "摇签" : "吃饭坐姿"))))))))))))))))))))
+        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : (displayedArtwork == .breakDango ? "收工吃花见团子" : (displayedArtwork == .breakIce ? "收工吃刨冰" : (displayedArtwork == .breakPotato ? "收工吃烤红薯" : (displayedArtwork == .omikuji ? "摇签" : (displayedArtwork == .rebattle ? "抽出符札再战" : "吃饭坐姿")))))))))))))))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
         if playing && !output.wantsAnimation && bridgeStarted == nil {
             playing = false; timer?.invalidate(); timer = nil
@@ -879,7 +899,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -974,7 +994,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         for (artwork, text) in [(PetArtwork.gohei, "御币不可用，第四下点击用原来的生气图"), (.float, "飘浮不可用，拖动时保持站姿"),
                                 (.sweep, "扫地不可用，早晨问候和待机都不扫地"), (.sit, "坐下和站起不可用，换姿势只冒烟"),
                                 (.stretch, "伸懒腰不可用，收工后直接站着"), (.delight, "喜色不可用，参拜客多了也只伸懒腰"),
-                                (.omikuji, "御神签不可用，每天第一下点击不抽签")] {
+                                (.omikuji, "御神签不可用，每天第一下点击不抽签"), (.rebattle, "符札不可用，失败后重来时直接坐下")] {
             if clips.contains(artwork), let reason = clips[artwork].fallback {
                 let warning = item(text,nil); warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
             }
@@ -1116,7 +1136,29 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         PetLog.shared.flush()
         NSWorkspace.shared.activateFileViewerSelecting([path])
     }
-    @objc func resetPosition() { place(defaultRect()); savePosition() }
+    /// Back to her corner. She flies there with the float drawings; reduced motion, a pause, missing
+    /// drawings, a short hop or a self-test simply put her there, as before.
+    @objc func resetPosition() {
+        cancelFlight()
+        let target = defaultRect(), start = panel.frame.origin
+        let distance = hypot(target.minX - start.x, target.minY - start.y)
+        guard !qa, !paused, !reduced, !suspended, floatAvailable, distance >= 60, target.size == panel.frame.size else {
+            place(target); savePosition(); return
+        }
+        let began = now, length = FlightPath.duration(distance: distance)
+        log("input",["source":"fly_home","distance":String(Int(distance))]); behavior.beginFlight(now: began); syncPlayback()
+        let timer = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] timer in
+            guard let self else { timer.invalidate(); return }
+            let progress = (self.now - began) / length
+            if progress >= 1 {
+                self.cancelFlight(); self.place(target); self.savePosition()
+                self.behavior.endFlight(now: self.now); self.syncPlayback(); return
+            }
+            var rect = target; rect.origin = FlightPath.origin(from: start, to: target.origin, progress: progress); self.place(rect)
+        }
+        flightTimer = timer; RunLoop.main.add(timer, forMode: .common)
+    }
+    func cancelFlight() { flightTimer?.invalidate(); flightTimer = nil }
     @objc func accessibilityChanged() {
         log("gate",["gate":"system_reduced_motion","value":NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? "true" : "false"])
         behavior.cancelTransient(now:now); syncPlayback()
@@ -1301,9 +1343,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 try require(artworkRect(in:box,artwork:.droop) == artworkRect(in:box,artwork:.standing), "垂头与站姿的位置不一致")
                 checks.append("failure droop native identity, pose selection, reduced motion, return and the standing placement")
             }
-            for (artwork, label) in [(PetArtwork.gohei, "御币"), (.float, "飘浮"), (.sweep, "扫地"), (.sit, "坐下"), (.stretch, "伸懒腰"), (.delight, "喜色"), (.omikuji, "御神签")] where clips.contains(artwork) {
+            for (artwork, label) in [(PetArtwork.gohei, "御币"), (.float, "飘浮"), (.sweep, "扫地"), (.sit, "坐下"), (.stretch, "伸懒腰"), (.delight, "喜色"), (.omikuji, "御神签"), (.rebattle, "符札")] where clips.contains(artwork) {
                 let table = clips[artwork], box = NSRect(x:0,y:0,width:160,height:160)
-                try require(table.fallback == nil && table.images.count == (artwork == .gohei || artwork == .sit || artwork == .stretch || artwork == .delight || artwork == .omikuji ? 5 : 4) && table.images.first === table.images.last
+                try require(table.fallback == nil && table.images.count == (artwork == .gohei || artwork == .sit || artwork == .stretch || artwork == .delight || artwork == .omikuji || artwork == .rebattle ? 5 : 4) && table.images.first === table.images.last
                             && table.images[1] !== table.images[0] && table.images[2] !== table.images[1], label + "资源无效")
                 try require(artworkRect(in:box,artwork:artwork) == artworkRect(in:box,artwork:.standing), label + "与站姿的位置不一致")
             }
@@ -1345,6 +1387,32 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 _ = shrine.presentation(now:5,omikujiAllowed:true); shrine.click(now:10)
                 try require(shrine.presentation(now:10.1,omikujiAllowed:true).node == "react_notice", "当天第二下点击又抽了一次签")
                 checks.append("omikuji native identity, first-click-of-the-day draw, reduced motion, one draw a day and the standing placement")
+            }
+            if clips.contains(.rebattle) {
+                // A failure, then work again: the talismans come out before she sits down.
+                let fighter = PetBehavior(now:0, rebattleUnit: { 0 }); fighter.setWorkStatus("working",activeTaskCount:1,now:0)
+                _ = fighter.presentation(now:1,availableWorkTiers:[1,2,3,4,5],rebattleAllowed:true); fighter.setBase("failed",now:100); fighter.setBase("idle",now:130)
+                fighter.setWorkStatus("working",activeTaskCount:1,now:200)
+                let fanned = fighter.presentation(now:200.85,availableWorkTiers:[1,2,3,4,5],rebattleAllowed:true)
+                try require(fanned.node == "work_rebattle" && image(for:fanned) === clips[.rebattle].images[3], "失败后重来没有抽出符札")
+                try require(image(for:fighter.presentation(now:200.85,motionAllowed:false,availableWorkTiers:[1,2,3,4,5],rebattleAllowed:true)) === standing.images[0], "减弱动态下符札仍在动")
+                let seated = fighter.presentation(now:202,availableWorkTiers:[1,2,3,4,5],rebattleAllowed:true)
+                try require(seated.node == "work_eating_task_1", "抽完符札没有坐下工作")
+                checks.append("rebattle native identity, selection on a restart after failure, reduced motion, sitting down afterwards and the standing placement")
+            }
+            if clips.contains(.float) {
+                // Sent to her corner she flies; the path is eased and ends exactly on the target.
+                let flier = PetBehavior(now:0); flier.setBase("idle",now:0); _ = flier.presentation(now:0.1,floatAllowed:true); flier.beginFlight(now:1)
+                let aloft = flier.presentation(now:1.1,floatAllowed:true)
+                try require(aloft.node == "fly_home" && image(for:aloft) === clips[.float].images[1] && PetLines.flight.contains(aloft.caption), "回右下角时没有飞")
+                flier.endFlight(now:1.6)
+                try require(flier.presentation(now:1.7,floatAllowed:true).node == "drag_land", "飞到之后没有落地")
+                let a = NSPoint(x:100,y:900), b = NSPoint(x:1200,y:12)
+                try require(FlightPath.origin(from:a,to:b,progress:0) == a && FlightPath.origin(from:a,to:b,progress:1) == b && FlightPath.origin(from:a,to:b,progress:7) == b
+                            && FlightPath.origin(from:a,to:b,progress:0.5) == NSPoint(x:650,y:456)
+                            && FlightPath.origin(from:a,to:b,progress:0.2).x < 100 + 1100 * 0.2 && FlightPath.origin(from:a,to:b,progress:0.8).x > 100 + 1100 * 0.8, "飞行路线不对")
+                try require(FlightPath.duration(distance:100) == 0.45 && FlightPath.duration(distance:5000) == 1.1 && abs(FlightPath.duration(distance:720) - 0.8) < 0.000001, "飞行时长不对")
+                checks.append("flight to the corner: float drawings, her own words, landing, eased path and bounded duration")
             }
             if clips.contains(.gohei) {
                 let cross = PetBehavior(now:0); cross.setBase("idle",now:0); _ = cross.presentation(now:0.1,goheiAllowed:true)
@@ -1762,7 +1830,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .breakDango || spec.artwork == .breakIce || spec.artwork == .breakPotato || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || spec.artwork == .delight || spec.artwork == .omikuji || (nightSleepBuild && spec.artwork == .sleeping) {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .breakDango || spec.artwork == .breakIce || spec.artwork == .breakPotato || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || spec.artwork == .delight || spec.artwork == .omikuji || spec.artwork == .rebattle || (nightSleepBuild && spec.artwork == .sleeping) {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -1835,6 +1903,8 @@ do {
             "yawn_reason":clips.contains(.yawn) ? (clips[.yawn].fallback ?? "none") : "not packaged",
             "droop_frames":clips.contains(.droop) ? clips[.droop].images.count : 0,
             "droop_reason":clips.contains(.droop) ? (clips[.droop].fallback ?? "none") : "not packaged",
+            "rebattle_frames":clips.contains(.rebattle) ? clips[.rebattle].images.count : 0,
+            "rebattle_reason":clips.contains(.rebattle) ? (clips[.rebattle].fallback ?? "none") : "not packaged",
             "omikuji_frames":clips.contains(.omikuji) ? clips[.omikuji].images.count : 0,
             "omikuji_reason":clips.contains(.omikuji) ? (clips[.omikuji].fallback ?? "none") : "not packaged",
             "delight_frames":clips.contains(.delight) ? clips[.delight].images.count : 0,

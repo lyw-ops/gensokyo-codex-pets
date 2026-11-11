@@ -1,0 +1,194 @@
+{
+  "approval": {
+    "motion": "all three poses were approved by the maintainer (\"可以，安装\") on 2026-11-12 from review images composited offline on the runtime table, before installation",
+    "request": "third item of the list the maintainer told the designer to do in order (\"按顺序全做掉吧\", then \"提交并继续\") on 2026-11-12",
+    "source_image": "the approved neutral_standing_v1 still, byte-identical as base.png and as frames 0 and 4"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+  },
+  "canvas": {
+    "height": 1254,
+    "width": 1254
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "d828bd4b4109e388730d1faeff379b2d85f51359ea262835825b3df0ef9653a0"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "f0429464e80224f3c9a8bde92279c90802d72b11991b426507598438f9e099dc"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "3c6dca216809d983c87ea5043b7c900d5fcd898fec29682a8cadfde441eb529d"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    }
+  ],
+  "motion": {
+    "description": "a pose table for trying again after a failure: 0 standing, 1 three paper talismans held closed at her chest with a determined frown and a fist on her hip, 2 the arm swinging outward with the talismans half fanned, 3 the arm stretched out at shoulder height with the talismans fanned and a shout, 4 standing",
+    "drawings": {
+      "k1": {
+        "delivered_sha256": "fed47f03652aeae0ebed5b0762fe1e9aa947ae801a3915c73ad00ae7983d7c44",
+        "px_changed_at_160px_ge_12": 2542,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "4f05a17ce89197d60aeda59aab00228b511aacffb5f268f409096a522bbcb45d",
+        "px_changed_at_160px_ge_12": 3665,
+        "registration_shift_px": [
+          -1,
+          0
+        ]
+      },
+      "km": {
+        "delivered_sha256": "85f3b67d3534c2f10ef5d4f145b36c66c6c124c52c728eca836eb5e52f16a3a4",
+        "px_changed_at_160px_ge_12": 3086,
+        "registration_shift_px": [
+          -1,
+          0
+        ]
+      }
+    },
+    "feather_px": 16,
+    "mask": "inside the rectangle only regions that really differ in colour or alpha are taken (blurred difference >= 30, specks removed, grown and softened); blended on premultiplied pixels",
+    "runtime_action_frames_at_10fps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "static": [
+      "the bow and the hair above the take rectangles, and the skirt hem, legs and shoes below them",
+      "every pixel inside it that the drawings did not change"
+    ],
+    "take_rectangles_exclusive": [
+      [
+        480,
+        300,
+        765,
+        480
+      ],
+      [
+        880,
+        300,
+        1254,
+        500
+      ],
+      [
+        0,
+        440,
+        1254,
+        1000
+      ]
+    ],
+    "timeline": [
+      "rest",
+      "k1",
+      "km",
+      "k2",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 5,
+    "loop": true
+  },
+  "provenance": {
+    "derived_from_sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7",
+    "drawing_origin": "image-model edits of the approved standing still, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "alpha_bbox": {
+        "k1": [
+          349,
+          39,
+          939,
+          1230
+        ],
+        "k2": [
+          347,
+          39,
+          1084,
+          1230
+        ],
+        "km": [
+          346,
+          39,
+          979,
+          1230
+        ],
+        "still": [
+          353,
+          39,
+          932,
+          1230
+        ]
+      },
+      "changed_pixels_outside_take_rectangles": 0,
+      "px_changed_at_160px_ge_12": {
+        "k1_vs_k2": 2492,
+        "k1_vs_km": 1853,
+        "k1_vs_still": 2542,
+        "k2_vs_still": 3665,
+        "km_vs_k2": 1742,
+        "km_vs_still": 3086
+      },
+      "reduced_motion_all_frames_equal_standing_still": true
+    },
+    "harness_animation_id": "reimu_standing_rebattle_v1",
+    "harness_build": "build/reimu-standing-rebattle-v1",
+    "harness_plan_digest": "sha256:cb8ad9f8eba618522de6daa8e7faf3e42660cd415b99f67e86ff27a0649e1ebf",
+    "harness_version": "0.8.0",
+    "pixel_policy": "only changed regions inside the take rectangle come from the image-model drawings, feathered 16 px; every other pixel is the approved standing still"
+  },
+  "state": "rebattle",
+  "state_set": "standing_actions"
+}

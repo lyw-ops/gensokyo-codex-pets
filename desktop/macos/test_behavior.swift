@@ -1508,5 +1508,72 @@ check("reduced motion shows the result on the standing pose, and the omikuji sit
 check("on New Year's Day the same roll is luckier") {
     let d=TallyDay(); d.month = 1; d.day = 1; let m=fxKeeper(d,roll:0.2); m.click(now:10); return m.todayFortune() == .daikichi
 }
+// Trying again: work that restarts soon after a failure.
+func rbFailed(roll: Double = 0.0, failures: Int = 1, remarks: Bool = true) -> PetBehavior {
+    let m=PetBehavior(now:0, rebattleUnit: { roll }); m.idleAutonomy=false; m.remarksEnabled=remarks
+    var t = 0.0
+    for _ in 0..<failures { m.setWorkStatus("working",activeTaskCount:1,now:t); _ = rbShow(m,t+1); m.setBase("failed",now:t+100); _ = rbShow(m,t+101); m.setBase("idle",now:t+130); t += 200 }
+    return m
+}
+func rbShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, rebattle: Bool = true) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,droopAllowed:true,rebattleAllowed:rebattle)
+}
+check("work restarting soon after a failure draws the talismans before she sits down") {
+    let m=rbFailed(roll:0.1); m.setWorkStatus("working",activeTaskCount:1,now:250)
+    let drawn=rbShow(m,250.05), half=rbShow(m,250.25), fanned=rbShow(m,250.85), back=rbShow(m,251.75), seated=rbShow(m,251.9)
+    return drawn.node == "work_rebattle" && drawn.artwork == .rebattle && drawn.frame == 1 && half.frame == 2 && fanned.frame == 3
+        && PetLines.rebattle.contains(fanned.caption) && back.frame == 1 && seated.node.hasPrefix("work_") && seated.artwork != .rebattle
+}
+check("after one failure it is a matter of chance, after two in a row it is certain and sterner") {
+    let missed=rbFailed(roll:0.7); missed.setWorkStatus("working",activeTaskCount:1,now:250)
+    let hit=rbFailed(roll:0.69); hit.setWorkStatus("working",activeTaskCount:1,now:250)
+    let twice=rbFailed(roll:0.99,failures:2); twice.setWorkStatus("working",activeTaskCount:1,now:450)
+    let p=rbShow(twice,450.85)
+    return rbShow(missed,250.85).node.hasPrefix("work_eating") || rbShow(missed,250.85).node.hasPrefix("work_fallback")
+        ? rbShow(hit,250.85).node == "work_rebattle" && p.node == "work_rebattle" && PetLines.rebattleSerious.contains(p.caption) : false
+}
+check("a miss says the ordinary work-started line, a hit replaces it") {
+    let missed=rbFailed(roll:0.9); missed.setWorkStatus("working",activeTaskCount:1,now:250)
+    return PetLines.events[.workStarted]!.contains(rbShow(missed,250.5).caption)
+}
+check("only the first restart counts, and only within ten minutes of the failure") {
+    let again=rbFailed(roll:0); again.setWorkStatus("working",activeTaskCount:1,now:250); _ = rbShow(again,253)
+    again.setBase("interrupted",now:260); again.setBase("idle",now:300); again.setWorkStatus("working",activeTaskCount:1,now:310)
+    let late=rbFailed(roll:0); late.setWorkStatus("working",activeTaskCount:1,now:100+601)
+    return rbShow(again,310.85).node != "work_rebattle" && rbShow(late,701.85).node != "work_rebattle"
+}
+check("a round that ends properly clears the run of failures") {
+    let m=rbFailed(roll:0.99,failures:1); m.setWorkStatus("working",activeTaskCount:1,now:250); m.setBase("round_ended",now:400); m.setBase("idle",now:430)
+    m.setWorkStatus("working",activeTaskCount:1,now:500); _ = rbShow(m,501); m.setBase("failed",now:600); m.setBase("idle",now:630)
+    m.setWorkStatus("working",activeTaskCount:1,now:650)
+    return rbShow(m,650.85).node != "work_rebattle" // one failure again, and the roll of 0.99 misses
+}
+check("without the talisman drawings, or with no failure before, work starts as usual") {
+    let bare=rbFailed(roll:0); _ = rbShow(bare,240,rebattle:false); bare.setWorkStatus("working",activeTaskCount:1,now:250)
+    let clean=PetBehavior(now:0, rebattleUnit: { 0 }); clean.idleAutonomy=false; clean.setBase("idle",now:0); _ = rbShow(clean,1); clean.setWorkStatus("working",activeTaskCount:1,now:10)
+    return rbShow(bare,250.85,rebattle:false).node != "work_rebattle" && rbShow(clean,10.85).node != "work_rebattle"
+}
+check("the talismans cannot be clicked away, reduced motion keeps her standing with the words, and every roll is traced") {
+    let m=rbFailed(roll:0.2); var seen = [[String: String]](); m.onTrace = { kind, detail in if kind == "rebattle" { seen.append(detail) } }
+    m.setWorkStatus("working",activeTaskCount:1,now:250); m.click(now:250.5)
+    let held=rbShow(m,250.85), still=rbShow(m,250.85,motion:false)
+    return held.node == "work_rebattle" && still.artwork == .standing && PetLines.rebattle.contains(still.caption)
+        && seen.count == 1 && seen[0]["streak"] == "1" && seen[0]["picked"] == "true" && PoseFamily(.rebattle) == .standing
+}
+
+// Flying back to her corner on her own.
+check("sent to her corner she flies there in her own words and lands as after being carried") {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.setBase("idle",now:0); _ = m.presentation(now:0.1,floatAllowed:true)
+    m.beginFlight(now:1); let a=m.presentation(now:1.1,floatAllowed:true), b=m.presentation(now:1.4,floatAllowed:true)
+    m.endFlight(now:1.8); let landed=m.presentation(now:1.9,floatAllowed:true)
+    m.beginDrag(now:10); let carried=m.presentation(now:10.1,floatAllowed:true)
+    return a.node == "fly_home" && a.artwork == .float && a.frame == 1 && b.frame == 2 && PetLines.flight.contains(a.caption)
+        && landed.node == "drag_land" && PetLines.landing.contains(landed.caption) && carried.node == "drag_float" && PetLines.drag.contains(carried.caption)
+}
+check("a flight is treated like a carry by the display bridge and gets an ordinary balloon") {
+    let p=PetPresentation(node:"fly_home",frame:1,caption:"回老地方",wantsAnimation:true,artwork:.float)
+    return DisplayBridge.interrupts(p) && !DisplayBridge.covers(from:p,to:PetPresentation(node:"tea_break",frame:0,caption:"",wantsAnimation:true,artwork:.teaBreak))
+        && p.balloon == .speech
+}
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

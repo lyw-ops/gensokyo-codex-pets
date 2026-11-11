@@ -25,6 +25,7 @@ def main():
     p.add_argument('--stretch',type=Path,help='Exact 1254px standing stretch-v1 pose table shown once she is on her feet after a round of real work')
     p.add_argument('--delight',type=Path,help='Exact 1254px standing delight-v1 pose table shown for a milestone visitor of the day')
     p.add_argument('--omikuji',type=Path,help='Exact 1254px standing omikuji-v1 pose table for the fortune drawn by the first click of the day')
+    p.add_argument('--rebattle',type=Path,help='Exact 1254px standing rebattle-v1 pose table shown when work restarts soon after a failure')
     p.add_argument('--float',type=Path,help='Exact 1254px standing float-v1 pose table shown while she is dragged')
     p.add_argument('--sweep',type=Path,help='Exact 1254px standing sweep-v1 pose table for sweeping the grounds')
     p.add_argument('--sit',type=Path,help='Exact 1254px standing sit-v2 pose table shown by the display bridge before and after its smoke')
@@ -227,6 +228,21 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(omikuji/record['file'])==record['sha256']
         assert omm['frames'][0]['sha256']==BASE_SHA==omm['frames'][-1]['sha256']
+    if a.rebattle:
+        rebattle=a.rebattle.resolve()
+        assert rebattle not in app.parents and app not in rebattle.parents
+        assert sha(rebattle/'source.json')=='19cd2ae1ab5172bb04416e2e432f06c9960d3c88b4b985d3b1083f561d0f7c05', 'Unpinned rebattle manifest'
+        rbm=json.loads((rebattle/'source.json').read_text())
+        assert rbm['exact_frame_source_version']==1 and rbm['character']=='reimu'
+        assert rbm['state_set']=='standing_actions' and rbm['state']=='rebattle'
+        assert rbm['canvas']=={'width':1254,'height':1254}
+        assert rbm['playback']=={'fps':10,'frame_count':5,'loop':True}
+        assert rbm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(rebattle/'base.png')==BASE_SHA, 'Rebattle must start from the approved standing still'
+        assert len(rbm['frames'])==5
+        for i,record in enumerate(rbm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(rebattle/record['file'])==record['sha256']
+        assert rbm['frames'][0]['sha256']==BASE_SHA==rbm['frames'][-1]['sha256']
     if a.float:
         float=a.float.resolve()
         assert float not in app.parents and app not in float.parents
@@ -397,7 +413,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.36','38') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.37','39') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -438,6 +454,9 @@ def main():
     if a.gohei:
         shutil.copytree(a.gohei,resources/'Gohei',copy_function=shutil.copyfile)
         info.update(PetGoheiBaseSHA256=sha(resources/'Gohei/base.png'),PetGoheiManifestSHA256=sha(resources/'Gohei/source.json'))
+    if a.rebattle:
+        shutil.copytree(a.rebattle,resources/'Rebattle',copy_function=shutil.copyfile)
+        info.update(PetRebattleBaseSHA256=sha(resources/'Rebattle/base.png'),PetRebattleManifestSHA256=sha(resources/'Rebattle/source.json'))
     if a.omikuji:
         shutil.copytree(a.omikuji,resources/'Omikuji',copy_function=shutil.copyfile)
         info.update(PetOmikujiBaseSHA256=sha(resources/'Omikuji/base.png'),PetOmikujiManifestSHA256=sha(resources/'Omikuji/source.json'))

@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -81,6 +81,7 @@ enum PetAction: String, CaseIterable {
     case stretch = "idle_stretch"
     case delight = "idle_delight"
     case omikuji = "react_omikuji"
+    case rebattle = "work_rebattle"
 
     /// Frame numbers index the packaged clip that the action's artwork names.
     /// Standing 96-100 are the approved eyelid poses; eating 4-7 are the chew pulse and
@@ -155,6 +156,12 @@ enum PetAction: String, CaseIterable {
         .omikuji: ActionSpec(duration: 3.2, priority: 74, artwork: .omikuji, locked: true,
                              frames: .table(Array(repeating: [1, 1, 2, 2], count: 3).flatMap { $0 } + Array(repeating: 3, count: 18)
                                             + [1, 0], fps: 10)),
+        // Work starts again soon after a failure: before she sits down she draws her talismans.
+        // Frames index the rebattle clip's pose table (0 standing, 1 talismans drawn at her chest,
+        // 2 arm half way out, 3 talismans fanned at arm's length). Locked: it is short, and it is
+        // the answer to the failure, so a click does not cut it.
+        .rebattle: ActionSpec(duration: 1.8, priority: 60, artwork: .rebattle, locked: true,
+                              frames: .table([1, 1, 2, 2] + Array(repeating: 3, count: 12) + [2, 1], fps: 10)),
         .annoyed: ActionSpec(duration: 1.2, priority: 73, caption: "先让我吃完！", artwork: .eating,
                              locked: true, usesReactionArt: true, frames: .still(0)),
         .landing: ActionSpec(duration: 0.3, priority: 60, caption: "站好了",
@@ -373,6 +380,11 @@ enum PetLines {
     }
     static var roundEndedWinter: [String] { roundEndedSeasonal[.kotatsu]! }
     static var stretchWinter: [String] { stretchLines(after: .kotatsu) }
+    /// Work restarting soon after a failure: once, and after failing twice or more in a row.
+    static let rebattle = ["啧，再来一次", "重来，这次小心", "哼，再战"]
+    static let rebattleSerious = ["这次认真了", "梦想封印伺候", "不退治不罢休"]
+    /// Flying back to her corner on her own, when the menu sends her there.
+    static let flight = ["我自己飞过去", "回老地方", "嗖——"]
     /// The day's fortune. While she shakes the box she invites the draw; then the slip speaks.
     static let fortuneShake = "来，摇一支签"
     static let fortune: [Fortune: [String]] = [
@@ -469,7 +481,7 @@ enum PetLines {
         lines += annoyedEating + drag + landing + feed + yawn + stretch
         lines += roundEndedSeasonal.values.joined()
         lines += stretchSeasonal.values
-        lines += [fortuneShake]
+        lines += [fortuneShake] + rebattle + rebattleSerious + flight
         lines += fortune.values.joined()
         lines += [1, 5, 10, 20, 90, 100, 250].map(milestone)
         lines += [1, 9, 42, 99, 100].map(nightTally)
@@ -612,6 +624,17 @@ final class PetBehavior {
     /// The host persists the tally through this, so a relaunch does not empty the box.
     var onTally: ((_ day: Int, _ visitors: Int) -> Void)?
     private var omikujiVisible = false
+    private var rebattleVisible = false
+    /// Failures in a row since the last round that ended properly, and when the last one happened.
+    private var failStreak = 0
+    private var lastFailure = -Double.infinity
+    /// Work that restarts within this long after a failure counts as trying again.
+    static let retryWindow = 600.0
+    /// After one failure she draws the talismans most of the time; after two in a row, always.
+    static let rebattleChance = 0.7
+    private let rebattleUnit: () -> Double
+    /// True while she flies somewhere on her own rather than being carried.
+    private var flying = false
     /// Today's fortune, drawn by the first click of the day on her standing pose.
     private var fortune: Fortune?
     private var fortuneDay = 0
@@ -673,9 +696,11 @@ final class PetBehavior {
          specs: [PetAction: ActionSpec] = PetAction.production,
          pool: [PoolEntry] = PoolEntry.production,
          breakUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
-         fortuneUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+         fortuneUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
+         rebattleUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
         self.breakUnit = breakUnit
         self.fortuneUnit = fortuneUnit
+        self.rebattleUnit = rebattleUnit
         baseStarted = now
         quietStarted = now
         undisturbedSince = now
@@ -922,18 +947,38 @@ final class PetBehavior {
             // A sitting that resumes within five minutes is still the same sitting.
             if now - workEnded > 300 { busySince = now; sittingBegan = now }
             workBegan = now
+            if tryAgain(now: now) { break }
             if previous != "disconnected" { say(.workStarted, now: now) }
         case "round_ended":
             // Only a round she visibly worked through earns a comment.
             // And only such a round counts as a visitor.
+            if previous == "working" { failStreak = 0 } // A round that ended properly clears the run of failures.
             if previous == "working" && now - workBegan >= 45 { say(.roundEnded, now: now); countVisitor() }
         case "needs_input": say(.needsInput, now: now)
         case "failed":
             droopStarted = now
+            failStreak += 1
+            lastFailure = now
             say(.failed, now: now)
         case "interrupted": if previous == "working" { say(.interrupted, now: now) }
         default: break
         }
+    }
+
+    /// Work has just restarted. Soon after a failure she draws her talismans instead of sitting
+    /// straight down: by chance after one failure, for certain after two or more in a row.
+    private func tryAgain(now: Double) -> Bool {
+        guard failStreak > 0, now - lastFailure <= PetBehavior.retryWindow else { return false }
+        lastFailure = -.infinity // Only the first restart after a failure is the retry.
+        guard rebattleVisible, action == nil, !dragging else { return false }
+        let serious = failStreak >= 2, roll = serious ? 0 : rebattleUnit()
+        let picked = serious || roll < PetBehavior.rebattleChance
+        trace("rebattle", ["streak": String(failStreak), "roll": PetBehavior.seconds(roll), "picked": picked ? "true" : "false"])
+        guard picked, start(.rebattle, now: now) else { return false }
+        let lines = serious ? PetLines.rebattleSerious : PetLines.rebattle
+        reactionLine = remarksEnabled ? lines[nextTurn(serious ? "rebattle_serious" : "rebattle") % lines.count] : nil
+        remark = nil; lastRemark = now
+        return true
     }
 
     private func currentRemark(now: Double) -> (text: String, frame: Int?)? {
@@ -1107,10 +1152,21 @@ final class PetBehavior {
         dragLine = PetLines.drag[nextTurn("drag") % PetLines.drag.count]
     }
 
+    /// The host moves her window somewhere on its own (back to her corner): she flies there with
+    /// the floating drawings, in her own words, and lands as after being carried.
+    func beginFlight(now: Double) {
+        beginDrag(now: now)
+        flying = true
+        dragLine = PetLines.flight[nextTurn("flight") % PetLines.flight.count]
+        trace("flight", ["line": dragLine])
+    }
+    func endFlight(now: Double) { endDrag(now: now) }
+
     func endDrag(now: Double) {
         guard dragging else { return }
         resetQuiet(now: now)
         dragging = false
+        flying = false
         if start(.landing, now: now) {
             reactionLine = PetLines.landing[nextTurn("landing") % PetLines.landing.count]
         }
@@ -1166,8 +1222,9 @@ final class PetBehavior {
                       floatAllowed: Bool = false, sweepAllowed: Bool = false,
                       stretchAllowed: Bool = false, kotatsuAllowed: Bool = false,
                       delightAllowed: Bool = false, seasonalAllowed: Set<SeasonalBreak> = [],
-                      omikujiAllowed: Bool = false) -> PetPresentation {
+                      omikujiAllowed: Bool = false, rebattleAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
+        rebattleVisible = rebattleAllowed
         omikujiVisible = omikujiAllowed
         seasonalVisible = kotatsuAllowed ? seasonalAllowed.union([.kotatsu]) : seasonalAllowed
         delightVisible = delightAllowed
@@ -1217,8 +1274,9 @@ final class PetBehavior {
         if dragging {
             // Carried, she floats: feet off the ground, cloth fluttering between two drawings. The
             // pose is a state, so reduced motion holds the first floating drawing instead of standing.
-            guard floatAllowed else { return PetPresentation(node: "drag_float", frame: 0, caption: dragLine, wantsAnimation: false) }
-            return PetPresentation(node: "drag_float", frame: motionAllowed ? 1 + Int(max(0, now - dragStarted) * 3) % 2 : 1,
+            let node = flying ? "fly_home" : "drag_float"
+            guard floatAllowed else { return PetPresentation(node: node, frame: 0, caption: dragLine, wantsAnimation: false) }
+            return PetPresentation(node: node, frame: motionAllowed ? 1 + Int(max(0, now - dragStarted) * 3) % 2 : 1,
                                    caption: dragLine, wantsAnimation: motionAllowed, artwork: .float)
         }
         if let current = action {
@@ -1333,7 +1391,7 @@ enum PoseFamily {
     case standing, floor, table
     init(_ artwork: PetArtwork) {
         switch artwork {
-        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit, .stretch, .delight, .omikuji: self = .standing
+        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit, .stretch, .delight, .omikuji, .rebattle: self = .standing
         case .eating: self = .floor
         default: self = .table
         }
@@ -1378,13 +1436,13 @@ enum DisplayBridge {
     }
     /// A bridge already on screen is dropped the moment the body is needed for something urgent.
     static func interrupts(_ shown: PetPresentation) -> Bool {
-        shown.node.hasPrefix("react_") || shown.node.hasPrefix("drag_") || shown.node == "failed"
+        shown.node.hasPrefix("react_") || shown.node.hasPrefix("drag_") || shown.node.hasPrefix("fly_") || shown.node == "failed"
     }
     /// Only a change of family between two settled poses is bridged. Click reactions, dragging
     /// and failure take the body at once and are never delayed behind smoke.
     static func covers(from: PetPresentation, to: PetPresentation) -> Bool {
         guard PoseFamily(from.artwork) != PoseFamily(to.artwork) else { return false }
-        return ![from, to].contains { $0.node.hasPrefix("react_") || $0.node.hasPrefix("drag_") || $0.node == "failed" }
+        return ![from, to].contains { $0.node.hasPrefix("react_") || $0.node.hasPrefix("drag_") || $0.node.hasPrefix("fly_") || $0.node == "failed" }
     }
 }
 

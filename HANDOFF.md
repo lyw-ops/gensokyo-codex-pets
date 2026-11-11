@@ -1,5 +1,22 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 1.37 / build 39：再战和飞过去
+
+清单第三、四项。看过图后用户回复「可以，安装」；按「后续推送和提交不必再问我」，安装后直接提交推送。
+
+- 再战 `PetAction.rebattle`（`work_rebattle`，1.8 秒，锁定）：失败后 10 分钟内的第一次开工（`retryWindow = 600`），连败一次七成（`rebattleChance = 0.7`，`rebattleUnit` 可注入）、
+  连败两次以上必出且台词更狠；一轮正常结束清零。`tryAgain(now:)` 在开工台词之前判断，每次掷点写 `rebattle` 日志。
+- `rebattle-v1`（站姿画布五格：站姿、符札到胸前、甩出一半、三张扇开、站姿），`build.py --rebattle` 钉带确认记录的清单 `19cd2ae1…`。符札没有字。
+- 飞过去：菜单「回到右下角」不再瞬移。`PetBehavior.beginFlight / endFlight`（节点 `fly_home`，显示桥当作拖动），宿主 `FlightPath`（0.45–1.1 秒，缓入缓出）和 60 帧每秒定时器；
+  减弱动态、暂停、不到 60 px、窗口要变大小、没有飘浮图时直接放过去；拖动会取消飞行。没有新图。
+- 行为 436 项、原生 60 项、23 个资源包与状态测试、仓库门禁在安装的这份构建上通过。回退包 `build/reimu-1.37-install-20261112/rollback-1.36-build38.zip`。工具包 `build/reimu-standing-rebattle-v1/`。
+- 核对：`night_sleep` 第一次在应用里出现（01:41 入睡，02:45 被开工叫醒）；还没有人抽过签。
+- **装上后还没见过的**：`rebattle`、`flight`（窗口移动没有任何自动测试，只能由用户看）、`fortune`。
+- **清单余下的顺序**：晚酌 → 阴阳玉 → 来客 → 统一的随机触发逻辑。
+
+记录见 `docs/decisions/2026-11-12-reimu-rebattle-and-flight.md`。
+
+
 ## 2026-11-12 1.36 / build 38：御神签
 
 清单第二项。用户回复「提交并继续」后开工，看过图后回复「可以，安装」。
