@@ -27,10 +27,11 @@
 - 安装到 `~/Applications/灵梦桌宠.app`，与构建逐文件一致；已安装的加载器 28 项 `reason` 全是 none；启动日志是 1.45 / build 47。
 - 发布：提交 [f14df39](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f14df395b3608b1ac42340239e108572d5c85996) 已推送到 origin/main。
 
-## 1.46 / build 48：阴阳玉也有开关（2026-11-12 05:15）
+## 1.46 / build 48：阴阳玉也有开关（2026-11-12 05:14）
 
 写晨间总结时发现：阴阳玉没有开关，不要它只能退版本，会连后面几版一起退掉。所以「行为」里再加一项「活多时身边浮出阴阳玉」，默认打开，
 偏好 `noOrbs`，`gate` 日志 `orbs`；关掉后不再掷点、已经浮出的立刻收回。原生自检同样经菜单真的关掉再打开。
 
 - 构建 1.46 / build 48：行为 470 项、原生 67 项、25 个资源包与状态测试、观察器 14 项、仓库门禁、严格签名通过。
 - 回退包 `build/reimu-1.46-install-20261112/rollback-1.45-build47.zip`（SHA-256 `25f63aac…`），解包后与被替换的 1.45 逐文件一致、签名有效；安装后加载器 28 项 `reason` 全是 none，启动日志是 1.46 / build 48。
+- 1.46 发布：提交 [ba9932a](https://github.com/lyw-ops/gensokyo-codex-pets/commit/ba9932a37de2153e4ab48c3bc8c9b590710a1a35) 已推送到 origin/main。
