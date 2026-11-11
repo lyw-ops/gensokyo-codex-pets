@@ -130,6 +130,13 @@ required_files=(
   pets/reimu/animations/standing/sources/float-v1/frames/frame_003.png
   desktop/macos/test_sweep.py
   desktop/macos/test_sit.py
+  workflow/tasks.json
+  workflow/update.py
+  workflow/README.md
+  workflow/STATUS.md
+  workflow/TREE.mmd
+  docs/decisions/README.md
+  docs/handoff-archive-from-harness.md
   pets/reimu/animations/standing/sources/sit-v1/source.json
   pets/reimu/animations/standing/sources/sit-v1/README.md
   pets/reimu/animations/standing/sources/sit-v1/base.png
@@ -233,6 +240,8 @@ for path in "${required_files[@]}"; do
   fi
 done
 
+# The task ledger and its generated views must agree, and every evidence file it names must exist.
+python3 workflow/update.py --check >/dev/null
 python3 -m json.tool pets/reimu/metadata/pet.v2.example.json >/dev/null
 python3 -m json.tool pets/reimu/metadata/actions.json >/dev/null
 

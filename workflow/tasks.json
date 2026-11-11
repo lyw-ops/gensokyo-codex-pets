@@ -1,0 +1,1875 @@
+{
+  "version": 1,
+  "updated": "2026-11-11",
+  "policy": {
+    "gate_order": [
+      "specification",
+      "implementation",
+      "technical",
+      "visual",
+      "consumer",
+      "publication"
+    ],
+    "rule": "A task is complete only when every required gate has its own successful evidence. Local verification never implies visual approval, consumer integration, installation, or remote publication."
+  },
+  "tasks": {
+    "REIMU-ACTIONS-001": {
+      "title": "Produce the six-tier work-eating, idle onigiri, and grabbed-drag action set",
+      "kind": "animation-delivery",
+      "depends_on": [],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "https://github.com/lyw-ops/gensokyo-codex-pets/blob/d7394914fe2bffc5cec03d49c54d2d7285d56cd5/docs/reimu-action-system.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/blob/d7394914fe2bffc5cec03d49c54d2d7285d56cd5/pets/reimu/metadata/actions.json",
+            "https://github.com/lyw-ops/Spirite-harness/blob/3a21a15db4ece60623a63727e14567059af0a9a2/workflow/STATUS.md"
+          ],
+          "note": "The behavior contract is pinned to the published consumer commit instead of an ambiguous moving branch. Until 2026-11-11 this task lived in the Sprite Harness ledger and depended on HARNESS-KEYFRAMES-001 there, which is complete; that ledger at the time of the separation is linked as evidence."
+        },
+        "implementation": {
+          "status": "in_progress",
+          "evidence": [],
+          "note": "Existing task_2 work is partial coverage; the six tiers and independent grabbed pose are not a finished set."
+        },
+        "technical": {
+          "status": "pending",
+          "evidence": [],
+          "note": "Each authored set needs deterministic plan/render/validate and reduced-motion evidence."
+        },
+        "visual": {
+          "status": "pending",
+          "evidence": [],
+          "note": "Technical QA cannot approve expression, silhouette, scale, timing, or transition quality."
+        },
+        "consumer": {
+          "status": "pending",
+          "evidence": [],
+          "note": "Native runtime state selection, interruption, landing, and tier switching remain separately verifiable."
+        },
+        "publication": {
+          "status": "unpublished",
+          "evidence": [],
+          "note": "The design commit is published; the complete action delivery is not."
+        }
+      }
+    },
+    "REIMU-TIER2-RUNTIME-001": {
+      "title": "Connect observed count two to the approved native task_2 loop",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-ACTIONS-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-19-reimu-tier2-native-vertical-slice.md"
+          ],
+          "note": "The count-truth boundary, tier-2-only identity, honest fallbacks, loop-boundary switching, preemption, and reduced-motion rules are explicit."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-19-reimu-tier2-native-vertical-slice.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/6a1318257d9bedc2b9a937304ea4b434ca874409"
+          ],
+          "note": "The published consumer commit contains the observer-to-behavior data path, exact package loader, selector, and regression tests."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-09-19-reimu-tier2-native-vertical-slice.md"
+          ],
+          "note": "Harness 0.8.0 integration, Swift behavior, native loader, AppKit self-test, repository, JSON, runtime, and diff gates passed."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-09-19-reimu-tier2-native-vertical-slice.md"
+          ],
+          "note": "The user approved the current native tier-2 loop preview; unbuilt transition animations are tracked as a separate future task."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-09-19-reimu-tier2-native-vertical-slice.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/6a1318257d9bedc2b9a937304ea4b434ca874409"
+          ],
+          "note": "The consumer preserves the observed count and selects exact task_2 only for working plus count two; unavailable tiers remain honest fallbacks."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier2-tier3-publication.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/6a1318257d9bedc2b9a937304ea4b434ca874409"
+          ],
+          "note": "The exact consumer commit is verified on origin/main; preview packages remain local and no app installation, tag, or package release is implied."
+        }
+      }
+    },
+    "REIMU-TIER3-RUNTIME-001": {
+      "title": "Connect observed count three to the existing native task_3 still",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-TIER2-RUNTIME-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-19-reimu-tier3-native-static-slice.md"
+          ],
+          "note": "Count-three identity, immutable one-frame source, honest static semantics, switching, preemption, reduced motion, and isolated fallback are explicit."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-19-reimu-tier3-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier3-visual-approval.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/6a1318257d9bedc2b9a937304ea4b434ca874409"
+          ],
+          "note": "The published consumer commit contains the exact static package, selector, loader, regression tests, and a production-eligible build path after visual approval."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-09-19-reimu-tier3-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier3-visual-approval.md",
+            "docs/decisions/2026-09-20-reimu-tier3-fresh-source-build.md"
+          ],
+          "note": "Consumer tools, fresh Swift source compilation, Swift behavior, native AppKit, package fallback, observer bridge, repository, JSON, runtime capture, formal-identity package validation, signature, and diff gates passed."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier3-visual-approval.md"
+          ],
+          "note": "The user approved the reviewed native tier-3 size, pose, static hold, and demonstrated switching on 2026-09-20; this still is not a completed multi-frame animation."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-09-19-reimu-tier3-native-static-slice.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/6a1318257d9bedc2b9a937304ea4b434ca874409"
+          ],
+          "note": "The consumer selects exact task_3 only for working plus count three, preserves tier-2 behavior, and degrades a broken tier-3 package independently."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier2-tier3-publication.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/6a1318257d9bedc2b9a937304ea4b434ca874409"
+          ],
+          "note": "The exact consumer commit is verified on origin/main; the formal-identity ZIP remains local and no app installation, tag, or package release is implied."
+        }
+      }
+    },
+    "REIMU-WORK-TRANSITIONS-001": {
+      "title": "Author transitions around native workload eating",
+      "kind": "animation-delivery",
+      "depends_on": [
+        "REIMU-TIER2-RUNTIME-001",
+        "REIMU-TIER3-RUNTIME-001",
+        "REIMU-TIER4-RUNTIME-001",
+        "REIMU-TIER5-RUNTIME-001",
+        "REIMU-TIER1-RUNTIME-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-work-transitions-spec.md"
+          ],
+          "note": "The directed entry, exit, and cross-tier identity matrix, sharing rule, safe-boundary and preemption semantics, immutable endpoint and manifest contract, reduced-motion and isolated-fallback behavior, first vertical slice, future tests, and native preview evidence are frozen without claiming any artwork or runtime implementation."
+        },
+        "implementation": {
+          "status": "pending",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-standing-tier2-entry-generation-blocked.md",
+            "docs/decisions/2026-09-20-reimu-standing-tier2-serial-generation-blocked.md",
+            "docs/decisions/2026-09-20-reimu-standing-tier2-seam-feasibility-failed.md"
+          ],
+          "note": "The first standing-to-Tier2 generation attempt was stopped after complete-scene and explicit-layer strategies both failed the transparent-background and fixed-scene gates. The subsequent AI-only single-frame serial attempt also stopped before import. A bounded endpoint-seam experiment then used five of six allowed image calls: no character layer passed the strict detached-low-alpha gate, the tatami was clipped, and the table geometry drifted, so no composite candidate or transition package exists."
+        },
+        "technical": {
+          "status": "pending",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-standing-tier2-entry-generation-blocked.md",
+            "docs/decisions/2026-09-20-reimu-standing-tier2-serial-generation-blocked.md",
+            "docs/decisions/2026-09-20-reimu-standing-tier2-seam-feasibility-failed.md"
+          ],
+          "note": "The four immutable endpoint digests and deterministic 596px standing receipt were reverified, but the endpoint-seam experiment failed its layer material gates before composition. No candidate, endpoint overlay/diff, full/reduced validation, interruption, route-isolation, or fallback test exists."
+        },
+        "visual": {
+          "status": "pending",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-standing-tier2-entry-generation-blocked.md",
+            "docs/decisions/2026-09-20-reimu-standing-tier2-serial-generation-blocked.md",
+            "docs/decisions/2026-09-20-reimu-standing-tier2-seam-feasibility-failed.md"
+          ],
+          "note": "Rejected generation attempts and the endpoint-seam experiment are diagnostic evidence only. The closest character study remains unaccepted, no three-layer candidate or seam preview exists, and the route is neither in review nor approved."
+        },
+        "consumer": {
+          "status": "pending",
+          "evidence": [],
+          "note": "The Consumer still uses the approved direct switch; a future integration must preserve the single tier policy, immediate high-priority preemption, isolated route fallback, and latest-observation recovery."
+        },
+        "publication": {
+          "status": "unpublished",
+          "evidence": [],
+          "note": "The specification and blocked-attempt records were committed with the 2026-11-10 Harness records commit; no transition has been authored, installed, tagged, or released."
+        }
+      }
+    },
+    "REIMU-TIER4-INTAKE-001": {
+      "title": "Prepare and review the existing Tier4 ramen still",
+      "kind": "animation-delivery",
+      "depends_on": [],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-static-intake.md"
+          ],
+          "note": "Exact count four; immutable existing ramen/dumpling source; one-frame static hold."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-static-intake.md"
+          ],
+          "note": "Pinned source, plan, normal and reduced builds, previews and intake report exist under build/reimu-tier4-intake-20260920."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-static-intake.md"
+          ],
+          "note": "Both public CLI pipelines pass with expected ZERO_MOTION; decoded pixels equal the source; original digest unchanged."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-static-intake.md",
+            "docs/decisions/2026-09-20-reimu-tier4-visual-approval.md"
+          ],
+          "note": "The user approved the reviewed Tier 4 source and native presentation on 2026-09-20; the one-frame source remains a static hold, not a completed animation."
+        },
+        "consumer": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-static-intake.md"
+          ],
+          "note": "This task covers artwork intake only; native integration is tracked separately by REIMU-TIER4-RUNTIME-001."
+        },
+        "publication": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-static-intake.md"
+          ],
+          "note": "Local review candidate; no publication requested."
+        }
+      }
+    },
+    "REIMU-TIER4-RUNTIME-001": {
+      "title": "Connect observed count four to the existing native Tier4 still",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-TIER3-RUNTIME-001",
+        "REIMU-TIER4-INTAKE-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier4-visual-approval.md"
+          ],
+          "note": "Exact count four, immutable one-frame source, safe-boundary switching, immediate preemption, latest-count recovery, reduced motion, isolated fallback, and the post-approval packaging boundary are explicit."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier4-visual-approval.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa820f07a1352f5e9291548f08187e408aada5bd"
+          ],
+          "note": "The published Consumer commit contains the independent resource package, native identity, loader, selector, targeted tests, and the visually approved production-eligible build gate."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier4-visual-approval.md"
+          ],
+          "note": "Fresh Swift compilation, behavior, AppKit, resource isolation, fallback, observer, tool, repository, signature, archive, isolated runtime capture, and the updated manifest pin checks passed."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier4-visual-approval.md"
+          ],
+          "note": "The user approved the reviewed native size, placement, support and crop, static hold, Tier 2/3/4 switching, immediate preemption, and latest-count recovery on 2026-09-20."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier4-visual-approval.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa820f07a1352f5e9291548f08187e408aada5bd"
+          ],
+          "note": "The published Consumer source selects Tier4 only for working plus exact count four, independently degrades a broken package, and accepts the approved manifest in preview or production identity."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier4-publication.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa820f07a1352f5e9291548f08187e408aada5bd"
+          ],
+          "note": "The exact Consumer commit is verified on origin/main; no application installation, tag, or package release is implied."
+        }
+      }
+    },
+    "REIMU-TIER5-INTAKE-001": {
+      "title": "Prepare and review the existing Tier5 meal still",
+      "kind": "animation-delivery",
+      "depends_on": [],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-static-intake.md"
+          ],
+          "note": "Five or more active tasks; immutable existing meal source; one-frame static hold."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-static-intake.md"
+          ],
+          "note": "Pinned source, plan, normal and reduced builds, previews, and intake report exist under build/reimu-tier5-intake-20260920."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-static-intake.md"
+          ],
+          "note": "Both public CLI pipelines pass with expected ZERO_MOTION; decoded pixels equal the source in normal and reduced motion; the original digest is unchanged."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-static-intake.md",
+            "docs/decisions/2026-09-20-reimu-tier5-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier5-visual-approval.md"
+          ],
+          "note": "The user approved the reviewed Tier5 source and native presentation on 2026-09-20; the one-frame source remains a static hold, not a completed animation."
+        },
+        "consumer": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-static-intake.md"
+          ],
+          "note": "This task covers artwork intake only; native integration is tracked separately by REIMU-TIER5-RUNTIME-001."
+        },
+        "publication": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-static-intake.md"
+          ],
+          "note": "Local review candidate; no publication requested."
+        }
+      }
+    },
+    "REIMU-TIER5-RUNTIME-001": {
+      "title": "Connect five or more observed tasks to the existing native Tier5 still",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-TIER4-RUNTIME-001",
+        "REIMU-TIER5-INTAKE-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier5-visual-approval.md"
+          ],
+          "note": "The single capped tier policy, immutable one-frame source, safe-boundary switching, immediate preemption, latest-count recovery, reduced motion, isolated fallback, and visual approval boundary are explicit."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier5-visual-approval.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/d2b6bef76d9b5330f5e56a7ee61fbe86c6cdf9ac"
+          ],
+          "note": "The published Consumer commit contains the independent resource package, native identity, loader, selector, targeted tests, and the visually approved production-eligible build gate."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier5-visual-approval.md"
+          ],
+          "note": "Fresh Swift compilation, behavior, AppKit, resource isolation, fallback, observer, tool, repository, signature, archive, and isolated runtime capture checks passed."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier5-visual-approval.md"
+          ],
+          "note": "The user approved the reviewed native size, placement, support and crop, static hold, Tier2/3/4/5 switching, capped selection, immediate preemption, and latest-count recovery on 2026-09-20."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier5-visual-approval.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/d2b6bef76d9b5330f5e56a7ee61fbe86c6cdf9ac"
+          ],
+          "note": "The published Consumer source selects Tier5 only through the single capped mapping while working, independently degrades a broken package, and accepts the approved manifest in preview or production identity."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier5-publication.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/d2b6bef76d9b5330f5e56a7ee61fbe86c6cdf9ac"
+          ],
+          "note": "The exact Consumer commit is verified on origin/main; no application installation, tag, or package release is implied."
+        }
+      }
+    },
+    "REIMU-TIER1-INTAKE-001": {
+      "title": "Prepare and review the existing Tier1 onigiri still",
+      "kind": "animation-delivery",
+      "depends_on": [],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-static-intake.md"
+          ],
+          "note": "Exact count one; immutable existing onigiri source; one-frame static hold."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-static-intake.md"
+          ],
+          "note": "Pinned source, plan, normal and reduced builds, previews, and intake report exist under build/reimu-tier1-intake-20260920."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-static-intake.md"
+          ],
+          "note": "Both public CLI pipelines pass with expected ZERO_MOTION; decoded pixels equal the source in normal and reduced motion; the original digest is unchanged."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-static-intake.md",
+            "docs/decisions/2026-09-20-reimu-tier1-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier1-visual-approval.md"
+          ],
+          "note": "The user approved the reviewed Tier1 source and native presentation on 2026-09-20; the one-frame source remains a static hold, not a completed animation."
+        },
+        "consumer": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-static-intake.md"
+          ],
+          "note": "This task covers artwork intake only; native integration is tracked separately by REIMU-TIER1-RUNTIME-001."
+        },
+        "publication": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-static-intake.md"
+          ],
+          "note": "Local review candidate; no publication requested."
+        }
+      }
+    },
+    "REIMU-TIER1-RUNTIME-001": {
+      "title": "Connect observed count one to the existing native Tier1 still",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-TIER5-RUNTIME-001",
+        "REIMU-TIER1-INTAKE-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier1-visual-approval.md"
+          ],
+          "note": "Exact count one through the single tier policy, immutable one-frame source, safe-boundary switching, immediate preemption, latest-count recovery, reduced motion, isolated fallback, and visual approval boundary are explicit."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier1-visual-approval.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/c2684cc3fecbdfbe0ae238a13f8e22fef333295d"
+          ],
+          "note": "The published Consumer commit contains the independent resource package, native identity, loader, selector, targeted tests, and the visually approved production-eligible build gate."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier1-visual-approval.md"
+          ],
+          "note": "Fresh Swift compilation, behavior, AppKit, resource isolation, fallback, observer, tool, repository, signature, archive, and isolated runtime capture checks passed."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier1-visual-approval.md"
+          ],
+          "note": "The user approved the reviewed native size, placement, support and crop, static hold, Tier1\u20135 switching, immediate preemption, and latest-count recovery on 2026-09-20."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-native-static-slice.md",
+            "docs/decisions/2026-09-20-reimu-tier1-visual-approval.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/c2684cc3fecbdfbe0ae238a13f8e22fef333295d"
+          ],
+          "note": "The published Consumer source selects Tier1 only through the single mapping while working with exact count one, independently degrades a broken package, and accepts the approved manifest in preview or production identity."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-09-20-reimu-tier1-publication.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/c2684cc3fecbdfbe0ae238a13f8e22fef333295d"
+          ],
+          "note": "The exact Consumer commit is verified on origin/main; no application installation, tag, or package release is implied."
+        }
+      }
+    },
+    "REIMU-TIER-EMOTE-LOOPS-INTAKE-001": {
+      "title": "Prepare emote-layer life loops for the static Tier1/3/4/5 stills",
+      "kind": "animation-delivery",
+      "depends_on": [
+        "REIMU-TIER1-INTAKE-001",
+        "REIMU-TIER4-INTAKE-001",
+        "REIMU-TIER5-INTAKE-001",
+        "REIMU-TIER3-RUNTIME-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-intake.md"
+          ],
+          "note": "Lossless split of each approved still into detached alpha components; only emote symbols move; frame 0 and reduced motion must equal the approved still."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-intake.md"
+          ],
+          "note": "Layer sources, plans, full and reduced builds, pixel gates, and review exports exist under build/reimu-tier-emote-loops-v1."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-intake.md"
+          ],
+          "note": "All eight public CLI builds validate; frame 0 and every reduced frame equal the approved still; no changed pixel lies outside the emote regions. Tier1 motion is weak at 160 px."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-intake.md",
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-runtime.md"
+          ],
+          "note": "The user reviewed the v1 GIFs and replied \"\u53ef\u4ee5\uff0c\u63a5\u5165\" on 2026-11-10. Approval covers the symbol motion shown; it is not an eating animation."
+        },
+        "consumer": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-intake.md"
+          ],
+          "note": "Intake only; native integration needs a separate runtime task after visual approval."
+        },
+        "publication": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-intake.md"
+          ],
+          "note": "Local review candidate; no publication requested."
+        }
+      }
+    },
+    "REIMU-TIER-EMOTE-LOOPS-RUNTIME-001": {
+      "title": "Play the Tier1/3/4/5 emote loops in the native pet",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-TIER-EMOTE-LOOPS-INTAKE-001",
+        "REIMU-TIER1-RUNTIME-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-runtime.md"
+          ],
+          "note": "24-frame 10 fps loops whose first and last frames are the approved still; tier switching, preemption, reduced motion and isolated fallback are unchanged."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-runtime.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/0c814aa95ec464bbadef6a2c3344b9724b73b302"
+          ],
+          "note": "The published Consumer commit contains the four exact-frame packages, builder pins, clip specs, frame selection, tests, and repository gate."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-runtime.md"
+          ],
+          "note": "Fresh 1.14/build 16 compilation, 198 behavior, 37 native AppKit, 31 status, per-tier loader and fallback checks, repository gate and strict signatures passed."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-runtime.md",
+            "docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md"
+          ],
+          "note": "The user replied \"v2\u53ef\u4ee5\" on 2026-11-10 after the re-timed v2 loops were installed as 1.14/build 16 and the v2 review GIF was shown. Approval covers symbol motion only."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-runtime.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/0c814aa95ec464bbadef6a2c3344b9724b73b302"
+          ],
+          "note": "The installed 1.14 loads all four loops, selects loop frames while working, holds frame 0 under reduced motion, and degrades a damaged package to standing on its own."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-emote-loops-runtime.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/0c814aa95ec464bbadef6a2c3344b9724b73b302"
+          ],
+          "note": "The maintainer asked to commit and push on 2026-11-10; the exact Consumer commit was verified on origin/main. No tag or package release is implied."
+        }
+      }
+    },
+    "REIMU-SCENE-REACTIONS-001": {
+      "title": "Scene-aware click reactions, Reimu-voiced lines, and plain standing idle",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-TIER-EMOTE-LOOPS-RUNTIME-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md"
+          ],
+          "note": "Reaction words follow the scene on screen; light clicks never cut away from a work meal; idle only stands unless the user opts back in."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/2c62a77067d53746824946eeeb4c6c8ff2522175"
+          ],
+          "note": "PetScene, PetLines, held work artwork during light reactions, idleAutonomy and its menu toggle exist in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md"
+          ],
+          "note": "217 behavior, 37 native AppKit, 31 status, per-tier loader and fallback checks and strict signatures passed on the 1.16/build 18 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md",
+            "docs/decisions/2026-11-10-reimu-props-offering-box-intake.md"
+          ],
+          "note": "The user replied \"\u5dee\u4e0d\u591a\" on 2026-11-10 after using the installed lines; individual lines may still be revised on request."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/2c62a77067d53746824946eeeb4c6c8ff2522175"
+          ],
+          "note": "Installed 1.16 runs with the new reactions; idle autonomy is off by default in the production identity."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/2c62a77067d53746824946eeeb4c6c8ff2522175"
+          ],
+          "note": "The maintainer asked to commit and push on 2026-11-10; the exact Consumer commit was verified on origin/main. No tag or package release is implied."
+        }
+      }
+    },
+    "REIMU-TIER-FACE-LOOPS-INTAKE-001": {
+      "title": "Prepare face-motion candidates for the Tier3/4/5 loops",
+      "kind": "animation-delivery",
+      "depends_on": [
+        "REIMU-TIER-EMOTE-LOOPS-INTAKE-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-intake.md"
+          ],
+          "note": "Local continuous warps of approved pixels inside measured boxes; rest frames and reduced motion equal the approved still."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-intake.md"
+          ],
+          "note": "Candidates exist for Tier3 chew, Tier4 noodle sway and Tier5 laugh under build/reimu-tier-face-loops-v1; the Tier1 blink was rejected and removed."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-intake.md"
+          ],
+          "note": "All eight public CLI builds validate and every change stays inside the emote and face regions. The motion is faint at 160 px and Tier5 has residual edge artifacts."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-intake.md",
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-runtime.md"
+          ],
+          "note": "The user reviewed the GIFs and zoomed pose sheet and replied \"\u63a5\u5165\u8fd9\u4e09\u4e2a\" on 2026-11-10 for Tier3, Tier4 and Tier5. The rejected Tier1 blink is not part of the approval."
+        },
+        "consumer": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-intake.md"
+          ],
+          "note": "Intake only."
+        },
+        "publication": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-intake.md"
+          ],
+          "note": "Local review candidate."
+        }
+      }
+    },
+    "REIMU-TIER-FACE-LOOPS-RUNTIME-001": {
+      "title": "Play the Tier3/4/5 face loops in the native pet",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-TIER-FACE-LOOPS-INTAKE-001",
+        "REIMU-TIER-EMOTE-LOOPS-RUNTIME-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-runtime.md"
+          ],
+          "note": "Same 24-frame 10 fps contract as the emote loops; first and last frames are the approved still; Tier1 keeps its emote loop."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-runtime.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/2c62a77067d53746824946eeeb4c6c8ff2522175"
+          ],
+          "note": "Three exact-frame packages, builder pins and the repository gate exist in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-runtime.md"
+          ],
+          "note": "Fresh 1.17/build 19 compilation, 217 behavior, 37 native AppKit, 31 status, per-tier loader and fallback checks, repository gate and strict signatures passed."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-intake.md",
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-runtime.md"
+          ],
+          "note": "The integrated frames are exactly the reviewed candidates; native placement of these tiers was approved on 2026-09-20. The user had reduced motion switched on at install time, so on-screen playback was not observed."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-runtime.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/2c62a77067d53746824946eeeb4c6c8ff2522175"
+          ],
+          "note": "The installed 1.17 loads all three face loops and keeps the per-tier isolated fallback."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-tier-face-loops-runtime.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/2c62a77067d53746824946eeeb4c6c8ff2522175"
+          ],
+          "note": "The maintainer asked to commit and push on 2026-11-10; the exact Consumer commit was verified on origin/main. No tag or package release is implied."
+        }
+      }
+    },
+    "REIMU-PROPS-OFFERING-BOX-INTAKE-001": {
+      "title": "Prepare the offering box and coin props for standing scenes",
+      "kind": "animation-delivery",
+      "depends_on": [
+        "REIMU-SCENE-REACTIONS-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-props-offering-box-intake.md"
+          ],
+          "note": "A script-drawn offering box beside the standing pose on the shoe line, plus a movable coin; shown only in standing scenes."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-props-offering-box-intake.md"
+          ],
+          "note": "Prop images and a composited mock-up exist under build/reimu-props-v1; no runtime code exists."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-props-offering-box-intake.md"
+          ],
+          "note": "The box is on the 596 canvas, rests on the shoe line and overlaps no opaque pixel of the standing figure. No runtime or interaction test exists yet."
+        },
+        "visual": {
+          "status": "rejected",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-props-offering-box-intake.md",
+            "docs/decisions/2026-11-10-reimu-cuter-standing-study.md"
+          ],
+          "note": "The user replied \"\u6709\u70b9\u602a\u5f02\" on 2026-11-10. The script-drawn flat style does not sit with the character art; props should come from the same image source as the character."
+        },
+        "consumer": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-props-offering-box-intake.md"
+          ],
+          "note": "Intake only; the click-to-donate interaction needs a separate runtime task."
+        },
+        "publication": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-props-offering-box-intake.md"
+          ],
+          "note": "Local review candidate."
+        }
+      }
+    },
+    "REIMU-CUTER-STANDING-INTAKE-001": {
+      "title": "Prepare a cuter, more chibi standing figure",
+      "kind": "animation-delivery",
+      "depends_on": [],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-cuter-standing-study.md"
+          ],
+          "note": "Smooth, locally uniform rescale of the approved standing drawing: larger head, smaller body, fixed shoe line. The reading of the request as \"the standing pose\" is unconfirmed."
+        },
+        "implementation": {
+          "status": "blocked",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-cuter-standing-study.md"
+          ],
+          "note": "Stopped at the 596 px study after the visual rejection; no production poses were made."
+        },
+        "technical": {
+          "status": "pending",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-cuter-standing-study.md"
+          ],
+          "note": "Study only: bounds and shoe line were checked, and variant B matches the seated character scale. No package, digest or loader check exists."
+        },
+        "visual": {
+          "status": "rejected",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-cuter-standing-study.md"
+          ],
+          "note": "The user replied \"\u4e0d\u592a\u884c\uff0c\u4fdd\u6301\u539f\u6837\u5427\" on 2026-11-10. The approved standing figure stays as it is; none of the study variants is to be integrated."
+        },
+        "consumer": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-cuter-standing-study.md"
+          ],
+          "note": "Intake only."
+        },
+        "publication": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-cuter-standing-study.md"
+          ],
+          "note": "Local review candidate."
+        }
+      }
+    },
+    "REIMU-EATING-KEYFRAMES-INTAKE-001": {
+      "title": "Author hand and mouth eating keyframes for the work tiers",
+      "kind": "animation-delivery",
+      "depends_on": [
+        "REIMU-TIER-FACE-LOOPS-RUNTIME-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-work-order.md"
+          ],
+          "note": "Two newly drawn keyframes per tier inside a measured edit box that lies inside the opaque silhouette; everything outside is locked to the approved still. Tier3 is the pilot."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-work-order.md",
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tier3-pilot.md",
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tiers-1-2-4-5-candidates.md"
+          ],
+          "note": "Keyframes for all five tiers were drawn by the local Codex image tool and taken in; Tier2 and Tier5 needed one redraw each. Intake gained an opt-in changed-blob mask for the tiers whose arms move."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tier3-pilot.md",
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tiers-1-2-4-5-candidates.md"
+          ],
+          "note": "All five tiers: zero registration shift, rest and reduced frames equal the approved still, no change outside the measured rectangles and emote regions, Harness plan/render/validate pass. 160 px legibility 460-1440 px against the still. Tier1 K1-K2 differ by only 145 px, below the 250 floor; the guessed ring threshold of 10 was dropped in favour of zero shift plus a zoomed seam check."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tier3-pilot.md",
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tiers-1-2-4-5-candidates.md",
+            "docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md"
+          ],
+          "note": "Tier3: \"\u53ef\u4ee5\uff0c\u7ee7\u7eed\" on 2026-11-10. Tier1, Tier2, Tier4 and Tier5: the user reviewed the comparison GIFs with the listed weak spots and replied \"\u90fd\u53ef\u4ee5\uff0c\u63a5\u5165\" on 2026-11-11."
+        },
+        "consumer": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-work-order.md"
+          ],
+          "note": "Intake only."
+        },
+        "publication": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-work-order.md"
+          ],
+          "note": "Local work order."
+        }
+      }
+    },
+    "REIMU-EATING-KEYFRAMES-RUNTIME-001": {
+      "title": "Play the eating keyframe loops in the native pet (all five work tiers)",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-EATING-KEYFRAMES-INTAKE-001",
+        "REIMU-TIER-FACE-LOOPS-RUNTIME-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tier3-runtime.md",
+            "docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md"
+          ],
+          "note": "Same exact-frame contract as the loops they replace: 24 frames at 10 fps, Tier2 16 frames; first and last frames are the approved still."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tier3-runtime.md",
+            "docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md"
+          ],
+          "note": "Five task_N-eating-keyframes-v1 packages, all five builder pins and the repository gate are in Consumer commit 3b46b9c; no Swift change."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tier3-runtime.md",
+            "docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md"
+          ],
+          "note": "Fresh 1.19/build 21 compilation, 217 behavior, 37 native AppKit, status, per-tier loader and fallback checks, repository gate and strict signatures passed."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tier3-pilot.md",
+            "docs/decisions/2026-11-10-reimu-eating-keyframes-tiers-1-2-4-5-candidates.md",
+            "docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md"
+          ],
+          "note": "The integrated frames are exactly the reviewed candidates (Tier3 approved 2026-11-10, the other four 2026-11-11). Reduced motion was on at install time, so on-screen playback was not observed."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md"
+          ],
+          "note": "The installed 1.19 loads all five keyframe loops (24/16/24/24/24 frames, reason none) and keeps the isolated per-tier fallback."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md"
+          ],
+          "note": "Consumer 3b46b9c85ff0c5dc3c6c94c40bac9fc578f2035d pushed to origin/main on 2026-11-11 at the user's request (\"\u63d0\u4ea4\u5e76\u63a8\u9001\"); installed locally as 1.19 / build 21 with a verified rollback. No tag or release."
+        }
+      }
+    },
+    "REIMU-DIALOGUE-ACTIONS-001": {
+      "title": "Event remarks, a deeper click ladder and eyelid beats from Reimu's persona",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-SCENE-REACTIONS-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md"
+          ],
+          "note": "Persona rules, the event table with its pacing limits, per-scene line tables, the four-step click ladder, three eyelid beats and the ordered list of actions that still need new artwork are written down."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36834509b3780dc0a3ca13342928ef03b8ddd9bb"
+          ],
+          "note": "PetClock, PetEvent, the extended PetLines, react_stare, event remarks, the launch greeting and the menu toggle are in the published Consumer commit. No image asset was added or changed."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md"
+          ],
+          "note": "254 behavior, 38 native AppKit, reaction, standing, per-tier loader, status contract and repository gate checks and strict signatures passed on the 1.20/build 22 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md",
+            "docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md"
+          ],
+          "note": "The maintainer did not review the lines one by one and on 2026-11-11 delegated that review to Codex; it kept 119 of 135 lines and revised 16, all adopted and installed with 1.27/build 29. The maintainer then approved the installation with the three kinds of change summarised. The eyelid beats were never singled out for review."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36834509b3780dc0a3ca13342928ef03b8ddd9bb"
+          ],
+          "note": "Installed as 1.20/build 22 (since superseded by 1.21 and 1.22, which keep it); remarks are on by default and the launch greeting and a real work-eased remark were recorded in the behavior log. Idle still only stands."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36834509b3780dc0a3ca13342928ef03b8ddd9bb"
+          ],
+          "note": "The maintainer delegated all further steps including commit and push on 2026-11-11; the exact Consumer commit is on origin/main. No tag or release."
+        }
+      }
+    },
+    "REIMU-MANGA-BALLOONS-001": {
+      "title": "Draw Reimu's lines as manga speech balloons",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-DIALOGUE-ACTIONS-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-manga-balloons.md"
+          ],
+          "note": "Four balloon shapes from the maintainer's reference image, the rule that picks one from how a line is said, punctuation-only wrapping, and placement above the head that avoids the status card are written down."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-manga-balloons.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36834509b3780dc0a3ca13342928ef03b8ddd9bb"
+          ],
+          "note": "SpeechBalloon.swift (click-through window, four shapes, layout), BalloonStyle in PetBehavior.swift and the --render-balloons review sheet are in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-manga-balloons.md"
+          ],
+          "note": "262 behavior and 40 native checks, including every line fitting inside all four outlines at the smallest and largest pet size and the placement cases, passed on the 1.21/build 23 bundle with strict signatures."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-manga-balloons.md"
+          ],
+          "note": "With 1.21 and then 1.22 installed and the app-rendered review sheet delivered, the maintainer was asked whether the balloons and the tea break look right and replied \"\u90fd\u53ef\u4ee5\" on 2026-11-11. Approval covers the four shapes and their placement as shipped."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-manga-balloons.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36834509b3780dc0a3ca13342928ef03b8ddd9bb"
+          ],
+          "note": "Installed as 1.21/build 23; the window list showed the balloon window appear with the launch greeting and disappear about three seconds later."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-manga-balloons.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36834509b3780dc0a3ca13342928ef03b8ddd9bb"
+          ],
+          "note": "Published with the dialogue work in the same Consumer commit on origin/main. No tag or release."
+        }
+      }
+    },
+    "REIMU-TEA-BREAK-001": {
+      "title": "Tea break at the low table after a round of work",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-DIALOGUE-ACTIONS-001",
+        "REIMU-EATING-KEYFRAMES-RUNTIME-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md",
+            "docs/decisions/2026-11-11-reimu-tea-break.md"
+          ],
+          "note": "The action, its trigger (working to round-ended only), its end, click behaviour, reduced motion and isolated fallback are written down; the maintainer asked for it with \"\u753b\u6536\u5de5\u8336\"."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-tea-break.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/4dc36a9950a8a9a50f009e30a498cf4d046f7c16"
+          ],
+          "note": "The tea_break-v1 package (48 frames), PetScene.tea, PetArtwork.teaBreak, the optional --tea-break build input, its package test and the repository gate are in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-tea-break.md"
+          ],
+          "note": "Harness 0.8.0 validation of the full and reduced builds, the pixel gates (zero changed pixels outside the take rectangle against the approved task_3 still, unchanged opaque bounds, 1179-1458 px changed at 160 px), 274 behavior, 41 native and 5 package checks and strict signatures passed on the 1.22/build 24 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-tea-break.md"
+          ],
+          "note": "With 1.22 installed and the side-by-side review GIF delivered, the maintainer replied \"\u90fd\u53ef\u4ee5\" on 2026-11-11. Approval covers the three poses and the loop as shipped, with the weak spots listed in the record; reduced motion was on at the time, so on-screen playback may not have been seen."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-tea-break.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/4dc36a9950a8a9a50f009e30a498cf4d046f7c16"
+          ],
+          "note": "Installed as 1.22/build 24; the installed loader reports tea_break_reason none and all five tiers none."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-tea-break.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/4dc36a9950a8a9a50f009e30a498cf4d046f7c16"
+          ],
+          "note": "The exact Consumer commit is on origin/main under the maintainer's delegation. No tag or release."
+        }
+      }
+    },
+    "REIMU-STANDING-YAWN-001": {
+      "title": "Standing yawn for sleepy clicks and late greetings",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-DIALOGUE-ACTIONS-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-standing-yawn.md"
+          ],
+          "note": "The pose pair, the three event-tied triggers, interruption by any click, reduced motion and isolated fallback are written down; the maintainer asked for it with \"\u753b\u6253\u54c8\u6b20\"."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-standing-yawn.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/cb160884b5d8d43a9511f66938018345552aef9c"
+          ],
+          "note": "The yawn-v1 pose table (re-exported with the approval record), PetAction.yawn, greet(yawn:), the optional --yawn build input, its package test and the gate rule are in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-standing-yawn.md"
+          ],
+          "note": "Harness 0.8.0 validation, pixel gates (zero changed pixels outside the two take rectangles, unchanged opaque bounds and shoe line, 913-1477 px changed at 160 px), 292 behavior, 42 native and 4 package checks and strict signatures passed on the installed 1.23/build 25 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-standing-yawn.md"
+          ],
+          "note": "With the side-by-side review GIF delivered, the maintainer replied \"\u90fd\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-11. Approval was given from the GIF before installation; reduced motion was on at install, so on-screen playback may not have been seen."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-standing-yawn.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/cb160884b5d8d43a9511f66938018345552aef9c"
+          ],
+          "note": "Installed as 1.23/build 25; the installed loader reports yawn_reason none and yawn_frames 4."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-standing-yawn.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/cb160884b5d8d43a9511f66938018345552aef9c"
+          ],
+          "note": "The exact Consumer commit is on origin/main; the maintainer agreed to install, commit and push in the same reply. No tag or release."
+        }
+      }
+    },
+    "REIMU-POOF-BRIDGE-001": {
+      "title": "Smoke display bridge between pose families",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-TEA-BREAK-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-poof-display-bridge.md"
+          ],
+          "note": "A display bridge under the frozen transition specification's own definition: when it appears, when it never does, its five 80 ms steps and that the behavior model is not delayed. It closes no gate of REIMU-WORK-TRANSITIONS-001."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-poof-display-bridge.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/cb160884b5d8d43a9511f66938018345552aef9c"
+          ],
+          "note": "The poof-v1 effect package (re-exported with the approval record), DisplayBridge and PoseFamily, the overlay drawing, the menu toggle, the optional --poof build input, its package test and the gate rule are in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-poof-display-bridge.md"
+          ],
+          "note": "292 behavior checks including the five bridge rules, 42 native and 4 package checks and strict signatures passed on the installed 1.23/build 25 bundle; the full cloud hides 89.6-97.7% of each family's silhouette."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-poof-display-bridge.md"
+          ],
+          "note": "The maintainer replied \"\u90fd\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-11 after the review GIF, which is a Python composite on the runtime timing and not a recording of the app. Reduced motion was on at install, so the bridge may not have been seen on screen. It closes no gate of REIMU-WORK-TRANSITIONS-001."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-poof-display-bridge.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/cb160884b5d8d43a9511f66938018345552aef9c"
+          ],
+          "note": "Installed as 1.23/build 25; the installed loader reports poof_reason none and poof_frames 4."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-poof-display-bridge.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/cb160884b5d8d43a9511f66938018345552aef9c"
+          ],
+          "note": "The exact Consumer commit is on origin/main; the maintainer agreed to install, commit and push in the same reply. No tag or release."
+        }
+      }
+    },
+    "REIMU-WAITING-SLOUCH-001": {
+      "title": "Slouch at the low table while the observed work waits for input",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-DIALOGUE-ACTIONS-001",
+        "REIMU-POOF-BRIDGE-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md",
+            "docs/decisions/2026-11-11-reimu-waiting-slouch.md"
+          ],
+          "note": "Listed in the action design as the one change that needs no new art; when it shows, clicks, reduced motion, the fallback without the clip and the bridge rule are written down. The maintainer answered \"\u505a\" on 2026-11-11."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-waiting-slouch.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/05cde7d29f6dca97b7e1c600546227c66e09f5d6"
+          ],
+          "note": "presentation(waitSlouchAllowed:), the host flag and the tests are in the published Consumer commit; no asset was added or changed."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-waiting-slouch.md"
+          ],
+          "note": "301 behavior checks (9 new), 43 native checks (1 new), every package test, the repository gate and strict signatures passed on the installed 1.24/build 26 bundle."
+        },
+        "visual": {
+          "status": "in_review",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-waiting-slouch.md"
+          ],
+          "note": "The slouch loop itself is approved art; its use for the waiting state has not been seen by the maintainer, and no screen capture was possible."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-waiting-slouch.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/05cde7d29f6dca97b7e1c600546227c66e09f5d6"
+          ],
+          "note": "Installed as 1.24/build 26, built from the sources later published unchanged; the installed loader reports slouch_reason none."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-waiting-slouch.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/05cde7d29f6dca97b7e1c600546227c66e09f5d6"
+          ],
+          "note": "The exact Consumer commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag or release."
+        }
+      }
+    },
+    "REIMU-FAILURE-DROOP-001": {
+      "title": "Hanging her head and sighing once when the observed work fails",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-STANDING-YAWN-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md",
+            "docs/decisions/2026-11-11-reimu-failure-droop.md"
+          ],
+          "note": "Row 4 of the action roadmap; the pose pair, the once-per-failure trigger, reduced motion and the fallback to the eyelid wince are written down. The maintainer answered \"\u753b\" on 2026-11-11."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-failure-droop.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/46e5799c161334dc116111b55b22dfb858cdd44c"
+          ],
+          "note": "The droop-v1 pose table (with the approval record), presentation(droopAllowed:), the optional --droop build input, its package test and the gate rule are in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-failure-droop.md"
+          ],
+          "note": "Harness 0.8.0 validation, pixel gates (zero changed pixels outside the take rectangle, unchanged shoe line, 3248-3648 px changed at 160 px), 311 behavior, 44 native and 4 package checks and strict signatures passed on the installed 1.25/build 27 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-failure-droop.md"
+          ],
+          "note": "With the side-by-side review GIF delivered and the three weak spots listed, the maintainer replied \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-11. Approval was given from an offline composite before installation; reduced motion was on at install, so the droop may not have been seen on screen."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-failure-droop.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/46e5799c161334dc116111b55b22dfb858cdd44c"
+          ],
+          "note": "Installed as 1.25/build 27, built from the sources later published unchanged; the installed loader reports droop_reason none and droop_frames 4."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-failure-droop.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/46e5799c161334dc116111b55b22dfb858cdd44c"
+          ],
+          "note": "The exact Consumer commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag or release."
+        }
+      }
+    },
+    "REIMU-NIGHT-SLEEP-001": {
+      "title": "Sleeping at the low table late at night, with rules for falling asleep and waking",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-POOF-BRIDGE-001",
+        "REIMU-STANDING-YAWN-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md",
+            "docs/decisions/2026-11-11-reimu-night-sleep.md"
+          ],
+          "note": "Row 7 of the action roadmap. When she falls asleep, every way she wakes, pause, reduced motion, mute and the menu switch are written down, including two choices that differ from earlier notes (on by default; sleeps under reduced motion). The maintainer answered \"\u505a\" on 2026-11-11."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-night-sleep.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/eb978dc6685371b4a3894e5326c0b2fca8c57125"
+          ],
+          "note": "The night_sleep-v1 package (the September drawings, byte-identical, with the approval record), PetAction.nightSleep and nightWake, the menu switch, the --night-sleep build input, its package test and the gate rule are in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-night-sleep.md"
+          ],
+          "note": "334 behavior checks (23 new), 46 native checks (2 new), 4 package checks, every other package test, the repository gate and strict signatures passed on the installed 1.26/build 28 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-night-sleep.md"
+          ],
+          "note": "With the review GIF delivered and the rules, the two designer choices and the weak spots listed, the maintainer replied \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-11. The GIF was an offline composite; the feature first shows after 23:00 and twenty quiet minutes, and reduced motion was on at install, so it has not been seen on screen."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-night-sleep.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/eb978dc6685371b4a3894e5326c0b2fca8c57125"
+          ],
+          "note": "Installed as 1.26/build 28, built from the sources later published unchanged; the installed loader reports sleep_reason none and sleep_frames 5."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-night-sleep.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/eb978dc6685371b4a3894e5326c0b2fca8c57125"
+          ],
+          "note": "The exact Consumer commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag or release."
+        }
+      }
+    },
+    "REIMU-GOHEI-FLOAT-SWEEP-001": {
+      "title": "Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-FAILURE-DROOP-001",
+        "REIMU-NIGHT-SLEEP-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-dialogue-and-action-design.md",
+            "docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md"
+          ],
+          "note": "Rows 3, 5 and 6 of the action roadmap, with each trigger, reduced motion and fallback written down, and the brief given to Codex for the line review. The maintainer answered \"\u505a\u5b8c\uff0c\u53f0\u8bcd\u4f60\u53ef\u4ee5\u8ba9codex\u53bb\u6839\u636e\u535a\u4e3d\u7075\u68a6\u7684\u4eba\u7269\u6027\u683c\u548c\u4e60\u60ef\u53bbreview\" on 2026-11-11."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/a81b57b21d7bfd29fcb22a1d371c2ffe784136f6"
+          ],
+          "note": "The gohei-v1, float-v1 and sweep-v1 pose tables (with the approval record), their actions and triggers, three optional build inputs, three package tests, the gate rules and the sixteen revised lines are in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md"
+          ],
+          "note": "Harness 0.8.0 validation and pixel gates for all three (zero changed pixels outside the take rectangles for gohei and sweep; float is taken whole), 353 behavior checks, 49 native checks, 4 checks per new package and every other package test and strict signatures passed on the installed 1.27/build 29 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md"
+          ],
+          "note": "With three review GIFs delivered and the triggers, the line changes and the weak spots listed, the maintainer replied \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-11. The GIFs were offline composites; reduced motion was on at install; the sixteen revised lines were reviewed by Codex at the maintainer's request and not read one by one by the maintainer."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/a81b57b21d7bfd29fcb22a1d371c2ffe784136f6"
+          ],
+          "note": "Installed as 1.27/build 29, built from the sources later published unchanged; the installed loader reports every reason none and 4 frames for each new package."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/a81b57b21d7bfd29fcb22a1d371c2ffe784136f6"
+          ],
+          "note": "The exact Consumer commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag or release."
+        }
+      }
+    },
+    "REIMU-SIT-BRIDGE-001": {
+      "title": "Drawn sit-down and stand-up poses inside the display bridge",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-POOF-BRIDGE-001",
+        "REIMU-GOHEI-FLOAT-SWEEP-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-sit-down-and-stand-up.md"
+          ],
+          "note": "Two authored poses at the standing scale shown before the smoke when she leaves the standing family and after it when she returns; step tables, interruption, reduced motion and fallback are written down. It is explicitly not the authored route of the frozen work-transition specification and closes no gate of REIMU-WORK-TRANSITIONS-001. The maintainer answered \"\u505a\" on 2026-11-11."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-sit-down-and-stand-up.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/8b83fd78163e56acc474365f14dcfc99a665b916"
+          ],
+          "note": "The sit-v1 pose table (with the approval record), DisplayBridge.plan and interrupts, the host drawing, the optional --sit build input, its package test and the gate rule are in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-sit-down-and-stand-up.md"
+          ],
+          "note": "Harness 0.8.0 validation, 362 behavior checks (9 new), 50 native checks (1 new), 4 package checks, every other package test and strict signatures passed on the installed 1.28/build 30 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-sit-down-and-stand-up.md"
+          ],
+          "note": "With the review GIF delivered and told that this is not the frozen specification's route, that the scale jump stays under the smoke and that the seated art appears 0.32 s later, the maintainer replied \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-11. The GIF was an offline composite; reduced motion was on at install, so it has not been seen on screen."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-sit-down-and-stand-up.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/8b83fd78163e56acc474365f14dcfc99a665b916"
+          ],
+          "note": "Installed as 1.28/build 30, built from the sources later published unchanged; the installed loader reports every reason none and sit_frames 4."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-sit-down-and-stand-up.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/8b83fd78163e56acc474365f14dcfc99a665b916"
+          ],
+          "note": "The exact Consumer commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag or release."
+        }
+      }
+    },
+    "REIMU-SHORT-MENU-001": {
+      "title": "Shorter context menu: status line, three actions, three submenus and Quit",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-SIT-BRIDGE-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-short-context-menu.md"
+          ],
+          "note": "The maintainer sent a screenshot of the 20-row menu and asked whether it could be simpler; the new top level and what each submenu holds are written down. No function or preference key changes."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-short-context-menu.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/b846bd7787e8c0ad3ddbbe484574d65ca47e13a0"
+          ],
+          "note": "makeMenu() and one native self-test changed; both are in the published Consumer commit."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-short-context-menu.md"
+          ],
+          "note": "362 behavior checks, 51 native checks (1 new, on the menu shape), 17 package and status tests, the repository gate and strict signatures passed on the installed 1.29/build 31 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-short-context-menu.md"
+          ],
+          "note": "With 1.29 installed and the new layout described, the maintainer was asked whether to commit and push if the menu was fine, with a \"change it\" alternative, and answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No separate comment on the layout was given."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-short-context-menu.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/b846bd7787e8c0ad3ddbbe484574d65ca47e13a0"
+          ],
+          "note": "Installed as 1.29/build 31, built from the sources later published unchanged; every asset reason is none."
+        },
+        "publication": {
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-short-context-menu.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/b846bd7787e8c0ad3ddbbe484574d65ca47e13a0"
+          ],
+          "note": "The exact Consumer commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag or release."
+        }
+      }
+    }
+  }
+}

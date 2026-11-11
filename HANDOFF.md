@@ -1,5 +1,18 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 记录和台账从 Harness 仓库搬到这里
+
+用户说「我认为我们的repo得清理一下，harness跟桌宠分开」，确认了拆分方案。从这一条起，本项目的记录都在本仓库：
+
+- `docs/decisions/`：47 份灵梦的决策记录，从 Sprite Harness 仓库 `3a21a15` 原样搬来，文件名和内容都没改。
+- `workflow/`：30 个 `REIMU-*` 任务的台账 `tasks.json`、生成器 `update.py`（Harness 那份的副本，只用标准库）和生成的 `README.md` / `STATUS.md` / `TREE.mmd`。
+  改台账后跑 `python3 workflow/update.py`；仓库门禁会跑 `--check`。唯一的跨仓库依赖（`REIMU-ACTIONS-001` → `HARNESS-KEYFRAMES-001`，已完成）改成了一条证据链接。
+- `docs/handoff-archive-from-harness.md`：Harness 仓库 `docs/handoff.md` 在搬出前的完整内容（2824 行），原样归档；新的交接继续写在本文件。
+
+下面各条和旧记录里写的「Harness `docs/decisions/…`」现在指本仓库的 `docs/decisions/…`；「Harness `build/…`」指本仓库不进 Git 的 `build/`（本地工具包和回退包也搬过来了）。
+构建和素材校验仍然要用 Sprite Harness 的 Python 环境（Pillow 和 `sprite-harness` 命令），这层依赖没有变。
+
+
 ## 2026-11-11 1.29 / build 31：右键菜单精简
 
 用户发来右键菜单截图问能不能简洁一点。顶层从 20 行减到 8 行：工作状态一行、喂一口饭团、暂停动画、收起任务状态框、
