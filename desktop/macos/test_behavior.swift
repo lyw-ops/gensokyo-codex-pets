@@ -809,5 +809,71 @@ let coldStart=PetBehavior(now:0); coldStart.setBase("round_ended",now:1)
 check("launching into a finished round stands") { coldStart.presentation(now:1.5,teaAllowed:true).node == "idle_relaxed" }
 let teaFed=afterRound(); teaFed.feed(now:101)
 check("an offering during tea still plays and tea returns") { teaFed.presentation(now:102,teaAllowed:true).node == "eat_onigiri" && teaFed.presentation(now:105.5,teaAllowed:true).node == "tea_break" }
-print("Dialogue, remark, balloon and tea checks passed; total \(checks.count)")
+
+// Standing yawn: a sleepy answer to a click, or the greeting at sleepy hours.
+func standingIdle(hour: Int? = nil) -> PetBehavior {
+    let m=PetBehavior(now:0); m.remarksEnabled=true; if let hour { m.clock={ PetClock(hour:hour,month:11,day:11) } }
+    m.setBase("idle",now:0); _=m.presentation(now:0.1,yawnAllowed:true); return m
+}
+let dozer=standingIdle(); dozer.click(now:1300)
+check("a click after a long undisturbed stand finds her yawning") {
+    let p=dozer.presentation(now:1300.2,yawnAllowed:true); return p.node == "react_yawn" && p.artwork == .yawn && p.frame == 1 && p.caption == "哈啊…嗯？" && p.balloon == .thought
+}
+check("the yawn holds the covered-mouth pose, then lowers the hand and stands") {
+    dozer.presentation(now:1301,yawnAllowed:true).frame == 2 && dozer.presentation(now:1301.75,yawnAllowed:true).frame == 1 &&
+    dozer.presentation(now:1302.1,yawnAllowed:true).frame == 0 && dozer.presentation(now:1302.4,yawnAllowed:true).node == "idle_relaxed"
+}
+dozer.click(now:1310)
+check("once awake the next click is an ordinary answer") { let p=dozer.presentation(now:1310.1,yawnAllowed:true); return p.node == "react_notice" && p.caption == "嗯？来参拜的？" }
+let alert=standingIdle(); alert.click(now:600)
+check("a shorter stand does not yawn") { alert.presentation(now:600.1,yawnAllowed:true).node == "react_notice" }
+let noArt=PetBehavior(now:0); noArt.setBase("idle",now:0); _=noArt.presentation(now:0.1); noArt.click(now:1300)
+check("without the yawn drawing she answers as before") { noArt.presentation(now:1300.1).node == "react_notice" }
+let stillYawn=standingIdle(); stillYawn.click(now:1300)
+check("reduced motion keeps the yawn as words on the standing still") { let p=stillYawn.presentation(now:1300.5,motionAllowed:false,yawnAllowed:true); return p.artwork == .standing && p.frame == 0 && p.caption == "哈啊…嗯？" }
+let cutShort=standingIdle(); cutShort.click(now:1300); cutShort.click(now:1300.3)
+check("a second click cuts the yawn short with a poke") { cutShort.presentation(now:1300.4,yawnAllowed:true).node == "react_poke" }
+let lateOwl=standingIdle(hour:1); var lateHeard=[(String,String)]()
+for i in 0..<8 { let t=Double(10+i*5); lateOwl.click(now:t); let p=lateOwl.presentation(now:t+0.2,yawnAllowed:true); lateHeard.append((p.node,p.caption)); _=lateOwl.presentation(now:t+3,yawnAllowed:true) }
+check("late at night the late-hour line comes with a yawn, the others do not") {
+    lateHeard[6].0 == "react_yawn" && lateHeard[6].1 == "这么晚，妖怪出没" && lateHeard.enumerated().allSatisfy { $0.offset == 6 || $0.element.0 == "react_notice" } && lateHeard[7].1 == "落叶又得扫了"
+}
+let dayOwl=standingIdle(hour:15); var dayNodes=[String]()
+for i in 0..<8 { let t=Double(10+i*5); dayOwl.click(now:t); dayNodes.append(dayOwl.presentation(now:t+0.2,yawnAllowed:true).node) }
+check("in the afternoon the hour line is just a line") { dayNodes.allSatisfy { $0 == "react_notice" } }
+let nightLaunch=standingIdle(hour:2); nightLaunch.greet(now:1,yawn:true)
+check("a launch at night yawns the greeting") { let p=nightLaunch.presentation(now:1.6,yawnAllowed:true); return p.node == "react_yawn" && p.frame == 2 && p.caption == "这么晚还不睡？" }
+let dayLaunch=standingIdle(hour:14); dayLaunch.greet(now:1,yawn:true)
+check("a launch in the afternoon greets without a yawn") { let p=dayLaunch.presentation(now:1.2,yawnAllowed:true); return p.node == "idle_relaxed" && p.caption == "下午好，喝茶吗" }
+let workLaunch=PetBehavior(now:0); workLaunch.remarksEnabled=true; workLaunch.clock={ PetClock(hour:2,month:11,day:11) }; workLaunch.setWorkStatus("working",activeTaskCount:2,now:0); workLaunch.greet(now:0.1,yawn:true)
+check("a launch into work at night keeps the meal and only greets") { let p=workLaunch.presentation(now:0.3,availableWorkTiers:all,yawnAllowed:true); return p.node == "work_eating_task_2" && p.caption == "这么晚还不睡？" }
+let teaNoYawn=afterRound(); _=teaNoYawn.presentation(now:100.1,availableWorkTiers:all,teaAllowed:true,yawnAllowed:true); teaNoYawn.click(now:1500)
+check("she does not yawn over her tea") { teaNoYawn.presentation(now:1500.1,availableWorkTiers:all,teaAllowed:true,yawnAllowed:true).node == "react_notice" }
+
+// Display bridge: smoke covers a change of pose family; it is timing only.
+func shown(_ node: String, _ artwork: PetArtwork) -> PetPresentation { PetPresentation(node:node,frame:0,caption:"",wantsAnimation:true,artwork:artwork) }
+check("standing to a work meal is bridged, in both directions") {
+    DisplayBridge.covers(from:shown("idle_relaxed",.standing),to:shown("work_eating_task_2",.workEatingTier2)) &&
+    DisplayBridge.covers(from:shown("tea_break",.teaBreak),to:shown("idle_relaxed",.standing))
+}
+check("an offering is bridged on the way down and back up") {
+    DisplayBridge.covers(from:shown("idle_relaxed",.standing),to:shown("eat_onigiri",.eating)) && DisplayBridge.covers(from:shown("eat_onigiri",.eating),to:shown("idle_relaxed",.standing))
+}
+check("poses of one family switch directly as before") {
+    !DisplayBridge.covers(from:shown("work_eating_task_2",.workEatingTier2),to:shown("work_eating_task_4",.workEatingTier4)) &&
+    !DisplayBridge.covers(from:shown("work_eating_task_3",.workEatingTier3),to:shown("tea_break",.teaBreak)) &&
+    !DisplayBridge.covers(from:shown("idle_relaxed",.standing),to:shown("react_yawn",.yawn))
+}
+check("clicks, drags and failure are never put behind smoke") {
+    !DisplayBridge.covers(from:shown("work_eating_task_2",.workEatingTier2),to:shown("react_annoyed",.eating)) &&
+    !DisplayBridge.covers(from:shown("react_notice",.standing),to:shown("eat_onigiri",.eating)) &&
+    !DisplayBridge.covers(from:shown("work_eating_task_2",.workEatingTier2),to:shown("drag_float",.standing)) &&
+    !DisplayBridge.covers(from:shown("drag_land",.standing),to:shown("work_eating_task_2",.workEatingTier2)) &&
+    !DisplayBridge.covers(from:shown("work_eating_task_2",.workEatingTier2),to:shown("failed",.standing))
+}
+check("the swap happens under the full cloud and the bridge lasts 0.4 s") {
+    let s={ (t:Double) in DisplayBridge.step(at:t) }
+    return s(0)! == (true,0) && s(0.08)! == (true,1) && s(0.16)! == (false,1) && s(0.24)! == (false,2) && s(0.32)! == (false,3) && s(0.4) == nil && s(-0.1) == nil && abs(DisplayBridge.duration-0.4)<0.000_001
+}
+print("Dialogue, remark, balloon, tea, yawn and bridge checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

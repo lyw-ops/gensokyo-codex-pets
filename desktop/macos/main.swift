@@ -91,6 +91,37 @@ final class PetLog {
     func flush() { queue.sync {} }
 }
 
+/// The smoke drawings of the display bridge. Optional: without them every pose switches directly.
+struct BridgeArt {
+    let puffs: [NSImage]
+    let failure: String?
+    struct Manifest: Decodable {
+        struct Frame: Decodable { let file: String; let sha256: String }
+        let effect_source_version: Int; let kind: String; let name: String
+        let canvas: Int; let frames: [Frame]
+    }
+    static func load(root: URL, manifestSHA: String) -> BridgeArt {
+        do {
+            let bytes = try Data(contentsOf: root.appendingPathComponent("source.json"))
+            try require(digest(bytes) == manifestSHA, "烟雾清单摘要不匹配")
+            let m = try JSONDecoder().decode(Manifest.self, from: bytes)
+            try require(m.effect_source_version == 1 && m.kind == "display_bridge" && m.name == "poof" && m.canvas == 596
+                        && m.frames.count == 4, "烟雾清单身份不匹配")
+            var puffs = [NSImage]()
+            for (i, frame) in m.frames.enumerated() {
+                try require(frame.file == "frames/puff_\(i).png", "烟雾帧路径不匹配")
+                let data = try Data(contentsOf: root.appendingPathComponent(frame.file))
+                try require(digest(data) == frame.sha256, "第 \(i + 1) 张烟雾校验失败")
+                guard let image = NSImage(data: data), let rep = NSBitmapImageRep(data: data),
+                      rep.pixelsWide == 596, rep.pixelsHigh == 596, rep.hasAlpha else {
+                    throw AssetFailure(message: "第 \(i + 1) 张烟雾不是有效的 596×596 透明 PNG")
+                }
+                puffs.append(image)
+            }
+            return BridgeArt(puffs: puffs, failure: nil)
+        } catch { return BridgeArt(puffs: [], failure: error.localizedDescription) }
+    }
+}
 struct ReactionArt {
     let image: NSImage?
     let failure: String?
@@ -209,6 +240,14 @@ struct ClipSpec {
                  side:596,frameCount:48,fps:10,stateSet:"tea",state:"tea_break",
                  baseKey:"PetTeaBreakBaseSHA256",manifestKey:"PetTeaBreakManifestSHA256",
                  placement:.full,supportEdge:585.0/596,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetYawnManifestSHA256") == nil ? [] : [
+        // A pose table on the standing canvas (0 standing, 1 hand rising, 2 hand over mouth,
+        // 3 standing), so the yawn shares the standing figure's scale and shoe line exactly.
+        ClipSpec(artwork:.yawn,directory:"Yawn",option:"--yawn-root",
+                 side:1254,frameCount:4,fps:10,stateSet:"standing_actions",state:"yawn",
+                 baseKey:"PetYawnBaseSHA256",manifestKey:"PetYawnManifestSHA256",
+                 placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetSleepManifestSHA256") == nil ? [] : [
         ClipSpec(artwork:.sleeping,directory:"Sleep",option:"--sleep-root",
@@ -338,14 +377,17 @@ func artworkRect(in bounds: NSRect, spec: ClipSpec) -> NSRect {
 final class PetView: NSView {
     weak var owner: PetApp?
     var image: NSImage? { didSet { needsDisplay = true } }
+    /// Smoke of the display bridge, drawn over the character while a pose family changes.
+    var overlay: NSImage? { didSet { if overlay !== oldValue { needsDisplay = true } } }
     var dragging = false, pointerHeld = false
     var pointerStart = NSPoint.zero, windowStart = NSPoint.zero
     override var isOpaque: Bool { false }
     override func draw(_ dirtyRect: NSRect) {
         NSColor.clear.setFill(); dirtyRect.fill(using: .copy)
         NSGraphicsContext.current?.imageInterpolation = .high
-        image?.draw(in: artworkRect(in: bounds, artwork: owner?.displayedArtwork ?? .standing), from: .zero, operation: .sourceOver, fraction: 1,
+        image?.draw(in: artworkRect(in: bounds, artwork: owner?.drawnArtwork ?? .standing), from: .zero, operation: .sourceOver, fraction: 1,
                     respectFlipped: false, hints: nil)
+        overlay?.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: false, hints: nil)
         // Her words are drawn by SpeechBalloonController in its own window beside her head.
     }
     override func mouseDown(with event: NSEvent) {
@@ -378,6 +420,16 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var clip: Clip { clips[.eating] }
     var standing: Clip { clips[.standing] }
     var displayedArtwork: PetArtwork = .standing
+    /// What the view is drawing right now. Differs from `displayedArtwork` only for the first
+    /// moments of a display bridge, while the outgoing pose is still under the smoke.
+    var drawnArtwork: PetArtwork = .standing
+    var bridgeArt: BridgeArt?
+    var bridgeStarted: Double?
+    var bridgeFrom: (image: NSImage, artwork: PetArtwork)?
+    var lastOutput: PetPresentation?
+    var lastImage: NSImage?
+    var bridgeEnabled: Bool { !preferences.bool(forKey: "noBridge") }
+    var bridgeAvailable: Bool { bridgeArt?.failure == nil && bridgeArt?.puffs.count == 4 }
     var showingAnnoyed = false
     var displayedAlpha: NSBitmapImageRep {
         if showingAnnoyed, let alpha = reaction.alpha { return alpha }
@@ -419,6 +471,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
 
     /// A damaged or missing tea package simply means she stands up when a round ends.
     var teaAvailable: Bool { clips.contains(.teaBreak) && clips.isVerified(.teaBreak) }
+    /// Without the yawn drawings a sleepy click is answered with the ordinary blink.
+    var yawnAvailable: Bool { clips.contains(.yawn) && clips.isVerified(.yawn) }
 
     init(clips: ClipSet, reaction: ReactionArt, preferences: UserDefaults, qa: Bool) {
         self.clips = clips; self.reaction = reaction; self.preferences = preferences; self.qa = qa
@@ -461,7 +515,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         status.menu = makeMenu()
         if qa { behavior.setBase("idle",now:now) }
         restorePosition(); panel.orderFrontRegardless(); statusBubble.panel.orderFrontRegardless(); pollWorkState()
-        if !qa { behavior.greet(now:now) }
+        if !qa { behavior.greet(now:now, yawn:yawnAvailable && !paused && !reduced) }
         syncPlayback()
         if !qa {
             workTimer = Timer(timeInterval:1,repeats:true) { [weak self] _ in
@@ -635,7 +689,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -644,11 +698,34 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         showingAnnoyed = output.usesAnnoyedArt && reaction.image != nil
         let selected = clips[output.artwork]
         frameIndex = min(output.frame,selected.images.count-1)
-        view.image = image(for:output)
-        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? "伏桌睡姿预览" : (displayedArtwork == .teaBreak ? "收工喝茶" : "吃饭坐姿"))))))))
+        // Display bridge: when the pose family changes, smoke covers the cut. The model has already
+        // moved on; only the picture lags, by two smoke frames.
+        let current = image(for:output)
+        if !qa, bridgeEnabled, bridgeAvailable, !paused, !reduced, !suspended, let previous = lastOutput, let old = lastImage,
+           DisplayBridge.covers(from:previous,to:output) {
+            bridgeStarted = now; bridgeFrom = (old, previous.artwork)
+            log("bridge",["from":previous.node,"to":output.node])
+        }
+        lastOutput = output; lastImage = current
+        var shown = current, puff: NSImage?
+        drawnArtwork = output.artwork
+        if let started = bridgeStarted {
+            if let step = DisplayBridge.step(at: now - started), let art = bridgeArt, !paused, !reduced, !suspended {
+                puff = art.puffs[step.puff]
+                if step.outgoing, let from = bridgeFrom { shown = from.image; drawnArtwork = from.artwork }
+            } else { bridgeStarted = nil; bridgeFrom = nil }
+        }
+        view.image = shown; view.overlay = puff
+        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? "伏桌睡姿预览" : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : "吃饭坐姿")))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
-        if playing && !output.wantsAnimation {
+        if playing && !output.wantsAnimation && bridgeStarted == nil {
             playing = false; timer?.invalidate(); timer = nil
+        }
+        if bridgeStarted != nil && timer == nil {
+            // A bridge into a still pose needs the frame timer for its own 0.4 seconds.
+            playing = true
+            timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
+            RunLoop.main.add(timer!,forMode:.common)
         }
     }
     func pollWorkState() {
@@ -668,7 +745,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -721,6 +798,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             let warning = item("5项以上任务姿态不可用，已安全降级为站姿",nil)
             warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
         }
+        if clips.contains(.yawn), let reason = clips[.yawn].fallback {
+            let warning = item("哈欠不可用，困的时候只眨眼",nil)
+            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+        }
         if clips.contains(.teaBreak), let reason = clips[.teaBreak].fallback {
             let warning = item("收工茶不可用，一轮结束后直接站立",nil)
             warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
@@ -759,6 +840,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
         }
         let idle = item("待机时偶尔吃饭和托腮", #selector(toggleIdleActivities)); idle.state = behavior.idleAutonomy ? .on : .off; menu.addItem(idle)
+        let smoke = item("换姿势时冒一团烟", #selector(toggleBridge)); smoke.state = bridgeEnabled && bridgeAvailable ? .on : .off
+        smoke.isEnabled = bridgeAvailable; menu.addItem(smoke)
         let remarks = item("工作状态变化时说一句", #selector(toggleRemarks)); remarks.state = behavior.remarksEnabled ? .on : .off; menu.addItem(remarks)
         let pause = item(paused ? "继续播放" : "暂停动画", #selector(togglePause)); pause.isEnabled = clips.animated && !reduced; menu.addItem(pause)
         let motion = item(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? "减弱动态（系统已开启）" : "减弱动态", #selector(toggleReduced))
@@ -785,6 +868,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         behavior.idleAutonomy.toggle(); preferences.set(behavior.idleAutonomy, forKey: "idleActivities")
         log("gate",["gate":"idle_activities","value":behavior.idleAutonomy ? "true" : "false"])
         behavior.cancelTransient(now:now); syncPlayback()
+    }
+    @objc func toggleBridge() {
+        preferences.set(bridgeEnabled, forKey: "noBridge")
+        log("gate",["gate":"display_bridge","value":bridgeEnabled ? "true" : "false"])
+        bridgeStarted = nil; bridgeFrom = nil; syncPlayback()
     }
     @objc func toggleRemarks() {
         behavior.remarksEnabled.toggle(); preferences.set(!behavior.remarksEnabled, forKey: "muteRemarks")
@@ -940,6 +1028,19 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 try require(artworkRect(in:NSRect(x:0,y:0,width:160,height:160),artwork:.teaBreak) == artworkRect(in:NSRect(x:0,y:0,width:160,height:160),artwork:.workEatingTier3),
                             "收工茶与工作吃饭的位置不一致")
                 checks.append("tea break native identity, 48-frame selection, reduced motion, standing fallback and the work meals' placement")
+            }
+            if clips.contains(.yawn) {
+                let yawn = clips[.yawn]
+                try require(yawn.fallback == nil && yawn.images.count == 4 && yawn.images[0] === yawn.images[3]
+                            && yawn.images[1] !== yawn.images[0] && yawn.images[2] !== yawn.images[1], "哈欠资源无效")
+                let dozing = PetBehavior(now:0); dozing.setBase("idle",now:0); _ = dozing.presentation(now:0.1,yawnAllowed:true)
+                dozing.click(now:1300)
+                let peak = dozing.presentation(now:1301,yawnAllowed:true)
+                try require(peak.node == "react_yawn" && peak.artwork == .yawn && image(for:peak) === yawn.images[2], "久站后点击没有打哈欠")
+                try require(image(for:dozing.presentation(now:1301,motionAllowed:false,yawnAllowed:true)) === standing.images[0], "减弱动态下哈欠仍在动")
+                let box = NSRect(x:0,y:0,width:160,height:160)
+                try require(artworkRect(in:box,artwork:.yawn) == artworkRect(in:box,artwork:.standing), "哈欠与站姿的位置不一致")
+                checks.append("standing yawn native identity, pose selection, reduced motion and the standing placement")
             }
             try require(reaction.image != nil && reaction.failure == nil, "生气表情加载失败")
             let model = PetBehavior(now:0); model.setBase("working",now:0)
@@ -1287,6 +1388,8 @@ let resources = Bundle.main.resourceURL!
 let reactionRoot = option("--reaction-root").map { URL(fileURLWithPath:$0) } ?? resources.appendingPathComponent("Reactions")
 let reactionSHA = Bundle.main.object(forInfoDictionaryKey:"PetAnnoyedSHA256") as? String ?? ""
 let reaction = ReactionArt.load(root:reactionRoot,sha:reactionSHA)
+let poofSHA = Bundle.main.object(forInfoDictionaryKey:"PetPoofManifestSHA256") as? String
+let poof = poofSHA.map { BridgeArt.load(root:option("--poof-root").map { URL(fileURLWithPath:$0) } ?? resources.appendingPathComponent("Poof"), manifestSHA:$0) }
 do {
     var loaded = [PetArtwork: Clip]()
     for spec in ClipSpec.registry {
@@ -1295,7 +1398,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .yawn {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -1363,6 +1466,9 @@ do {
             "work_tier_5_frames":clips.contains(.workEatingTier5) ? clips[.workEatingTier5].images.count : 0,
             "work_tier_5_duration":clips.contains(.workEatingTier5) ? clips[.workEatingTier5].total : 0,
             "work_tier_5_reason":clips.contains(.workEatingTier5) ? (clips[.workEatingTier5].fallback ?? "none") : "not packaged",
+            "poof_frames":poof?.puffs.count ?? 0, "poof_reason":poof.map { $0.failure ?? "none" } ?? "not packaged",
+            "yawn_frames":clips.contains(.yawn) ? clips[.yawn].images.count : 0,
+            "yawn_reason":clips.contains(.yawn) ? (clips[.yawn].fallback ?? "none") : "not packaged",
             "tea_break_frames":clips.contains(.teaBreak) ? clips[.teaBreak].images.count : 0,
             "tea_break_duration":clips.contains(.teaBreak) ? clips[.teaBreak].total : 0,
             "tea_break_reason":clips.contains(.teaBreak) ? (clips[.teaBreak].fallback ?? "none") : "not packaged",
@@ -1372,6 +1478,7 @@ do {
         let prefs = qa ? UserDefaults(suiteName:option("--qa-domain") ?? appID + ".qa")! : UserDefaults.standard
         let app = NSApplication.shared
         let delegate = PetApp(clips:clips,reaction:reaction,preferences:prefs,qa:qa)
+        delegate.bridgeArt = poof
         app.delegate = delegate; app.run()
     }
 } catch {

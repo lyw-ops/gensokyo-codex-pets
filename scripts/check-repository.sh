@@ -112,6 +112,17 @@ required_files=(
   pets/reimu/animations/tea/sources/tea_break-v1/frames/frame_047.png
   desktop/macos/SpeechBalloon.swift
   desktop/macos/test_tea_break.py
+  desktop/macos/test_yawn.py
+  desktop/macos/test_poof.py
+  pets/reimu/effects/poof-v1/source.json
+  pets/reimu/effects/poof-v1/README.md
+  pets/reimu/effects/poof-v1/frames/puff_0.png
+  pets/reimu/effects/poof-v1/frames/puff_3.png
+  pets/reimu/animations/standing/sources/yawn-v1/source.json
+  pets/reimu/animations/standing/sources/yawn-v1/README.md
+  pets/reimu/animations/standing/sources/yawn-v1/base.png
+  pets/reimu/animations/standing/sources/yawn-v1/frames/frame_000.png
+  pets/reimu/animations/standing/sources/yawn-v1/frames/frame_003.png
   pets/reimu/animations/eating/sources/task_3-eating-keyframes-v1/source.json
   pets/reimu/animations/eating/sources/task_3-eating-keyframes-v1/README.md
   pets/reimu/animations/eating/sources/task_3-eating-keyframes-v1/base.png
@@ -374,6 +385,36 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"tea_break frame {index} digest mismatch")
 if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
     raise SystemExit("tea_break does not start and end on its rest pose")
+
+# The standing yawn: a four-pose table whose base and outer frames are the approved standing still.
+root = Path("pets/reimu/animations/standing/sources/yawn-v1")
+manifest = json.loads((root / "source.json").read_text())
+standing = "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+if manifest.get("state_set") != "standing_actions" or manifest.get("state") != "yawn":
+    raise SystemExit("yawn identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 4, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
+    raise SystemExit("yawn playback or canvas mismatch")
+frames = manifest.get("frames", [])
+if len(frames) != 4 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
+    raise SystemExit("yawn base is not the approved standing still")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"yawn frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"yawn frame {index} digest mismatch")
+if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 3:
+    raise SystemExit("yawn does not start and end on the approved standing still with two distinct poses between")
+
+# The display-bridge smoke: four digest-pinned drawings, labelled as a display bridge.
+root = Path("pets/reimu/effects/poof-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("kind") != "display_bridge" or manifest.get("name") != "poof" or manifest.get("canvas") != 596:
+    raise SystemExit("poof identity mismatch")
+if [f["file"] for f in manifest.get("frames", [])] != [f"frames/puff_{i}.png" for i in range(4)]:
+    raise SystemExit("poof frame declaration mismatch")
+for frame in manifest["frames"]:
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"poof {frame['file']} digest mismatch")
 PY
 
 node --experimental-default-type=module tools/test_app_runtime.mjs >/dev/null

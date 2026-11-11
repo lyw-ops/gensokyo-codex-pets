@@ -1,0 +1,74 @@
+{
+  "approval": {
+    "motion": "approved by the maintainer on 2026-11-11 (\"都可以，安装\") from a review GIF composited offline on the runtime timing, not an app recording; not yet seen running in the app at approval time",
+    "request": "the maintainer suggested transition animations (\"然后我也建议我们做一些过度动画\") on 2026-11-11"
+  },
+  "canvas": 596,
+  "character": "reimu",
+  "effect_source_version": 1,
+  "frames": [
+    {
+      "file": "frames/puff_0.png",
+      "sha256": "f87277781e6a0ca81cc2ea2f87c1d44af9dafe538b0a1b0d4d4320768a72a04d"
+    },
+    {
+      "file": "frames/puff_1.png",
+      "sha256": "1131ee1cefd6c916fe0511516b18884cb35b723e00974bd8b140df841a8bdbf2"
+    },
+    {
+      "file": "frames/puff_2.png",
+      "sha256": "2ded44d3e66391d5487543e319d7e7818f31788bc6563f034f5f22bbabb04ddc"
+    },
+    {
+      "file": "frames/puff_3.png",
+      "sha256": "7de9c84540a531795e4eea2d7c949c829c51cbf619423fc44779b2d657482e2f"
+    }
+  ],
+  "kind": "display_bridge",
+  "name": "poof",
+  "provenance": {
+    "delivered_sha256": "640c14b39ba51f0de6fc3d7ccc12c25d795f17e6e86a0858f3bdb6173180e904",
+    "full_cloud_hides": {
+      "standing": 0.971,
+      "tea": 0.977,
+      "tier_2": 0.896,
+      "tier_5": 0.965
+    },
+    "harness_build": "build/reimu-poof-bridge-v1",
+    "origin": "one generated 2x2 sprite sheet, drawn through the Codex CLI bundled with ChatGPT.app (image_generation) with the approved task_3 still as style reference",
+    "processing": "alpha below 24 cleared, each stage centred on a 596 px canvas; the full cloud scaled uniformly by 1.064 to reach the canvas edge"
+  },
+  "use": {
+    "never": [
+      "click reactions",
+      "dragging and landing",
+      "failure",
+      "reduced motion",
+      "poses of the same family"
+    ],
+    "step_ms": 80,
+    "steps": [
+      {
+        "pose": "outgoing",
+        "puff": 0
+      },
+      {
+        "pose": "outgoing",
+        "puff": 1
+      },
+      {
+        "pose": "incoming",
+        "puff": 1
+      },
+      {
+        "pose": "incoming",
+        "puff": 2
+      },
+      {
+        "pose": "incoming",
+        "puff": 3
+      }
+    ],
+    "what": "smoke drawn over the pet window while the pose family changes (standing, floor seat, low table); it hides a cut, it is not an authored character transition"
+  }
+}

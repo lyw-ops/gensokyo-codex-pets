@@ -1,0 +1,155 @@
+{
+  "approval": {
+    "motion": "approved by the maintainer on 2026-11-11 (\"都可以，安装\") from the side-by-side review GIF at 320 px, before installation; not yet seen running in the app at approval time",
+    "request": "the maintainer asked for this action (\"画打哈欠\") on 2026-11-11",
+    "source_image": "the approved neutral_standing_v1 still, byte-identical as base.png and as frames 0 and 3"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+  },
+  "canvas": {
+    "height": 1254,
+    "width": 1254
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "4813a7c36e8115a304d943e8e7ed15cf35163dad6ae01aedff4efdfc3c266f38"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "ad0d7b79a07c16a31e2ca9ad8d14372e9afed9ff05f1a5832f38b1def166c0fd"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    }
+  ],
+  "motion": {
+    "description": "a pose table for a standing yawn: 0 standing, 1 drowsy eyes with one hand rising to chest height, 2 eyes closed with the hand over her mouth and a small tear, 3 standing; the runtime action picks poses by index (rise, hold, lower)",
+    "drawings": {
+      "k1": {
+        "delivered_sha256": "5e5d58345e2b7d12219e1a3464529016795ccb5e44de6fe63bb1f08d7a036813",
+        "px_changed_at_160px_ge_12": 1248,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "9538651bc0f3bd72e088fbb7885daadfeeef60ab9ac4acd5d92ce431b63aed4a",
+        "px_changed_at_160px_ge_12": 1477,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      }
+    },
+    "feather_px": 16,
+    "mask": "inside the rectangles only regions that really differ in colour or alpha are taken (blurred difference >= 30, specks removed, grown and softened); blended on premultiplied pixels",
+    "runtime_action_frames_at_10fps": [
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "static": [
+      "everything outside the take rectangles equals the approved standing still, including the other sleeve, the hair, the bow, the skirt hem and the shoes"
+    ],
+    "take_rectangles_exclusive": [
+      [
+        495,
+        285,
+        770,
+        480
+      ],
+      [
+        556,
+        440,
+        945,
+        1000
+      ]
+    ],
+    "timeline": [
+      "rest",
+      "k1",
+      "k2",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 4,
+    "loop": true
+  },
+  "provenance": {
+    "derived_from_sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7",
+    "drawing_origin": "image-model edits of the approved standing still, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "alpha_bbox": {
+        "k1": [
+          353,
+          39,
+          932,
+          1230
+        ],
+        "k2": [
+          353,
+          39,
+          932,
+          1230
+        ],
+        "still": [
+          353,
+          39,
+          932,
+          1230
+        ]
+      },
+      "changed_pixels_outside_take_rectangles": 0,
+      "px_changed_at_160px_ge_12": {
+        "k1_vs_k2": 913,
+        "k1_vs_still": 1248,
+        "k2_vs_still": 1477
+      },
+      "reduced_motion_all_frames_equal_standing_still": true
+    },
+    "harness_animation_id": "reimu_standing_yawn_v1",
+    "harness_build": "build/reimu-standing-yawn-v1",
+    "harness_plan_digest": "sha256:3a5fa2db67291391b0e8dbee39177665cf3069f5814e0a9635dde2e0b3f55747",
+    "harness_version": "0.8.0",
+    "pixel_policy": "only changed regions inside the take rectangles come from the image-model drawings, feathered 16 px; every other pixel is the approved standing still"
+  },
+  "state": "yawn",
+  "state_set": "standing_actions"
+}

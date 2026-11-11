@@ -15,6 +15,8 @@ def main():
     p.add_argument('--work-tier-4',type=Path,help='Visually approved exact 596px task_4 eating-keyframes work-eating package')
     p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 eating-keyframes work-eating package')
     p.add_argument('--tea-break',type=Path,help='Exact 596px tea_break-v1 package shown after a round of work')
+    p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v1 pose table')
+    p.add_argument('--poof',type=Path,help='poof-v1 display-bridge smoke drawings')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--slouch',type=Path,help='Reviewed optional double-cheek package')
     p.add_argument('--sleep',type=Path,help='Selected static sleep package, preview only')
@@ -113,6 +115,30 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(tier5/record['file'])==record['sha256']
         assert tm['frames'][0]['sha256']==tm['base']['sha256']==tm['frames'][-1]['sha256']
+    if a.poof:
+        poof=a.poof.resolve()
+        assert poof not in app.parents and app not in poof.parents
+        assert sha(poof/'source.json')=='d3b34ce9abc88441b5356402652b359d692757414fbc196c650af10dde14d6ff', 'Unpinned poof manifest'
+        pm=json.loads((poof/'source.json').read_text())
+        assert pm['effect_source_version']==1 and pm['kind']=='display_bridge' and pm['name']=='poof' and pm['canvas']==596
+        assert [f['file'] for f in pm['frames']]==[f'frames/puff_{i}.png' for i in range(4)]
+        for record in pm['frames']:
+            assert sha(poof/record['file'])==record['sha256']
+    if a.yawn:
+        yawn=a.yawn.resolve()
+        assert yawn not in app.parents and app not in yawn.parents
+        assert sha(yawn/'source.json')=='ca427f972ebc875a57574a50a93749d1bdc0e4e3eb520604fe1360444713f3ed', 'Unpinned yawn manifest'
+        ym=json.loads((yawn/'source.json').read_text())
+        assert ym['exact_frame_source_version']==1 and ym['character']=='reimu'
+        assert ym['state_set']=='standing_actions' and ym['state']=='yawn'
+        assert ym['canvas']=={'width':1254,'height':1254}
+        assert ym['playback']=={'fps':10,'frame_count':4,'loop':True}
+        assert ym['base']=={'file':'base.png','sha256':BASE_SHA} and sha(yawn/'base.png')==BASE_SHA, 'Yawn must start from the approved standing still'
+        assert len(ym['frames'])==4
+        for i,record in enumerate(ym['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(yawn/record['file'])==record['sha256']
+        assert ym['frames'][0]['sha256']==BASE_SHA==ym['frames'][-1]['sha256']
     if a.tea_break:
         tea=a.tea_break.resolve()
         assert tea not in app.parents and app not in tea.parents
@@ -163,7 +189,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.22','24') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.23','25') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -192,6 +218,12 @@ def main():
         shutil.copytree(a.work_tier_5,resources/'WorkEatingTier5',copy_function=shutil.copyfile)
         info.update(PetWorkTier5BaseSHA256=sha(resources/'WorkEatingTier5/base.png'),
                     PetWorkTier5ManifestSHA256=sha(resources/'WorkEatingTier5/source.json'))
+    if a.poof:
+        shutil.copytree(a.poof,resources/'Poof',copy_function=shutil.copyfile)
+        info.update(PetPoofManifestSHA256=sha(resources/'Poof/source.json'))
+    if a.yawn:
+        shutil.copytree(a.yawn,resources/'Yawn',copy_function=shutil.copyfile)
+        info.update(PetYawnBaseSHA256=sha(resources/'Yawn/base.png'),PetYawnManifestSHA256=sha(resources/'Yawn/source.json'))
     if a.tea_break:
         shutil.copytree(a.tea_break,resources/'TeaBreak',copy_function=shutil.copyfile)
         info.update(PetTeaBreakBaseSHA256=sha(resources/'TeaBreak/base.png'),

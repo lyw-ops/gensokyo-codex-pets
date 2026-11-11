@@ -1,5 +1,23 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 1.23 / build 25：站姿打哈欠、换姿势时的烟雾过渡（用户确认后安装）
+
+用户说「画打哈欠」和「然后我也建议我们做一些过度动画」，看过两张对照动图后回复「都可以，安装」。两样随 1.23 / build 25 安装。
+确认依据是动图（烟雾那张是按运行时序离线合成的，不是应用录屏）；安装时偏好 `reduced = 1`（减弱动态开着），这种情况下两样都不会出现。
+
+- 哈欠：`pets/reimu/animations/standing/sources/yawn-v1/`（站姿画布上的 4 帧姿态表：站姿、抬手、捂嘴、站姿；`base.png` 就是批准的站姿），
+  `PetAction.yawn`（优先级低于一切点击）、`PetClock.isSleepy`、`greet(yawn:)`、`presentation(yawnAllowed:)`、`build.py --yawn`、`test_yawn.py`。
+  触发：站着没人理满 20 分钟后的第一下点击；23 点到 7 点点到时段台词时；这些时段启动应用且她站着时的问候。
+- 烟雾过渡：`pets/reimu/effects/poof-v1/`（四张烟雾图，`kind: display_bridge`），`PoseFamily`、`DisplayBridge`（纯时序规则，在 `PetBehavior.swift`），
+  `main.swift` 在角色之上叠一层烟雾，菜单「换姿势时冒一团烟」（偏好键 `noBridge`），`build.py --poof`、`test_poof.py`。
+  只在姿势家族变化（站姿 / 地上坐 / 矮桌）且两边都不是点击反应、拖动、出错时出现；行为模型不等它。
+  它是如实标注的显示桥，不是画出来的起身 / 坐下；站姿与坐姿之间的作者帧过渡仍未做。
+- `build.py` 钉的是带确认记录的两个清单（哈欠 `ca427f97…`，烟雾 `d3b34ce9…`）。`--yawn`、`--poof` 可选，缺失时行为与 1.22 相同。
+- 行为 292 项、原生 42 项、哈欠 4、烟雾 4、收工茶 5 及其余检查、仓库门禁在安装的这份构建上通过；已安装的加载器报告 `yawn_reason`、`poof_reason` 均为 none。
+- 回退包：Harness `build/reimu-1.23-install-20261111/rollback-1.22-build24.zip`。
+记录见 Harness `docs/decisions/2026-11-11-reimu-standing-yawn.md`、`2026-11-11-reimu-poof-display-bridge.md`。
+
+
 ## 2026-11-11 用户确认漫画对话框和收工茶
 
 用户对「对话框和收工茶的样子可以吗？」回复「都可以」。下面两条里写的「未经用户确认」是确认之前的状态。

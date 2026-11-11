@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -69,6 +69,7 @@ struct ActionSpec {
 enum PetAction: String, CaseIterable {
     case notice = "react_notice", poke = "react_poke", annoyed = "react_annoyed"
     case stare = "react_stare"
+    case yawn = "react_yawn"
     case feed = "eat_onigiri", idleMeal = "idle_meal", landing = "drag_land"
     case pauseChew = "pause_chew"
     case tableSlouch = "idle_table_slouch"
@@ -95,6 +96,11 @@ enum PetAction: String, CaseIterable {
         // lids. One shipped eyelid drawing held for a second; nothing new was authored.
         .stare: ActionSpec(duration: 1.1, priority: 72, caption: "……",
                            frames: .table(Array(repeating: 96, count: 20) + [0, 0], fps: 20)),
+        // A standing yawn: the hand rises, covers her mouth for a long breath, and drops again.
+        // Frames index the yawn clip's pose table (0 standing, 1 hand rising, 2 hand over mouth).
+        // Any click outranks it, so a yawn never makes her deaf to the user.
+        .yawn: ActionSpec(duration: 2.3, priority: 40, artwork: .yawn,
+                          frames: .table([0, 1, 1, 1] + Array(repeating: 2, count: 12) + [1, 1, 1, 0, 0, 0, 0], fps: 10)),
         .annoyed: ActionSpec(duration: 1.2, priority: 73, caption: "让我吃完嘛", artwork: .eating,
                              locked: true, usesReactionArt: true, frames: .still(0)),
         .landing: ActionSpec(duration: 0.3, priority: 60, caption: "站好了",
@@ -144,6 +150,8 @@ enum PetScene: Hashable {
 struct PetClock {
     let hour: Int, month: Int, day: Int
     var isNewYear: Bool { month == 1 && day <= 3 }
+    /// Late night and early morning, when she would rather be asleep.
+    var isSleepy: Bool { hour >= 23 || hour <= 7 }
 }
 
 /// Something that really happened to the observed work, which she remarks on once.
@@ -203,6 +211,8 @@ enum PetLines {
     static let drag = ["喂，要带我去哪", "我自己会飞啦", "轻点，别晃", "放我下来啦"]
     static let landing = ["站好了", "就这儿吧", "这里风水不错", "新神社选址？"]
     static let feed = ["供品我收下了", "多谢款待", "下次带点茶来", "香火钱也欢迎"]
+    /// Clicked after standing undisturbed for a long while: she had dozed off on her feet.
+    static let yawn = ["哈啊…嗯？", "呼啊…有事？", "嗯…睡着了"]
 
     /// What she says when the observed work really changes. A finished round is never
     /// called a success: the observer only knows that it ended.
@@ -252,7 +262,7 @@ enum PetLines {
         let clocks = (0..<24).map { PetClock(hour: $0, month: 1 + $0 % 12, day: 15) }
             + [PetClock(hour: 9, month: 1, day: 1)]
         return [notice, poke, stare, annoyed].flatMap { $0.values.joined() } + annoyedEating
-            + drag + landing + feed + events.values.joined()
+            + drag + landing + feed + yawn + events.values.joined()
             + clocks.flatMap { [hourLine($0), seasonLine($0), greeting($0)] }
     }
 
@@ -356,6 +366,9 @@ final class PetBehavior {
     /// table with a cup of tea instead of standing up at once.
     private var teaBreak = false
     private var teaVisible = false
+    private var yawnVisible = false
+    /// Undisturbed standing time after which a click finds her dozing.
+    static let dozeAfter = 1200.0
     private var pendingChain: PetAction?
     /// Earliest next autonomy tick. Kept under the old name so the log stays readable.
     private(set) var nextMealAttempt: Double
@@ -405,8 +418,18 @@ final class PetBehavior {
         trace("remark", ["event": event.rawValue, "line": text])
     }
 
-    /// The host calls this once after launch.
-    func greet(now: Double) { say(.greeting, now: now) }
+    /// The host calls this once after launch. At sleepy hours, standing, she yawns the greeting.
+    func greet(now: Double, yawn: Bool = false) {
+        guard remarksEnabled else { return }
+        if yawn, action == nil, ["idle", "round_ended"].contains(base), !teaBreak, let clock = clock?(), clock.isSleepy,
+           start(.yawn, now: now) {
+            let text = PetLines.greeting(clock)
+            reactionLine = text; lastRemark = now
+            trace("remark", ["event": PetEvent.greeting.rawValue, "line": text, "with": PetAction.yawn.rawValue])
+            return
+        }
+        say(.greeting, now: now)
+    }
 
     private func spec(_ action: PetAction) -> ActionSpec {
         specs[action] ?? PetAction.production[action]!
@@ -610,6 +633,7 @@ final class PetBehavior {
 
     func click(now: Double) {
         expire(now: now)
+        let undisturbed = now - quietStarted
         resetQuiet(now: now)
         guard !dragging, base != "failed", now >= clickBlockedUntil else { return }
         if let current = action, spec(current).locked { return }
@@ -620,12 +644,26 @@ final class PetBehavior {
         // A later click escalates a reaction that is already showing; keep the scene she was
         // in before the first click instead of reading the reaction itself.
         let scene = [.notice, .poke, .stare].contains(action) ? reactionScene : currentScene()
-        if start(next, now: now) {
+        // A first click on her plain standing pose may find her sleepy instead of alert: after a
+        // long undisturbed stand, or when the line she is about to say is the late-hour one.
+        var yawned: String?
+        if next == .notice, scene == .idle, action == nil, yawnVisible, ["idle", "round_ended"].contains(base) {
+            let key = "\(PetAction.notice.rawValue)/\(scene)"
+            if undisturbed >= PetBehavior.dozeAfter {
+                yawned = PetLines.yawn[nextTurn("yawn") % PetLines.yawn.count]
+            } else if let clock = clock?(), clock.isSleepy {
+                let lines = PetLines.lines(for: .notice, scene: scene, clock: clock)
+                if lines[lineTurns[key, default: 0] % lines.count] == PetLines.hourLine(clock) {
+                    yawned = lines[nextTurn(key) % lines.count]
+                }
+            }
+        }
+        if start(yawned == nil ? next : .yawn, now: now) {
             reactionScene = scene
             remark = nil // She answers the click; the earlier remark is over.
-            let lines = PetLines.lines(for: next, scene: scene, clock: clock?())
-            reactionLine = lines.isEmpty ? nil
-                : lines[nextTurn("\(next.rawValue)/\(scene)") % lines.count]
+            let lines = yawned == nil ? PetLines.lines(for: next, scene: scene, clock: clock?()) : []
+            reactionLine = yawned ?? (lines.isEmpty ? nil
+                : lines[nextTurn("\(next.rawValue)/\(scene)") % lines.count])
             if next == .annoyed {
                 clickBlockedUntil = now + (spec(next).duration ?? 0) + 2
                 clickCount = 0
@@ -705,10 +743,11 @@ final class PetBehavior {
 
     func presentation(now: Double, motionAllowed: Bool = true, mealsAllowed: Bool = true,
                       slouchAllowed: Bool = true, availableWorkTiers: Set<Int> = [2],
-                      teaAllowed: Bool = false) -> PetPresentation {
+                      teaAllowed: Bool = false, yawnAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
         visibleWorkTiers = availableWorkTiers
         teaVisible = teaAllowed
+        yawnVisible = yawnAllowed
         let enabled = motionAllowed && mealsAllowed
         if enabled != autonomyEnabled {
             autonomyEnabled = enabled
@@ -797,6 +836,40 @@ struct PetPresentation {
     var artwork: PetArtwork = .standing
     /// The manga balloon her words are drawn in.
     var balloon: BalloonStyle { BalloonStyle.pick(text: caption, node: node) }
+}
+
+/// The drawing family a pose belongs to. The families differ in scale and scene, so a change
+/// of family is the hard cut that a display bridge covers.
+enum PoseFamily {
+    case standing, floor, table
+    init(_ artwork: PetArtwork) {
+        switch artwork {
+        case .standing, .yawn: self = .standing
+        case .eating: self = .floor
+        default: self = .table
+        }
+    }
+}
+
+/// A display bridge, not an authored character transition: a puff of smoke hides the cut between
+/// two pose families while the drawing underneath is swapped. Pure timing; the host draws it, and
+/// the behavior model never waits for it, so every state and input is as immediate as before.
+enum DisplayBridge {
+    static let frameSeconds = 0.08
+    /// Per step: is the outgoing pose still the one under the smoke, and which smoke drawing.
+    static let steps: [(outgoing: Bool, puff: Int)] = [(true, 0), (true, 1), (false, 1), (false, 2), (false, 3)]
+    static var duration: Double { frameSeconds * Double(steps.count) }
+
+    static func step(at elapsed: Double) -> (outgoing: Bool, puff: Int)? {
+        guard elapsed >= 0, elapsed < duration - 0.000_001 else { return nil }
+        return steps[min(steps.count - 1, Int(elapsed / frameSeconds + 0.000_001))]
+    }
+    /// Only a change of family between two settled poses is bridged. Click reactions, dragging
+    /// and failure take the body at once and are never delayed behind smoke.
+    static func covers(from: PetPresentation, to: PetPresentation) -> Bool {
+        guard PoseFamily(from.artwork) != PoseFamily(to.artwork) else { return false }
+        return ![from, to].contains { $0.node.hasPrefix("react_") || $0.node.hasPrefix("drag_") || $0.node == "failed" }
+    }
 }
 
 /// The four balloon shapes of a manga page, chosen from how the line is said.
