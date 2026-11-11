@@ -1,8 +1,8 @@
 {
   "approval": {
-    "motion": "approved by the maintainer on 2026-11-11 (\"可以，安装\") from the side-by-side review GIF at 320 px, composited offline on the runtime timing, with the weak spots listed; not yet seen running in the app at approval time",
+    "motion": "poses 1 and 3 were approved by the maintainer on 2026-11-11; the in-between pose 2 was added the same day and approved by the maintainer (\"可以，安装\") from a review GIF composited offline on the runtime table, before installation",
     "request": "the maintainer asked for the remaining designed actions (\"做完\") on 2026-11-11",
-    "source_image": "the approved neutral_standing_v1 still, byte-identical as base.png and as frames 0 and 3"
+    "source_image": "the approved neutral_standing_v1 still, byte-identical as base.png and as frames 0 and 4"
   },
   "base": {
     "file": "base.png",
@@ -28,16 +28,21 @@
     {
       "duration_ms": 100,
       "file": "frames/frame_002.png",
-      "sha256": "30b4394cea7c971b06dbe112a162475166733890ecea8e2ae3f1cb0f1088ffa8"
+      "sha256": "08e8f4b73a7a8083872e6b66c21a3510f176e8f3f7ec7d389a701a14b03cde45"
     },
     {
       "duration_ms": 100,
       "file": "frames/frame_003.png",
+      "sha256": "30b4394cea7c971b06dbe112a162475166733890ecea8e2ae3f1cb0f1088ffa8"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
       "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
     }
   ],
   "motion": {
-    "description": "a pose table for brandishing her gohei on the fourth click of her standing pose: 0 standing, 1 a cross frown with the wand drawn at chest height, 2 the wand raised beside her head with a scolding shout, 3 standing; the runtime action picks poses by index (draw, brandish, lower)",
+    "description": "a pose table for brandishing her gohei on the fourth click of her standing pose: 0 standing, 1 a cross frown with the wand drawn at her side, 2 the wand upright at shoulder height, 3 the wand raised beside her head with a scolding shout, 4 standing; the runtime action picks poses by index (draw, raise, brandish, lower)",
     "drawings": {
       "k1": {
         "delivered_sha256": "5492eccb82baf199527bf5c2eec98229ad773ef7ed54a2b70bbd878f82b50472",
@@ -54,6 +59,14 @@
           0,
           0
         ]
+      },
+      "km": {
+        "delivered_sha256": "edbf7c15c03955d6c02e48bb542bcdc21041a257eeb5dd766f30b3f70c5fcc0e",
+        "px_changed_at_160px_ge_12": 1820,
+        "registration_shift_px": [
+          0,
+          0
+        ]
       }
     },
     "feather_px": 16,
@@ -61,17 +74,17 @@
     "runtime_action_frames_at_10fps": [
       1,
       1,
-      1,
       2,
       2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
       2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      2,
-      1,
       1,
       0,
       0,
@@ -106,13 +119,14 @@
     "timeline": [
       "rest",
       "k1",
+      "km",
       "k2",
       "rest"
     ]
   },
   "playback": {
     "fps": 10,
-    "frame_count": 4,
+    "frame_count": 5,
     "loop": true
   },
   "provenance": {
@@ -132,6 +146,12 @@
           1130,
           1230
         ],
+        "km": [
+          353,
+          39,
+          907,
+          1230
+        ],
         "still": [
           353,
           39,
@@ -142,14 +162,17 @@
       "changed_pixels_outside_take_rectangles": 0,
       "px_changed_at_160px_ge_12": {
         "k1_vs_k2": 2188,
+        "k1_vs_km": 1197,
         "k1_vs_still": 1651,
-        "k2_vs_still": 2264
+        "k2_vs_still": 2264,
+        "km_vs_k2": 2056,
+        "km_vs_still": 1820
       },
       "reduced_motion_all_frames_equal_standing_still": true
     },
-    "harness_animation_id": "reimu_standing_gohei_v1",
+    "harness_animation_id": "reimu_standing_gohei_v2",
     "harness_build": "build/reimu-standing-gohei-v1",
-    "harness_plan_digest": "sha256:3deca35e59cfaf1e94a703e2feed719b2006de7d94556f3b117b40a6f7869c7b",
+    "harness_plan_digest": "sha256:af74415ddc0c032d27f2dfb7ace9bf62ccc49b5f0e5c027ecf98a654cf621697",
     "harness_version": "0.8.0",
     "pixel_policy": "only changed regions inside the take rectangle come from the image-model drawings, feathered 16 px; every other pixel is the approved standing still"
   },

@@ -29,8 +29,8 @@ def others_intact(result):
 
 
 result = validate()
-assert result["droop_frames"] == 4 and result["droop_reason"] == "none"
-checks.append("native loader accepts the pinned four-pose droop table")
+assert result["droop_frames"] == 5 and result["droop_reason"] == "none"
+checks.append("native loader accepts the pinned five-slot droop table")
 
 with tempfile.TemporaryDirectory(prefix="reimu-droop-qa-") as temp:
     root = Path(temp) / "Droop"

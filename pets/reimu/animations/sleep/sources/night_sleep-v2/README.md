@@ -5,6 +5,8 @@ The native shell picks them by index to fall asleep late at night and to wake up
 
 `base.png` is the sleep drawing the maintainer selected in September, with the native size and placement confirmed then. The
 other three were made from it at the same time; below y 720 they are that same drawing, so the table and tatami never move.
-The files are byte-identical to the September preview package (`build/sleep-chain-stable-v2/native/Sleep` in the Harness).
+Those four files are byte-identical to the September preview package (`build/sleep-chain-stable-v2/native/Sleep`).
+`poses/breath.png` is the sleep drawing at the top of a breath in: an image-model edit made on 2026-11-11, pasted onto `base.png`
+above the table top only (`build/reimu-sleep-breath-v1`). Asleep, the shell shows it for 1.6 s of every 4 s.
 
-The maintainer asked for the night sleep and approved it on 2026-11-11 from the review GIF, before installation; see `approval` in `source.json`.
+The maintainer approved the night sleep and its breathing pose on 2026-11-11 from review GIFs, before installation; see `approval` in `source.json`.

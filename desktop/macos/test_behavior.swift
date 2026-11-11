@@ -820,7 +820,8 @@ check("a click after a long undisturbed stand finds her yawning") {
     let p=dozer.presentation(now:1300.2,yawnAllowed:true); return p.node == "react_yawn" && p.artwork == .yawn && p.frame == 1 && p.caption == "哈啊…嗯？" && p.balloon == .thought
 }
 check("the yawn holds the covered-mouth pose, then lowers the hand and stands") {
-    dozer.presentation(now:1301,yawnAllowed:true).frame == 2 && dozer.presentation(now:1301.75,yawnAllowed:true).frame == 1 &&
+    dozer.presentation(now:1300.35,yawnAllowed:true).frame == 2 && dozer.presentation(now:1301,yawnAllowed:true).frame == 3 &&
+    dozer.presentation(now:1301.75,yawnAllowed:true).frame == 2 && dozer.presentation(now:1301.85,yawnAllowed:true).frame == 1 &&
     dozer.presentation(now:1302.1,yawnAllowed:true).frame == 0 && dozer.presentation(now:1302.4,yawnAllowed:true).node == "idle_relaxed"
 }
 dozer.click(now:1310)
@@ -842,7 +843,7 @@ let dayOwl=standingIdle(hour:15); var dayNodes=[String]()
 for i in 0..<8 { let t=Double(10+i*5); dayOwl.click(now:t); dayNodes.append(dayOwl.presentation(now:t+0.2,yawnAllowed:true).node) }
 check("in the afternoon the hour line is just a line") { dayNodes.allSatisfy { $0 == "react_notice" } }
 let nightLaunch=standingIdle(hour:2); nightLaunch.greet(now:1,yawn:true)
-check("a launch at night yawns the greeting") { let p=nightLaunch.presentation(now:1.6,yawnAllowed:true); return p.node == "react_yawn" && p.frame == 2 && p.caption == "这么晚还不睡？" }
+check("a launch at night yawns the greeting") { let p=nightLaunch.presentation(now:1.6,yawnAllowed:true); return p.node == "react_yawn" && p.frame == 3 && p.caption == "这么晚还不睡？" }
 let dayLaunch=standingIdle(hour:14); dayLaunch.greet(now:1,yawn:true)
 check("a launch in the afternoon greets without a yawn") { let p=dayLaunch.presentation(now:1.2,yawnAllowed:true); return p.node == "idle_relaxed" && p.caption == "下午好，喝茶吗" }
 let workLaunch=PetBehavior(now:0); workLaunch.remarksEnabled=true; workLaunch.clock={ PetClock(hour:2,month:11,day:11) }; workLaunch.setWorkStatus("working",activeTaskCount:2,now:0); workLaunch.greet(now:0.1,yawn:true)
@@ -907,9 +908,11 @@ check("a failure starts on the standing pose and sinks into the droop") {
     let a=upset.presentation(now:10.05,droopAllowed:true), b=upset.presentation(now:10.2,droopAllowed:true)
     return a.node == "failed" && a.artwork == .droop && a.frame == 0 && b.frame == 1 && b.wantsAnimation && b.caption == "啧，出岔子了"
 }
-check("the sigh is held with the head down") { [10.45,1.0+10,11.95].allSatisfy { upset.presentation(now:$0,droopAllowed:true).frame == 2 } }
+check("her head sinks through the half-sagged pose and the sigh is held with the head down") {
+    upset.presentation(now:10.35,droopAllowed:true).frame == 2 && [10.6,1.0+10,11.9].allSatisfy { upset.presentation(now:$0,droopAllowed:true).frame == 3 }
+}
 check("the head comes back up through the half pose") {
-    upset.presentation(now:12.1,droopAllowed:true).frame == 1 && upset.presentation(now:12.45,droopAllowed:true).frame == 0
+    upset.presentation(now:12.1,droopAllowed:true).frame == 2 && upset.presentation(now:12.25,droopAllowed:true).frame == 1 && upset.presentation(now:12.45,droopAllowed:true).frame == 0
 }
 check("after the sigh a failure is the standing pose again") {
     let p=upset.presentation(now:12.6,droopAllowed:true); return p.node == "failed" && p.artwork == .standing && p.frame == 0
@@ -919,7 +922,7 @@ check("the droop does not replay while the failure lasts, even after a drag") {
     return upset.presentation(now:21.5,droopAllowed:true).artwork == .standing && upset.presentation(now:60,droopAllowed:true).artwork == .standing
 }
 upset.setBase("working",now:70); upset.setBase("failed",now:80)
-check("a new failure droops again") { let p=upset.presentation(now:81,droopAllowed:true); return p.artwork == .droop && p.frame == 2 }
+check("a new failure droops again") { let p=upset.presentation(now:81,droopAllowed:true); return p.artwork == .droop && p.frame == 3 }
 check("reduced motion keeps a failure on the standing pose") {
     let p=upset.presentation(now:81,motionAllowed:false,droopAllowed:true); return p.node == "failed" && p.artwork == .standing && p.frame == 0
 }
@@ -929,7 +932,7 @@ check("without the droop drawings a failure keeps the eyelid wince") {
 }
 check("a muted pet still droops") {
     let quiet=PetBehavior(now:0); quiet.setBase("working",now:0); quiet.setBase("failed",now:10)
-    let p=quiet.presentation(now:11,droopAllowed:true); return p.artwork == .droop && p.frame == 2 && p.caption.isEmpty
+    let p=quiet.presentation(now:11,droopAllowed:true); return p.artwork == .droop && p.frame == 3 && p.caption.isEmpty
 }
 check("the droop belongs to the standing family and never draws smoke") {
     PoseFamily(.droop) == .standing && !DisplayBridge.covers(from:shown("work_eating_task_2",.workEatingTier2),to:shown("failed",.droop))
@@ -957,7 +960,10 @@ check("asleep she shows Zzz for a few seconds, then nothing, and stops animating
     let a=nightShow(nsDozer,1206), b=nightShow(nsDozer,1210)
     return a.caption == "呼…" && a.balloon == .thought && a.wantsAnimation && b.frame == 0 && b.caption.isEmpty && !b.wantsAnimation
 }
-check("she sleeps for hours without a timer") { let p=nightShow(nsDozer,9000); return p.node == "night_sleep" && p.artwork == .sleeping && p.frame == 0 }
+check("she sleeps for hours without a timer") { let p=nightShow(nsDozer,8998.3); return p.node == "night_sleep" && p.artwork == .sleeping && p.frame == 0 && !p.wantsAnimation }
+check("asleep she breathes in for 1.6 seconds of every four") {
+    nightShow(nsDozer,1206).frame == 0 && nightShow(nsDozer,1207.3).frame == 4 && nightShow(nsDozer,1208.7).frame == 4 && nightShow(nsDozer,1208.9).frame == 0 && nightShow(nsDozer,1211.3).frame == 4
+}
 nsDozer.click(now:9001)
 check("a click wakes her: drowsy, a yawn, eyes open, with a sleepy line") {
     let a=nightShow(nsDozer,9001.1), b=nightShow(nsDozer,9002), c=nightShow(nsDozer,9003)
@@ -1019,7 +1025,7 @@ let gzCross=PetBehavior(now:0); gzCross.setBase("idle",now:0); _ = gzCross.prese
 for t in [1.0,1.1,1.2,1.3] { gzCross.click(now:t) }
 check("the fourth click on her standing pose draws the gohei, then brandishes it") {
     let a=gzCross.presentation(now:1.4,goheiAllowed:true), b=gzCross.presentation(now:1.9,goheiAllowed:true)
-    return a.node == "react_gohei" && a.artwork == .gohei && a.frame == 1 && b.frame == 2 && !b.usesAnnoyedArt
+    return a.node == "react_gohei" && a.artwork == .gohei && a.frame == 1 && gzCross.presentation(now:1.55,goheiAllowed:true).frame == 2 && b.frame == 3 && !b.usesAnnoyedArt
         && a.caption == "啧，再闹就退治你" && a.balloon == .shout
 }
 check("the gohei is put away and clicks rest for a moment, as after the frown") {
@@ -1100,11 +1106,11 @@ check("the three new poses belong to the standing family") { [PetArtwork.gohei,.
 func poses(_ plan: [DisplayBridge.Step]) -> [DisplayBridge.Pose] { plan.map(\.pose) }
 func puffs(_ plan: [DisplayBridge.Step]) -> [Int?] { plan.map(\.puff) }
 let sitDown=DisplayBridge.plan(from:.standing,to:.table,authored:true), getUp=DisplayBridge.plan(from:.table,to:.standing,authored:true)
-check("leaving the standing pose she bends, kneels, and only then the smoke takes her") {
-    poses(sitDown) == [.bend,.bend,.kneel,.kneel,.kneel,.kneel,.incoming,.incoming,.incoming] && puffs(sitDown) == [nil,nil,nil,nil,0,1,1,2,3]
+check("leaving the standing pose she bends, crouches, and the smoke takes her as she kneels") {
+    poses(sitDown) == [.bend,.bend,.crouch,.crouch,.kneel,.kneel,.incoming,.incoming,.incoming] && puffs(sitDown) == [nil,nil,nil,nil,0,1,1,2,3]
 }
 check("arriving at the standing pose the smoke clears on her kneeling, and she gets up") {
-    poses(getUp) == [.outgoing,.outgoing,.kneel,.kneel,.kneel,.kneel,.bend,.bend] && puffs(getUp) == [0,1,1,2,3,nil,nil,nil]
+    poses(getUp) == [.outgoing,.outgoing,.kneel,.kneel,.kneel,.crouch,.crouch,.bend] && puffs(getUp) == [0,1,1,2,3,nil,nil,nil]
 }
 check("the swap to the new drawing still happens under the full cloud") {
     sitDown[5].puff == 1 && sitDown[6].puff == 1 && sitDown[5].pose != sitDown[6].pose && getUp[1].puff == 1 && getUp[2].puff == 1 && getUp[1].pose != getUp[2].pose

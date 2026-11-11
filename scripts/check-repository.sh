@@ -117,11 +117,12 @@ required_files=(
   desktop/macos/test_droop.py
   desktop/macos/test_night_sleep.py
   desktop/macos/test_gohei.py
-  pets/reimu/animations/standing/sources/gohei-v1/source.json
-  pets/reimu/animations/standing/sources/gohei-v1/README.md
-  pets/reimu/animations/standing/sources/gohei-v1/base.png
-  pets/reimu/animations/standing/sources/gohei-v1/frames/frame_000.png
-  pets/reimu/animations/standing/sources/gohei-v1/frames/frame_003.png
+  pets/reimu/animations/standing/sources/gohei-v2/source.json
+  pets/reimu/animations/standing/sources/gohei-v2/README.md
+  pets/reimu/animations/standing/sources/gohei-v2/base.png
+  pets/reimu/animations/standing/sources/gohei-v2/frames/frame_000.png
+  pets/reimu/animations/standing/sources/gohei-v2/frames/frame_003.png
+  pets/reimu/animations/standing/sources/gohei-v2/frames/frame_004.png
   desktop/macos/test_float.py
   pets/reimu/animations/standing/sources/float-v1/source.json
   pets/reimu/animations/standing/sources/float-v1/README.md
@@ -137,36 +138,40 @@ required_files=(
   workflow/TREE.mmd
   docs/decisions/README.md
   docs/handoff-archive-from-harness.md
-  pets/reimu/animations/standing/sources/sit-v1/source.json
-  pets/reimu/animations/standing/sources/sit-v1/README.md
-  pets/reimu/animations/standing/sources/sit-v1/base.png
-  pets/reimu/animations/standing/sources/sit-v1/frames/frame_000.png
-  pets/reimu/animations/standing/sources/sit-v1/frames/frame_003.png
+  pets/reimu/animations/standing/sources/sit-v2/source.json
+  pets/reimu/animations/standing/sources/sit-v2/README.md
+  pets/reimu/animations/standing/sources/sit-v2/base.png
+  pets/reimu/animations/standing/sources/sit-v2/frames/frame_000.png
+  pets/reimu/animations/standing/sources/sit-v2/frames/frame_003.png
+  pets/reimu/animations/standing/sources/sit-v2/frames/frame_004.png
   pets/reimu/animations/standing/sources/sweep-v1/source.json
   pets/reimu/animations/standing/sources/sweep-v1/README.md
   pets/reimu/animations/standing/sources/sweep-v1/base.png
   pets/reimu/animations/standing/sources/sweep-v1/frames/frame_000.png
   pets/reimu/animations/standing/sources/sweep-v1/frames/frame_003.png
-  pets/reimu/animations/sleep/sources/night_sleep-v1/source.json
-  pets/reimu/animations/sleep/sources/night_sleep-v1/README.md
-  pets/reimu/animations/sleep/sources/night_sleep-v1/base.png
-  pets/reimu/animations/sleep/sources/night_sleep-v1/poses/awake.png
-  pets/reimu/animations/sleep/sources/night_sleep-v1/poses/yawn.png
-  pets/reimu/animations/sleep/sources/night_sleep-v1/poses/drowsy.png
-  pets/reimu/animations/standing/sources/droop-v1/source.json
-  pets/reimu/animations/standing/sources/droop-v1/README.md
-  pets/reimu/animations/standing/sources/droop-v1/base.png
-  pets/reimu/animations/standing/sources/droop-v1/frames/frame_000.png
-  pets/reimu/animations/standing/sources/droop-v1/frames/frame_003.png
+  pets/reimu/animations/sleep/sources/night_sleep-v2/source.json
+  pets/reimu/animations/sleep/sources/night_sleep-v2/README.md
+  pets/reimu/animations/sleep/sources/night_sleep-v2/base.png
+  pets/reimu/animations/sleep/sources/night_sleep-v2/poses/awake.png
+  pets/reimu/animations/sleep/sources/night_sleep-v2/poses/yawn.png
+  pets/reimu/animations/sleep/sources/night_sleep-v2/poses/drowsy.png
+  pets/reimu/animations/sleep/sources/night_sleep-v2/poses/breath.png
+  pets/reimu/animations/standing/sources/droop-v2/source.json
+  pets/reimu/animations/standing/sources/droop-v2/README.md
+  pets/reimu/animations/standing/sources/droop-v2/base.png
+  pets/reimu/animations/standing/sources/droop-v2/frames/frame_000.png
+  pets/reimu/animations/standing/sources/droop-v2/frames/frame_003.png
+  pets/reimu/animations/standing/sources/droop-v2/frames/frame_004.png
   pets/reimu/effects/poof-v1/source.json
   pets/reimu/effects/poof-v1/README.md
   pets/reimu/effects/poof-v1/frames/puff_0.png
   pets/reimu/effects/poof-v1/frames/puff_3.png
-  pets/reimu/animations/standing/sources/yawn-v1/source.json
-  pets/reimu/animations/standing/sources/yawn-v1/README.md
-  pets/reimu/animations/standing/sources/yawn-v1/base.png
-  pets/reimu/animations/standing/sources/yawn-v1/frames/frame_000.png
-  pets/reimu/animations/standing/sources/yawn-v1/frames/frame_003.png
+  pets/reimu/animations/standing/sources/yawn-v2/source.json
+  pets/reimu/animations/standing/sources/yawn-v2/README.md
+  pets/reimu/animations/standing/sources/yawn-v2/base.png
+  pets/reimu/animations/standing/sources/yawn-v2/frames/frame_000.png
+  pets/reimu/animations/standing/sources/yawn-v2/frames/frame_003.png
+  pets/reimu/animations/standing/sources/yawn-v2/frames/frame_004.png
   pets/reimu/animations/eating/sources/task_3-eating-keyframes-v1/source.json
   pets/reimu/animations/eating/sources/task_3-eating-keyframes-v1/README.md
   pets/reimu/animations/eating/sources/task_3-eating-keyframes-v1/base.png
@@ -433,59 +438,59 @@ if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
     raise SystemExit("tea_break does not start and end on its rest pose")
 
 # The standing yawn: a four-pose table whose base and outer frames are the approved standing still.
-root = Path("pets/reimu/animations/standing/sources/yawn-v1")
+root = Path("pets/reimu/animations/standing/sources/yawn-v2")
 manifest = json.loads((root / "source.json").read_text())
 standing = "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
 if manifest.get("state_set") != "standing_actions" or manifest.get("state") != "yawn":
     raise SystemExit("yawn identity mismatch")
-if manifest.get("playback") != {"fps": 10, "frame_count": 4, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
+if manifest.get("playback") != {"fps": 10, "frame_count": 5, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
     raise SystemExit("yawn playback or canvas mismatch")
 frames = manifest.get("frames", [])
-if len(frames) != 4 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
+if len(frames) != 5 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
     raise SystemExit("yawn base is not the approved standing still")
 for index, frame in enumerate(frames):
     if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
         raise SystemExit(f"yawn frame {index} declaration mismatch")
     if sha(root / frame["file"]) != frame["sha256"]:
         raise SystemExit(f"yawn frame {index} digest mismatch")
-if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 3:
-    raise SystemExit("yawn does not start and end on the approved standing still with two distinct poses between")
+if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 4:
+    raise SystemExit("yawn does not start and end on the approved standing still with three distinct poses between")
 
 # The failure droop: the same kind of four-pose table on the approved standing still.
-root = Path("pets/reimu/animations/standing/sources/droop-v1")
+root = Path("pets/reimu/animations/standing/sources/droop-v2")
 manifest = json.loads((root / "source.json").read_text())
 if manifest.get("state_set") != "standing_actions" or manifest.get("state") != "droop":
     raise SystemExit("droop identity mismatch")
-if manifest.get("playback") != {"fps": 10, "frame_count": 4, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
+if manifest.get("playback") != {"fps": 10, "frame_count": 5, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
     raise SystemExit("droop playback or canvas mismatch")
 frames = manifest.get("frames", [])
-if len(frames) != 4 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
+if len(frames) != 5 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
     raise SystemExit("droop base is not the approved standing still")
 for index, frame in enumerate(frames):
     if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
         raise SystemExit(f"droop frame {index} declaration mismatch")
     if sha(root / frame["file"]) != frame["sha256"]:
         raise SystemExit(f"droop frame {index} digest mismatch")
-if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 3:
-    raise SystemExit("droop does not start and end on the approved standing still with two distinct poses between")
+if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 4:
+    raise SystemExit("droop does not start and end on the approved standing still with three distinct poses between")
 
 # The gohei: the same kind of four-pose table on the approved standing still.
-root = Path("pets/reimu/animations/standing/sources/gohei-v1")
+root = Path("pets/reimu/animations/standing/sources/gohei-v2")
 manifest = json.loads((root / "source.json").read_text())
 if manifest.get("state_set") != "standing_actions" or manifest.get("state") != "gohei":
     raise SystemExit("gohei identity mismatch")
-if manifest.get("playback") != {"fps": 10, "frame_count": 4, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
+if manifest.get("playback") != {"fps": 10, "frame_count": 5, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
     raise SystemExit("gohei playback or canvas mismatch")
 frames = manifest.get("frames", [])
-if len(frames) != 4 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
+if len(frames) != 5 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
     raise SystemExit("gohei base is not the approved standing still")
 for index, frame in enumerate(frames):
     if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
         raise SystemExit(f"gohei frame {index} declaration mismatch")
     if sha(root / frame["file"]) != frame["sha256"]:
         raise SystemExit(f"gohei frame {index} digest mismatch")
-if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 3:
-    raise SystemExit("gohei does not start and end on the approved standing still with two distinct poses between")
+if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 4:
+    raise SystemExit("gohei does not start and end on the approved standing still with three distinct poses between")
 
 # The float: the same kind of four-pose table on the approved standing still.
 root = Path("pets/reimu/animations/standing/sources/float-v1")
@@ -524,42 +529,42 @@ if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f
     raise SystemExit("sweep does not start and end on the approved standing still with two distinct poses between")
 
 # The sit poses: the same kind of four-pose table on the approved standing still.
-root = Path("pets/reimu/animations/standing/sources/sit-v1")
+root = Path("pets/reimu/animations/standing/sources/sit-v2")
 manifest = json.loads((root / "source.json").read_text())
 if manifest.get("state_set") != "standing_actions" or manifest.get("state") != "sit":
     raise SystemExit("sit identity mismatch")
-if manifest.get("playback") != {"fps": 10, "frame_count": 4, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
+if manifest.get("playback") != {"fps": 10, "frame_count": 5, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
     raise SystemExit("sit playback or canvas mismatch")
 frames = manifest.get("frames", [])
-if len(frames) != 4 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
+if len(frames) != 5 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
     raise SystemExit("sit base is not the approved standing still")
 for index, frame in enumerate(frames):
     if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
         raise SystemExit(f"sit frame {index} declaration mismatch")
     if sha(root / frame["file"]) != frame["sha256"]:
         raise SystemExit(f"sit frame {index} digest mismatch")
-if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 3:
-    raise SystemExit("sit does not start and end on the approved standing still with two distinct poses between")
+if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 4:
+    raise SystemExit("sit does not start and end on the approved standing still with three distinct poses between")
 
 # The night sleep: the selected sleep drawing and its three transition poses, as five pose slots.
-root = Path("pets/reimu/animations/sleep/sources/night_sleep-v1")
+root = Path("pets/reimu/animations/sleep/sources/night_sleep-v2")
 manifest = json.loads((root / "source.json").read_text())
 selected = "b05094adf0232c544f741408b7d6e969e49a6ea2c98fd60afa49244e96ecdb5a"
 if manifest.get("state_set") != "night_sleep" or manifest.get("state") != "relay":
     raise SystemExit("night sleep identity mismatch")
-if manifest.get("playback") != {"fps": 5, "frame_count": 5, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
+if manifest.get("playback") != {"fps": 5, "frame_count": 6, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
     raise SystemExit("night sleep playback or canvas mismatch")
 if manifest["base"] != {"file": "base.png", "sha256": selected} or sha(root / "base.png") != selected:
     raise SystemExit("night sleep base is not the selected sleep drawing")
-slots = ["base.png", "poses/awake.png", "poses/yawn.png", "poses/drowsy.png", "base.png"]
+slots = ["base.png", "poses/awake.png", "poses/yawn.png", "poses/drowsy.png", "poses/breath.png", "base.png"]
 frames = manifest.get("frames", [])
 if [frame["file"] for frame in frames] != slots or any(frame["duration_ms"] != 200 for frame in frames):
     raise SystemExit("night sleep pose slots mismatch")
 for frame in frames:
     if sha(root / frame["file"]) != frame["sha256"]:
         raise SystemExit(f"night sleep {frame['file']} digest mismatch")
-if len({frame["sha256"] for frame in frames}) != 4:
-    raise SystemExit("night sleep needs four distinct drawings")
+if len({frame["sha256"] for frame in frames}) != 5:
+    raise SystemExit("night sleep needs five distinct drawings")
 
 # The display-bridge smoke: four digest-pinned drawings, labelled as a display bridge.
 root = Path("pets/reimu/effects/poof-v1")

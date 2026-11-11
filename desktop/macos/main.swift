@@ -248,7 +248,7 @@ struct ClipSpec {
         // A pose table on the standing canvas (0 standing, 1 hand rising, 2 hand over mouth,
         // 3 standing), so the yawn shares the standing figure's scale and shoe line exactly.
         ClipSpec(artwork:.yawn,directory:"Yawn",option:"--yawn-root",
-                 side:1254,frameCount:4,fps:10,stateSet:"standing_actions",state:"yawn",
+                 side:1254,frameCount:5,fps:10,stateSet:"standing_actions",state:"yawn",
                  baseKey:"PetYawnBaseSHA256",manifestKey:"PetYawnManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
@@ -256,14 +256,14 @@ struct ClipSpec {
         // The same kind of pose table for a failure: 0 standing, 1 head sinking, 2 head down with a
         // sigh, 3 standing.
         ClipSpec(artwork:.droop,directory:"Droop",option:"--droop-root",
-                 side:1254,frameCount:4,fps:10,stateSet:"standing_actions",state:"droop",
+                 side:1254,frameCount:5,fps:10,stateSet:"standing_actions",state:"droop",
                  baseKey:"PetDroopBaseSHA256",manifestKey:"PetDroopManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetGoheiManifestSHA256") == nil ? [] : [
         // The same kind of pose table for the fourth click on her standing pose: 0 standing, 1 wand drawn, 2 wand raised, 3 standing.
         ClipSpec(artwork:.gohei,directory:"Gohei",option:"--gohei-root",
-                 side:1254,frameCount:4,fps:10,stateSet:"standing_actions",state:"gohei",
+                 side:1254,frameCount:5,fps:10,stateSet:"standing_actions",state:"gohei",
                  baseKey:"PetGoheiBaseSHA256",manifestKey:"PetGoheiManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
@@ -285,18 +285,19 @@ struct ClipSpec {
         // Lowering herself at the standing scale: 0 standing, 1 knees bent, 2 kneeling, 3 standing.
         // Only the display bridge shows these, before and after its smoke.
         ClipSpec(artwork:.sit,directory:"Sit",option:"--sit-root",
-                 side:1254,frameCount:4,fps:10,stateSet:"standing_actions",state:"sit",
+                 side:1254,frameCount:5,fps:10,stateSet:"standing_actions",state:"sit",
                  baseKey:"PetSitBaseSHA256",manifestKey:"PetSitManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetSleepManifestSHA256") == nil ? [] : [
         ClipSpec(artwork:.sleeping,directory:"Sleep",option:"--sleep-root",
-                 side:1254,frameCount:sleepPoseTable ? 5 : 1,fps:sleepPoseTable ? 5 : 1,
+                 side:1254,frameCount:nightSleepBuild ? 6 : (sleepChainPreview ? 5 : 1),fps:sleepPoseTable ? 5 : 1,
                  stateSet:nightSleepBuild ? "night_sleep" : (sleepChainPreview ? "sleep_chain_panel_v2" : "sleep_table_selected_v1"),
                  state:nightSleepBuild ? "relay" : (sleepChainPreview ? "timing_preview" : "static_preview"),
                  baseKey:"PetSleepBaseSHA256",manifestKey:"PetSleepManifestSHA256",
                  placement:.supportAligned(scale:0.8482811774958408,xFraction:0.0751829509829442),
-                 supportEdge:1207.0/1254,frameFile:{i in sleepPoseTable ? ["base.png","poses/awake.png","poses/yawn.png","poses/drowsy.png","base.png"][i] : "base.png"})
+                 supportEdge:1207.0/1254,frameFile:{i in nightSleepBuild ? ["base.png","poses/awake.png","poses/yawn.png","poses/drowsy.png","poses/breath.png","base.png"][i]
+                              : (sleepChainPreview ? ["base.png","poses/awake.png","poses/yawn.png","poses/drowsy.png","base.png"][i] : "base.png")})
     ])
 
 
@@ -774,7 +775,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 switch step.pose {
                 case .outgoing: if let from = bridgeFrom { shown = from.image; drawnArtwork = from.artwork }
                 case .bend: shown = clips[.sit].images[1]; drawnArtwork = .sit
-                case .kneel: shown = clips[.sit].images[2]; drawnArtwork = .sit
+                case .crouch: shown = clips[.sit].images[2]; drawnArtwork = .sit
+                case .kneel: shown = clips[.sit].images[3]; drawnArtwork = .sit
                 case .incoming: break
                 }
             } else { bridgeStarted = nil; bridgeFrom = nil }
@@ -1148,12 +1150,12 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
             if clips.contains(.yawn) {
                 let yawn = clips[.yawn]
-                try require(yawn.fallback == nil && yawn.images.count == 4 && yawn.images[0] === yawn.images[3]
+                try require(yawn.fallback == nil && yawn.images.count == 5 && yawn.images[0] === yawn.images[4] && yawn.images[3] !== yawn.images[2]
                             && yawn.images[1] !== yawn.images[0] && yawn.images[2] !== yawn.images[1], "哈欠资源无效")
                 let dozing = PetBehavior(now:0); dozing.setBase("idle",now:0); _ = dozing.presentation(now:0.1,yawnAllowed:true)
                 dozing.click(now:1300)
                 let peak = dozing.presentation(now:1301,yawnAllowed:true)
-                try require(peak.node == "react_yawn" && peak.artwork == .yawn && image(for:peak) === yawn.images[2], "久站后点击没有打哈欠")
+                try require(peak.node == "react_yawn" && peak.artwork == .yawn && image(for:peak) === yawn.images[3], "久站后点击没有打哈欠")
                 try require(image(for:dozing.presentation(now:1301,motionAllowed:false,yawnAllowed:true)) === standing.images[0], "减弱动态下哈欠仍在动")
                 let box = NSRect(x:0,y:0,width:160,height:160)
                 try require(artworkRect(in:box,artwork:.yawn) == artworkRect(in:box,artwork:.standing), "哈欠与站姿的位置不一致")
@@ -1161,11 +1163,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
             if clips.contains(.droop) {
                 let droop = clips[.droop]
-                try require(droop.fallback == nil && droop.images.count == 4 && droop.images[0] === droop.images[3]
+                try require(droop.fallback == nil && droop.images.count == 5 && droop.images[0] === droop.images[4] && droop.images[3] !== droop.images[2]
                             && droop.images[1] !== droop.images[0] && droop.images[2] !== droop.images[1], "垂头资源无效")
                 let upset = PetBehavior(now:0); upset.setBase("working",now:0); upset.setBase("failed",now:10)
                 let sigh = upset.presentation(now:11,droopAllowed:true)
-                try require(sigh.node == "failed" && sigh.artwork == .droop && image(for:sigh) === droop.images[2], "出错时没有垂头")
+                try require(sigh.node == "failed" && sigh.artwork == .droop && image(for:sigh) === droop.images[3], "出错时没有垂头")
                 try require(image(for:upset.presentation(now:11,motionAllowed:false,droopAllowed:true)) === standing.images[0], "减弱动态下垂头仍在动")
                 try require(image(for:upset.presentation(now:13,droopAllowed:true)) === standing.images[0], "叹完气没有回到站姿")
                 let box = NSRect(x:0,y:0,width:160,height:160)
@@ -1174,7 +1176,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
             for (artwork, label) in [(PetArtwork.gohei, "御币"), (.float, "飘浮"), (.sweep, "扫地"), (.sit, "坐下")] where clips.contains(artwork) {
                 let table = clips[artwork], box = NSRect(x:0,y:0,width:160,height:160)
-                try require(table.fallback == nil && table.images.count == 4 && table.images[0] === table.images[3]
+                try require(table.fallback == nil && table.images.count == (artwork == .gohei || artwork == .sit ? 5 : 4) && table.images.first === table.images.last
                             && table.images[1] !== table.images[0] && table.images[2] !== table.images[1], label + "资源无效")
                 try require(artworkRect(in:box,artwork:artwork) == artworkRect(in:box,artwork:.standing), label + "与站姿的位置不一致")
             }
@@ -1182,7 +1184,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 let cross = PetBehavior(now:0); cross.setBase("idle",now:0); _ = cross.presentation(now:0.1,goheiAllowed:true)
                 for t in [1.0,1.1,1.2,1.3] { cross.click(now:t) }
                 let raised = cross.presentation(now:1.8,goheiAllowed:true)
-                try require(raised.node == "react_gohei" && image(for:raised) === clips[.gohei].images[2], "站姿第四下点击没有举御币")
+                try require(raised.node == "react_gohei" && image(for:raised) === clips[.gohei].images[3], "站姿第四下点击没有举御币")
                 try require(image(for:cross.presentation(now:1.8,motionAllowed:false,goheiAllowed:true)) === standing.images[0], "减弱动态下御币仍在动")
                 checks.append("gohei native identity, fourth-click selection, reduced motion and the standing placement")
             }
@@ -1206,7 +1208,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
             if clips.contains(.sit) {
                 let down = DisplayBridge.plan(from:.standing,to:.table,authored:sitAvailable), up = DisplayBridge.plan(from:.table,to:.standing,authored:sitAvailable)
-                try require(sitAvailable && down.first?.pose == .bend && down.last?.pose == .incoming && up.first?.pose == .outgoing && up.last?.pose == .bend, "坐下和站起的顺序无效")
+                try require(sitAvailable && down.first?.pose == .bend && down.contains { $0.pose == .crouch } && down.last?.pose == .incoming && up.first?.pose == .outgoing && up.last?.pose == .bend, "坐下和站起的顺序无效")
                 checks.append("sit drawings native identity, the standing placement and the bridge order")
             }
             try require(reaction.image != nil && reaction.failure == nil, "生气表情加载失败")
@@ -1319,7 +1321,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
 
             if ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) {
                 let sleep=clips[.sleeping]
-                try require(sleep.fallback == nil && sleep.images.count == (sleepPoseTable ? 5 : 1),"睡姿素材失败")
+                try require(sleep.fallback == nil && sleep.images.count == (nightSleepBuild ? 6 : (sleepChainPreview ? 5 : 1)),"睡姿素材失败")
                 let m=PetBehavior(now:0); m.setBase("idle",now:0); m.previewSleep(now:1)
                 try require(image(for:m.presentation(now:2)) === sleep.images[0],"睡姿选帧失败")
                 try require(image(for:m.presentation(now:3,motionAllowed:false)) === sleep.images[0],"睡姿减弱动态失败")
@@ -1352,7 +1354,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                     let shown={ (t:Double,motion:Bool) in self.image(for:night.presentation(now:t,motionAllowed:motion,nightSleepAllowed:true)) }
                     try require(shown(1199,true) === standing.images[0],"不到二十分钟就睡了")
                     try require(shown(1200,true) === sleep.images[1] && shown(1201.5,true) === sleep.images[2] && shown(1202.6,true) === sleep.images[3],"入睡姿态顺序失败")
-                    try require(shown(1210,true) === sleep.images[0] && shown(5000,true) === sleep.images[0],"没有保持睡姿")
+                    try require(shown(1210,true) === sleep.images[0] && shown(5000.8,true) === sleep.images[0],"没有保持睡姿")
+                    try require(shown(1212,true) === sleep.images[4] && sleep.images[4] !== sleep.images[0] && shown(1213.5,true) === sleep.images[0],"睡着后没有呼吸起伏")
                     night.click(now:5001)
                     try require(shown(5001.2,true) === sleep.images[3] && shown(5002.9,true) === sleep.images[1],"点击没有叫醒她")
                     try require(shown(5003.5,true) === standing.images[0],"醒来后没有站起来")
@@ -1360,7 +1363,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                     try require(shown(6211,false) === sleep.images[0],"减弱动态下没有直接显示睡姿")
                     night.setBase("working",now:6300)
                     try require(night.presentation(now:6300.1,nightSleepAllowed:true).artwork != .sleeping,"开工没有叫醒她")
-                    checks.append("night sleep native pose order, hold, click wake, reduced motion and work wake")
+                    checks.append("night sleep native pose order, hold, breathing, click wake, reduced motion and work wake")
                 }
             }
             let autonomous=PetBehavior(now:0,randomUnit:{0}); autonomous.setBase("idle",now:0)

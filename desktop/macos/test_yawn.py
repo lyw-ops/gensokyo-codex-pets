@@ -28,8 +28,8 @@ def others_intact(result):
 
 
 result = validate()
-assert result["yawn_frames"] == 4 and result["yawn_reason"] == "none"
-checks.append("native loader accepts the pinned four-pose yawn table")
+assert result["yawn_frames"] == 5 and result["yawn_reason"] == "none"
+checks.append("native loader accepts the pinned five-slot yawn table")
 
 with tempfile.TemporaryDirectory(prefix="reimu-yawn-qa-") as temp:
     root = Path(temp) / "Yawn"

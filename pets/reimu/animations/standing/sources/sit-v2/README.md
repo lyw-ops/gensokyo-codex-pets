@@ -8,7 +8,7 @@ They are drawn at the standing figure's scale. The seated drawings are larger an
 reach them: the smoke still covers that one cut. This is not the authored route of the frozen work-transition specification.
 
 The whole figure moves, so the two poses are the image-model drawings as delivered (`motion.take_rectangles_exclusive` covers
-the canvas); they are not composited onto the approved still. Frames 0 and 3 and `base.png` are the approved standing bytes.
+the canvas); they are not composited onto the approved still. Frames 0 and 4 and `base.png` are the approved standing bytes.
 Built with Sprite Harness 0.8.0 from `build/reimu-standing-sit-v1`.
 
-The maintainer asked for a drawn sit-down and stand-up and approved these poses on 2026-11-11 from the review GIF, before installation; see `approval` in `source.json`.
+The maintainer approved all three poses on 2026-11-11 from review GIFs, before installation; see `approval` in `source.json`.

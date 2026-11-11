@@ -88,9 +88,11 @@ enum PetAction: String, CaseIterable {
         + Array(repeating:0,count:22) + Array(repeating:3,count:5) + Array(repeating:1,count:10)
     /// Seconds the falling-asleep poses take before the sleep drawing is simply held.
     static let sleepSettles = 4.8
+    /// Seconds from one breath in to the next while she sleeps.
+    static let breathCycle = 4.0
     static let production: [PetAction: ActionSpec] = [
         // Night sleep at the low table. Frames index the sleep clip's pose table (0 asleep,
-        // 1 awake, 2 yawning, 3 drowsy). She sits down awake, yawns, droops, nods off once and
+        // 1 awake, 2 yawning, 3 drowsy, 4 asleep at the top of a breath). She sits down awake, yawns, droops, nods off once and
         // then sleeps until something wakes her; the last table entry is held for as long as it takes.
         .nightSleep: ActionSpec(duration: nil, priority: 20, artwork: .sleeping,
                                 frames: .table(Array(repeating: 1, count: 5) + Array(repeating: 2, count: 6)
@@ -113,15 +115,17 @@ enum PetAction: String, CaseIterable {
         .stare: ActionSpec(duration: 1.1, priority: 72, caption: "……",
                            frames: .table(Array(repeating: 96, count: 20) + [0, 0], fps: 20)),
         // A standing yawn: the hand rises, covers her mouth for a long breath, and drops again.
-        // Frames index the yawn clip's pose table (0 standing, 1 hand rising, 2 hand over mouth).
+        // Frames index the yawn clip's pose table (0 standing, 1 hand rising, 2 hand under her chin,
+        // 3 hand over mouth).
         // Any click outranks it, so a yawn never makes her deaf to the user.
         .yawn: ActionSpec(duration: 2.3, priority: 40, artwork: .yawn,
-                          frames: .table([0, 1, 1, 1] + Array(repeating: 2, count: 12) + [1, 1, 1, 0, 0, 0, 0], fps: 10)),
+                          frames: .table([0, 1, 1, 2, 2] + Array(repeating: 3, count: 12) + [2, 1, 1, 0, 0, 0], fps: 10)),
         // The fourth click on her standing pose: she draws her gohei and brandishes it. Frames index
-        // the gohei clip's pose table (0 standing, 1 wand drawn, 2 wand raised). It stands in for the
+        // the gohei clip's pose table (0 standing, 1 wand drawn, 2 wand upright at her shoulder,
+        // 3 wand raised). It stands in for the
         // seated onigiri frown, which only fits when she really is eating.
         .gohei: ActionSpec(duration: 1.4, priority: 73, artwork: .gohei, locked: true,
-                           frames: .table([1, 1, 1] + Array(repeating: 2, count: 9) + [1, 1], fps: 10)),
+                           frames: .table([1, 1, 2, 2] + Array(repeating: 3, count: 8) + [2, 1], fps: 10)),
         // Sweeping the shrine grounds: four two-beat strokes (0 standing, 1 broom to one side,
         // 2 broom to the other). Self-started only when idle activities are switched on, or as
         // the morning greeting.
@@ -416,8 +420,9 @@ final class PetBehavior {
     /// True while she is falling asleep, asleep, or waking up at the low table.
     var isSleeping: Bool { action == .nightSleep || action == .nightWake }
     /// When the observed work fails she hangs her head and sighs once, then stands again.
-    /// Frames index the droop clip's pose table (0 standing, 1 head sinking, 2 head down with a sigh).
-    static let droopPlan = FramePlan.table([0, 1, 1, 1] + Array(repeating: 2, count: 16) + [1, 1, 1, 1, 0], fps: 10)
+    /// Frames index the droop clip's pose table (0 standing, 1 head sinking, 2 lower with the bow
+    /// starting to sag, 3 head down with a sigh).
+    static let droopPlan = FramePlan.table([0, 1, 1, 2, 2] + Array(repeating: 3, count: 15) + [2, 2, 1, 1, 0], fps: 10)
     static let droopDuration = 2.5
     private var droopStarted = -Double.infinity
     /// The slouch loop shown while the observed work waits for the user: 140 frames at 20 fps.
@@ -901,14 +906,20 @@ final class PetBehavior {
             // state, not an animation. Only the falling-asleep and waking poses are skipped then.
             if current == .nightSleep || current == .nightWake {
                 let elapsed = max(0, now - actionStarted), asleep = current == .nightSleep
+                let settled = PetAction.sleepSettles
                 var text = reactionLine ?? ""
                 if asleep {
-                    let settled = PetAction.sleepSettles
                     text = !remarksEnabled ? "" : (elapsed < 2.2 ? (sleepLine ?? "")
                         : (elapsed >= settled && elapsed < settled + 4 ? PetLines.asleep : ""))
                 }
+                var frame = motionAllowed ? plan.frames.index(at: elapsed) : (asleep ? 0 : 1)
+                // Asleep she breathes: the breath drawing (pose 4) for 1.6 s of every 4 s. No frame
+                // timer is kept running for it; the host's one-second heartbeat is enough.
+                if asleep, motionAllowed, elapsed >= settled {
+                    frame = (elapsed - settled).truncatingRemainder(dividingBy: PetAction.breathCycle) >= PetAction.breathCycle - 1.6 ? 4 : 0
+                }
                 return PetPresentation(node: current.rawValue,
-                                       frame: motionAllowed ? plan.frames.index(at: elapsed) : (asleep ? 0 : 1),
+                                       frame: frame,
                                        caption: text, wantsAnimation: !asleep || (motionAllowed && elapsed < PetAction.sleepSettles + 4.2),
                                        artwork: .sleeping)
             }
@@ -1008,9 +1019,9 @@ enum DisplayBridge {
         guard elapsed >= 0, elapsed < duration - 0.000_001 else { return nil }
         return steps[min(steps.count - 1, Int(elapsed / frameSeconds + 0.000_001))]
     }
-    /// What is drawn under the smoke at one step. `bend` and `kneel` are the two authored drawings of
-    /// her lowering herself at the standing scale (poses 1 and 2 of the sit clip).
-    enum Pose: Equatable { case outgoing, incoming, bend, kneel }
+    /// What is drawn under the smoke at one step. `bend`, `crouch` and `kneel` are the authored
+    /// drawings of her lowering herself at the standing scale (poses 1, 2 and 3 of the sit clip).
+    enum Pose: Equatable { case outgoing, incoming, bend, crouch, kneel }
     typealias Step = (pose: Pose, puff: Int?)
     /// The steps of one bridge. With the sit drawings, leaving the standing family she bends her
     /// knees and kneels before the cloud takes her, and arriving in it she is found kneeling and
@@ -1018,12 +1029,12 @@ enum DisplayBridge {
     /// with its table, so the smoke still covers that one cut. Without them: smoke only.
     static func plan(from: PoseFamily, to: PoseFamily, authored: Bool) -> [Step] {
         if authored, from == .standing, to != .standing {
-            return [(.bend, nil), (.bend, nil), (.kneel, nil), (.kneel, nil), (.kneel, 0), (.kneel, 1),
+            return [(.bend, nil), (.bend, nil), (.crouch, nil), (.crouch, nil), (.kneel, 0), (.kneel, 1),
                     (.incoming, 1), (.incoming, 2), (.incoming, 3)]
         }
         if authored, to == .standing, from != .standing {
             return [(.outgoing, 0), (.outgoing, 1), (.kneel, 1), (.kneel, 2), (.kneel, 3),
-                    (.kneel, nil), (.bend, nil), (.bend, nil)]
+                    (.crouch, nil), (.crouch, nil), (.bend, nil)]
         }
         return steps.map { ($0.outgoing ? Pose.outgoing : Pose.incoming, Optional($0.puff)) }
     }

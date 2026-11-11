@@ -29,8 +29,8 @@ def others_intact(result):
 
 
 result = validate()
-assert result["sit_frames"] == 4 and result["sit_reason"] == "none"
-checks.append("native loader accepts the pinned four-pose sit table")
+assert result["sit_frames"] == 5 and result["sit_reason"] == "none"
+checks.append("native loader accepts the pinned five-slot sit table")
 
 with tempfile.TemporaryDirectory(prefix="reimu-sit-qa-") as temp:
     root = Path(temp) / "Sit"

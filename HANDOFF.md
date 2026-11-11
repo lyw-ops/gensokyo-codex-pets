@@ -1,5 +1,17 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 1.30 / build 32：四个动作的中间姿态、睡着时的呼吸、README 动图
+
+用户对后续建议回复「234」，看过动图后回复「可以，安装」。随 1.30 / build 32 安装。
+
+- `yawn-v2`、`droop-v2`、`gohei-v2`、`sit-v2`：姿态表从 4 格变 5 格（站姿、K1、新的中间姿态、K2、站姿），帧表和显示桥步骤相应调整，各动作总时长不变。`v1` 目录已从仓库删除。
+- `night_sleep-v2`：多一格 `poses/breath.png`，睡着后每 4 秒显示 1.6 秒；靠每秒一次的心跳重绘，不保持帧计时器。在 160 px 下只有一两个像素的起伏。
+- `README.md` 新增「What the desktop pet does today」和 `docs/media/` 的八张动图（`build/reimu-readme-media-v1/make_media.py` 离线合成）。
+- `build.py` 钉的是带确认记录的五个清单。行为 363 项、原生 51 项、17 个资源包与状态测试、仓库门禁在安装的这份构建上通过。
+- 回退包 `build/reimu-1.30-install-20261111/rollback-1.29-build31.zip`。工具包在 `build/reimu-standing-{yawn,droop,gohei,sit}-v1/`（目录名没改）和 `build/reimu-sleep-breath-v1/`。
+记录见 `docs/decisions/2026-11-11-reimu-in-between-poses-breathing-and-readme.md`。
+
+
 ## 2026-11-11 记录和台账从 Harness 仓库搬到这里
 
 用户说「我认为我们的repo得清理一下，harness跟桌宠分开」，确认了拆分方案。从这一条起，本项目的记录都在本仓库：

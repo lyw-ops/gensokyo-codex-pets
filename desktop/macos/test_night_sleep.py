@@ -29,8 +29,8 @@ def others_intact(result):
 
 
 result = validate()
-assert result["sleep_frames"] == 5 and result["sleep_reason"] == "none"
-checks.append("native loader accepts the pinned five-slot night-sleep table")
+assert result["sleep_frames"] == 6 and result["sleep_reason"] == "none"
+checks.append("native loader accepts the pinned six-slot night-sleep table")
 
 with tempfile.TemporaryDirectory(prefix="reimu-night-sleep-qa-") as temp:
     root = Path(temp) / "Sleep"

@@ -4,6 +4,27 @@ Gensokyo Codex Pets is a fan-made collection of Touhou Project desktop pets for 
 
 Phase 1 focuses only on Hakurei Reimu / 博丽灵梦. Later phases may add Marisa, Sakuya, Youmu, Cirno, Remilia, Flandre, Koishi, and other characters, but only after the Reimu pipeline and compatibility contract are stable.
 
+## What the desktop pet does today
+
+The native macOS desktop pet in [`desktop/macos`](desktop/macos) watches what Codex and Claude Code are doing and lets Reimu react. She eats at a low table while work is running, with a richer meal the more tasks are active, and otherwise stands, drinks tea, dozes off, or tells you off in a manga speech balloon.
+
+<table>
+<tr>
+<td align="center"><img src="docs/media/sit-down-and-work.gif" width="200" alt="Reimu sits down in a puff of smoke, eats a rice ball at a low table, and stands up again"><br>Work starts: she sits down and eats;<br>work ends: she gets up</td>
+<td align="center"><img src="docs/media/tea-break.gif" width="200" alt="Reimu drinks tea at the low table"><br>A round of work ends:<br>tea at the low table</td>
+<td align="center"><img src="docs/media/night-sleep.gif" width="200" alt="Reimu yawns, falls asleep at the table, breathes, and is woken up"><br>Late at night with nothing to do:<br>she falls asleep, and a click wakes her</td>
+<td align="center"><img src="docs/media/droop.gif" width="200" alt="Reimu hangs her head and sighs"><br>The work fails:<br>a droop and a sigh</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/yawn.gif" width="200" alt="Reimu yawns behind her hand"><br>Clicked after standing around<br>for twenty minutes</td>
+<td align="center"><img src="docs/media/gohei.gif" width="200" alt="Reimu raises her gohei with a frown"><br>Clicked four times in a row</td>
+<td align="center"><img src="docs/media/float.gif" width="200" alt="Reimu floats with her skirt and sleeves fluttering"><br>Dragged across the screen</td>
+<td align="center"><img src="docs/media/sweep.gif" width="200" alt="Reimu sweeps with a bamboo broom"><br>A morning launch, or idle time<br>with idle activities switched on</td>
+</tr>
+</table>
+
+The clips above are composited offline from the shipped drawings and the app's own frame tables; they are not screen recordings. The drawings are original chibi artwork; new poses are image-model edits of the maintainer-approved base drawings, and each package records which pixels came from where. Build and run instructions are in [`desktop/README.md`](desktop/README.md); the decisions behind each behaviour are in [`docs/decisions/`](docs/decisions/) and the task ledger in [`workflow/`](workflow/).
+
 ## The Reimu idea
 
 Reimu sits at a low table and snacks while Codex works. Her proposed food display is a direct, capped visualization of active tasks:

@@ -29,8 +29,8 @@ def others_intact(result):
 
 
 result = validate()
-assert result["gohei_frames"] == 4 and result["gohei_reason"] == "none"
-checks.append("native loader accepts the pinned four-pose gohei table")
+assert result["gohei_frames"] == 5 and result["gohei_reason"] == "none"
+checks.append("native loader accepts the pinned five-slot gohei table")
 
 with tempfile.TemporaryDirectory(prefix="reimu-gohei-qa-") as temp:
     root = Path(temp) / "Gohei"

@@ -15,18 +15,18 @@ def main():
     p.add_argument('--work-tier-4',type=Path,help='Visually approved exact 596px task_4 eating-keyframes work-eating package')
     p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 eating-keyframes work-eating package')
     p.add_argument('--tea-break',type=Path,help='Exact 596px tea_break-v1 package shown after a round of work')
-    p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v1 pose table')
-    p.add_argument('--droop',type=Path,help='Exact 1254px standing droop-v1 pose table shown once when the observed work fails')
-    p.add_argument('--gohei',type=Path,help='Exact 1254px standing gohei-v1 pose table drawn on the fourth click of her standing pose')
+    p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v2 pose table')
+    p.add_argument('--droop',type=Path,help='Exact 1254px standing droop-v2 pose table shown once when the observed work fails')
+    p.add_argument('--gohei',type=Path,help='Exact 1254px standing gohei-v2 pose table drawn on the fourth click of her standing pose')
     p.add_argument('--float',type=Path,help='Exact 1254px standing float-v1 pose table shown while she is dragged')
     p.add_argument('--sweep',type=Path,help='Exact 1254px standing sweep-v1 pose table for sweeping the grounds')
-    p.add_argument('--sit',type=Path,help='Exact 1254px standing sit-v1 pose table shown by the display bridge before and after its smoke')
+    p.add_argument('--sit',type=Path,help='Exact 1254px standing sit-v2 pose table shown by the display bridge before and after its smoke')
     p.add_argument('--poof',type=Path,help='poof-v1 display-bridge smoke drawings')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--slouch',type=Path,help='Reviewed optional double-cheek package')
     p.add_argument('--sleep',type=Path,help='Selected static sleep package, preview only')
     p.add_argument('--sleep-chain',action='store_true',help='Use five-pose compressed preview with --sleep; never production')
-    p.add_argument('--night-sleep',type=Path,help='night_sleep-v1 pose table: she sleeps at the low table late at night')
+    p.add_argument('--night-sleep',type=Path,help='night_sleep-v2 pose table: she sleeps at the low table late at night')
     p.add_argument('--preview',action='store_true',help='Separate preview app identity and preferences; never replaces the installed app')
     a=p.parse_args();source=a.source.resolve();app=a.out.resolve()
     assert not app.exists(), 'Refuse to overwrite a built app'
@@ -133,14 +133,14 @@ def main():
     if a.yawn:
         yawn=a.yawn.resolve()
         assert yawn not in app.parents and app not in yawn.parents
-        assert sha(yawn/'source.json')=='ca427f972ebc875a57574a50a93749d1bdc0e4e3eb520604fe1360444713f3ed', 'Unpinned yawn manifest'
+        assert sha(yawn/'source.json')=='11c3267c0ea19360e77e04df62d83fb1c7a2307872ececbdcb6a60ac2040656b', 'Unpinned yawn manifest'
         ym=json.loads((yawn/'source.json').read_text())
         assert ym['exact_frame_source_version']==1 and ym['character']=='reimu'
         assert ym['state_set']=='standing_actions' and ym['state']=='yawn'
         assert ym['canvas']=={'width':1254,'height':1254}
-        assert ym['playback']=={'fps':10,'frame_count':4,'loop':True}
+        assert ym['playback']=={'fps':10,'frame_count':5,'loop':True}
         assert ym['base']=={'file':'base.png','sha256':BASE_SHA} and sha(yawn/'base.png')==BASE_SHA, 'Yawn must start from the approved standing still'
-        assert len(ym['frames'])==4
+        assert len(ym['frames'])==5
         for i,record in enumerate(ym['frames']):
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(yawn/record['file'])==record['sha256']
@@ -148,14 +148,14 @@ def main():
     if a.droop:
         droop=a.droop.resolve()
         assert droop not in app.parents and app not in droop.parents
-        assert sha(droop/'source.json')=='144ce67dcf533b98c24c3e62bcd92573b2b9f9bfb3a3a5c29e97c0bbf9990819', 'Unpinned droop manifest'
+        assert sha(droop/'source.json')=='7822018527a4b8a05fa98d718afd738b4a9f99032aa4768c40a478b440a852a3', 'Unpinned droop manifest'
         dm=json.loads((droop/'source.json').read_text())
         assert dm['exact_frame_source_version']==1 and dm['character']=='reimu'
         assert dm['state_set']=='standing_actions' and dm['state']=='droop'
         assert dm['canvas']=={'width':1254,'height':1254}
-        assert dm['playback']=={'fps':10,'frame_count':4,'loop':True}
+        assert dm['playback']=={'fps':10,'frame_count':5,'loop':True}
         assert dm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(droop/'base.png')==BASE_SHA, 'Droop must start from the approved standing still'
-        assert len(dm['frames'])==4
+        assert len(dm['frames'])==5
         for i,record in enumerate(dm['frames']):
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(droop/record['file'])==record['sha256']
@@ -163,14 +163,14 @@ def main():
     if a.gohei:
         gohei=a.gohei.resolve()
         assert gohei not in app.parents and app not in gohei.parents
-        assert sha(gohei/'source.json')=='e38e57413d5f78ceafa2cf4eb633ad49354182804ade8e04522d22318e7945d3', 'Unpinned gohei manifest'
+        assert sha(gohei/'source.json')=='4eb59b2d8fc5d58abad76f96d079031df0118e47e7d37f3012cfc7d571f73b68', 'Unpinned gohei manifest'
         gm=json.loads((gohei/'source.json').read_text())
         assert gm['exact_frame_source_version']==1 and gm['character']=='reimu'
         assert gm['state_set']=='standing_actions' and gm['state']=='gohei'
         assert gm['canvas']=={'width':1254,'height':1254}
-        assert gm['playback']=={'fps':10,'frame_count':4,'loop':True}
+        assert gm['playback']=={'fps':10,'frame_count':5,'loop':True}
         assert gm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(gohei/'base.png')==BASE_SHA, 'Gohei must start from the approved standing still'
-        assert len(gm['frames'])==4
+        assert len(gm['frames'])==5
         for i,record in enumerate(gm['frames']):
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(gohei/record['file'])==record['sha256']
@@ -208,14 +208,14 @@ def main():
     if a.sit:
         sit=a.sit.resolve()
         assert sit not in app.parents and app not in sit.parents
-        assert sha(sit/'source.json')=='c77c3ad0a0adb2c7d04b6d0459d5a1628cd007e1a72245e60a4c26d53ad5c0b5', 'Unpinned sit manifest'
+        assert sha(sit/'source.json')=='9a0203470cd461d1ddbfc292f900cc5d910b2fda9ba3f284e5f2bd5b1eaeef44', 'Unpinned sit manifest'
         sm=json.loads((sit/'source.json').read_text())
         assert sm['exact_frame_source_version']==1 and sm['character']=='reimu'
         assert sm['state_set']=='standing_actions' and sm['state']=='sit'
         assert sm['canvas']=={'width':1254,'height':1254}
-        assert sm['playback']=={'fps':10,'frame_count':4,'loop':True}
+        assert sm['playback']=={'fps':10,'frame_count':5,'loop':True}
         assert sm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(sit/'base.png')==BASE_SHA, 'Sit must start from the approved standing still'
-        assert len(sm['frames'])==4
+        assert len(sm['frames'])==5
         for i,record in enumerate(sm['frames']):
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(sit/record['file'])==record['sha256']
@@ -250,16 +250,16 @@ def main():
     if a.night_sleep:
         night=a.night_sleep.resolve()
         assert night not in app.parents and app not in night.parents
-        assert sha(night/'source.json')=='6547c4b4f307dfe565749c0164e03da7eb46c57c4968e79d59c22b3be9a175ca', 'Unpinned night-sleep manifest'
+        assert sha(night/'source.json')=='7bea0d86cd79c2a2d8db8965858dca0e3348981a633c3ab47d499977b7ab8fa5', 'Unpinned night-sleep manifest'
         sleep_sha='b05094adf0232c544f741408b7d6e969e49a6ea2c98fd60afa49244e96ecdb5a'
         assert sha(night/'base.png')==sleep_sha, 'Not the user-selected sleep pose'
         nm=json.loads((night/'source.json').read_text())
         assert nm['exact_frame_source_version']==1 and nm['character']=='reimu'
         assert nm['state_set']=='night_sleep' and nm['state']=='relay'
         assert nm['canvas']=={'width':1254,'height':1254}
-        assert nm['playback']=={'fps':5,'frame_count':5,'loop':True}
+        assert nm['playback']=={'fps':5,'frame_count':6,'loop':True}
         assert nm['base']=={'file':'base.png','sha256':sleep_sha}
-        paths=['base.png','poses/awake.png','poses/yawn.png','poses/drowsy.png','base.png']
+        paths=['base.png','poses/awake.png','poses/yawn.png','poses/drowsy.png','poses/breath.png','base.png']
         assert nm['frames']==[{'duration_ms':200,'file':f,'sha256':sha(night/f)} for f in paths]
     if a.sleep:
         assert a.preview, 'Sleep pose needs native visual review before production'
@@ -285,7 +285,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.29','31') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.30','32') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
