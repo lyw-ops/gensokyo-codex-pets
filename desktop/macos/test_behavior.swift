@@ -1451,5 +1451,62 @@ check("each choice is traced for the behavior log") {
     m.setWorkStatus("working",activeTaskCount:1,now:0); _ = sbShow(m,1); m.setBase("round_ended",now:200)
     return seen.count == 1 && seen[0]["season"] == "potato" && seen[0]["picked"] == "potato"
 }
+// The day's fortune: the first click of the day on her standing pose.
+func fxKeeper(_ d: TallyDay, roll: Double = 0.0) -> PetBehavior {
+    let m=PetBehavior(now:0, fortuneUnit: { roll }); m.idleAutonomy=false; m.clock = { PetClock(hour:d.hour,month:d.month,day:d.day) }
+    m.setBase("idle",now:0); _ = fxShow(m,0.1); return m
+}
+func fxShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, omikuji: Bool = true) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,teaAllowed:true,omikujiAllowed:omikuji)
+}
+check("the fortune weights add up, and the New Year box is kinder") {
+    abs(Fortune.weights(newYear:false).reduce(0,+) - 1) < 1e-9 && abs(Fortune.weights(newYear:true).reduce(0,+) - 1) < 1e-9
+        && Fortune.weights(newYear:true)[0] > Fortune.weights(newYear:false)[0] && Fortune.weights(newYear:true)[4] < Fortune.weights(newYear:false)[4]
+}
+check("a roll maps onto the five fortunes in order") {
+    Fortune.draw(roll:0.0,newYear:false) == .daikichi && Fortune.draw(roll:0.119,newYear:false) == .daikichi && Fortune.draw(roll:0.12,newYear:false) == .chukichi
+        && Fortune.draw(roll:0.5,newYear:false) == .shokichi && Fortune.draw(roll:0.7,newYear:false) == .suekichi && Fortune.draw(roll:0.88,newYear:false) == .kyo
+        && Fortune.draw(roll:0.999,newYear:false) == .kyo && Fortune.draw(roll:0.2,newYear:true) == .daikichi
+}
+check("the first click of the day draws a fortune: she shakes the box, then shows the slip") {
+    let d=TallyDay(), m=fxKeeper(d,roll:0.0); m.click(now:10)
+    let shake=fxShow(m,10.05), tilt=fxShow(m,10.25), slip=fxShow(m,11.5), last=fxShow(m,12.95), after=fxShow(m,13.3)
+    return shake.node == "react_omikuji" && shake.artwork == .omikuji && shake.frame == 1 && shake.caption == PetLines.fortuneShake && tilt.frame == 2
+        && slip.frame == 3 && slip.caption == "大吉！今天全顺" && last.frame == 3 && after.node == "idle_relaxed" && m.todayFortune() == .daikichi
+}
+check("the draw cannot be interrupted by more clicks, and the second click of the day is an ordinary one") {
+    let d=TallyDay(), m=fxKeeper(d,roll:0.5); m.click(now:10); m.click(now:10.2); m.click(now:10.4)
+    let still=fxShow(m,11.5); _ = fxShow(m,13.5); m.click(now:20)
+    return still.node == "react_omikuji" && still.caption == PetLines.fortune[.shokichi]![0] && fxShow(m,20.1).node == "react_notice" && m.todayFortune() == .shokichi
+}
+check("a new day brings a new draw, and the lines of one fortune rotate") {
+    let d=TallyDay(), m=fxKeeper(d,roll:0.99); m.click(now:10); let first=fxShow(m,11.5).caption; _ = fxShow(m,14)
+    d.day = 16; let none=m.todayFortune(); m.click(now:100); let second=fxShow(m,101.5).caption
+    return first == PetLines.fortune[.kyo]![0] && none == nil && second == PetLines.fortune[.kyo]![1] && m.todayFortune() == .kyo
+}
+check("no fortune is drawn while she works, waits, has her break, has no clock, or lacks the drawings") {
+    let d=TallyDay()
+    let working=fxKeeper(d); working.setWorkStatus("working",activeTaskCount:1,now:5); working.click(now:10)
+    let waiting=fxKeeper(d); waiting.setBase("needs_input",now:5); waiting.click(now:10)
+    let tea=fxKeeper(d); tea.setWorkStatus("working",activeTaskCount:1,now:5); tea.setBase("round_ended",now:100); _ = fxShow(tea,101); tea.click(now:102)
+    let clockless=PetBehavior(now:0); clockless.idleAutonomy=false; clockless.setBase("idle",now:0); _ = fxShow(clockless,0.1); clockless.click(now:10)
+    let bare=fxKeeper(d); _ = fxShow(bare,1,omikuji:false); bare.click(now:10)
+    return [working, waiting, tea, clockless].allSatisfy { fxShow($0,10.3).node != "react_omikuji" && fxShow($0,102.2).node != "react_omikuji" }
+        && fxShow(bare,10.1,omikuji:false).node == "react_notice" && bare.todayFortune() == nil && tea.todayFortune() == nil
+}
+check("the host is told the draw and can restore the same day's fortune") {
+    let d=TallyDay(), m=fxKeeper(d,roll:0.3); var saved = [(Int, String)](); m.onFortune = { saved.append(($0, $1)) }; m.click(now:10)
+    let again=fxKeeper(d); again.restoreFortune(day:saved[0].0,name:saved[0].1); again.click(now:10)
+    let kept = again.todayFortune() == .chukichi && fxShow(again,10.1).node == "react_notice"
+    d.day = 16; let stale=fxKeeper(d); stale.restoreFortune(day:saved[0].0,name:saved[0].1)
+    return saved.count == 1 && saved[0].0 == 615 && saved[0].1 == "chukichi" && kept && stale.todayFortune() == nil
+}
+check("reduced motion shows the result on the standing pose, and the omikuji sits in the standing family") {
+    let d=TallyDay(), m=fxKeeper(d,roll:0.0); m.click(now:10); let p=fxShow(m,10.1,motion:false)
+    return p.artwork == .standing && p.frame == 0 && p.caption == "大吉！今天全顺" && PoseFamily(.omikuji) == .standing
+}
+check("on New Year's Day the same roll is luckier") {
+    let d=TallyDay(); d.month = 1; d.day = 1; let m=fxKeeper(d,roll:0.2); m.click(now:10); return m.todayFortune() == .daikichi
+}
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

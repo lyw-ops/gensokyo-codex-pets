@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -80,6 +80,7 @@ enum PetAction: String, CaseIterable {
     case sweep = "idle_sweep"
     case stretch = "idle_stretch"
     case delight = "idle_delight"
+    case omikuji = "react_omikuji"
 
     /// Frame numbers index the packaged clip that the action's artwork names.
     /// Standing 96-100 are the approved eyelid poses; eating 4-7 are the chew pulse and
@@ -148,6 +149,12 @@ enum PetAction: String, CaseIterable {
         .delight: ActionSpec(duration: 3.0, priority: 35, artwork: .delight,
                              frames: .table(Array(repeating: 0, count: 8) + [1, 1, 2, 2] + Array(repeating: 3, count: 14)
                                             + [2, 2, 1, 0], fps: 10)),
+        // The day's fortune: she shakes the box (poses 1 and 2 alternating for 1.2 s), then holds
+        // out the slip (pose 3). Frames index the omikuji clip's pose table (0 standing, 1 box upright,
+        // 2 box tilted mid-shake, 3 slip shown). Locked, so the result is always seen.
+        .omikuji: ActionSpec(duration: 3.2, priority: 74, artwork: .omikuji, locked: true,
+                             frames: .table(Array(repeating: [1, 1, 2, 2], count: 3).flatMap { $0 } + Array(repeating: 3, count: 18)
+                                            + [1, 0], fps: 10)),
         .annoyed: ActionSpec(duration: 1.2, priority: 73, caption: "先让我吃完！", artwork: .eating,
                              locked: true, usesReactionArt: true, frames: .still(0)),
         .landing: ActionSpec(duration: 0.3, priority: 60, caption: "站好了",
@@ -197,6 +204,30 @@ enum SeasonalBreak: String, CaseIterable {
         }
     }
     static func inSeason(_ clock: PetClock) -> SeasonalBreak? { allCases.first { $0.months.contains(clock.month) } }
+}
+
+/// The paper fortune a visitor draws at the shrine, once a day.
+enum Fortune: String, CaseIterable {
+    case daikichi, chukichi, shokichi, suekichi, kyo
+    var name: String {
+        switch self {
+        case .daikichi: return "大吉"
+        case .chukichi: return "中吉"
+        case .shokichi: return "小吉"
+        case .suekichi: return "末吉"
+        case .kyo: return "凶"
+        }
+    }
+    /// Chances in the order of `allCases`. Over the New Year the box is kinder, as shrine boxes are.
+    static func weights(newYear: Bool) -> [Double] { newYear ? [0.25, 0.30, 0.25, 0.15, 0.05] : [0.12, 0.25, 0.30, 0.20, 0.13] }
+    static func draw(roll: Double, newYear: Bool) -> Fortune {
+        var cumulative = 0.0
+        for (fortune, weight) in zip(allCases, weights(newYear: newYear)) {
+            cumulative += weight
+            if roll < cumulative { return fortune }
+        }
+        return .kyo
+    }
 }
 
 /// What Reimu is visibly doing at the moment she is clicked. A reaction's words are chosen
@@ -342,6 +373,15 @@ enum PetLines {
     }
     static var roundEndedWinter: [String] { roundEndedSeasonal[.kotatsu]! }
     static var stretchWinter: [String] { stretchLines(after: .kotatsu) }
+    /// The day's fortune. While she shakes the box she invites the draw; then the slip speaks.
+    static let fortuneShake = "来，摇一支签"
+    static let fortune: [Fortune: [String]] = [
+        .daikichi: ["大吉！今天全顺", "大吉，记得还愿"],
+        .chukichi: ["中吉，还不错嘛", "中吉，稳着来"],
+        .shokichi: ["小吉，别太贪心", "小吉，喝口茶吧"],
+        .suekichi: ["末吉…慢慢来", "末吉，多检查吧"],
+        .kyo: ["凶…系在树上吧", "凶？重抽要加钱"],
+    ]
     /// The shrine's tally: every round of real work that ends counts as one visitor today. She
     /// lights up at the first, the fifth and every tenth, and counts them as she nods off at night.
     static func isMilestone(_ visitors: Int) -> Bool { visitors == 1 || visitors == 5 || (visitors >= 10 && visitors % 10 == 0) }
@@ -423,10 +463,21 @@ enum PetLines {
     static var all: [String] {
         let clocks = (0..<24).map { PetClock(hour: $0, month: 1 + $0 % 12, day: 15) }
             + [PetClock(hour: 9, month: 1, day: 1)]
-        return [notice, poke, stare, annoyed].flatMap { $0.values.joined() } + annoyedEating
-            + drag + landing + feed + yawn + stretch + roundEndedSeasonal.values.joined() + stretchSeasonal.values
-            + [1, 5, 10, 20, 90, 100, 250].map(milestone) + [1, 9, 42, 99, 100].map(nightTally) + occasions.map(\.line) + nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting] + events.values.joined()
-            + clocks.flatMap { [hourLine($0), seasonLine($0), greeting($0)] }
+        // Built in pieces: one long chain of + is more than the type checker will take.
+        var lines = [String]()
+        for table in [notice, poke, stare, annoyed] { lines += table.values.joined() }
+        lines += annoyedEating + drag + landing + feed + yawn + stretch
+        lines += roundEndedSeasonal.values.joined()
+        lines += stretchSeasonal.values
+        lines += [fortuneShake]
+        lines += fortune.values.joined()
+        lines += [1, 5, 10, 20, 90, 100, 250].map(milestone)
+        lines += [1, 9, 42, 99, 100].map(nightTally)
+        lines += occasions.map(\.line)
+        lines += nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting]
+        lines += events.values.joined()
+        for clock in clocks { lines += [hourLine(clock), seasonLine(clock), greeting(clock)] }
+        return lines
     }
 
     static func lines(for action: PetAction, scene: PetScene, clock: PetClock? = nil) -> [String] {
@@ -560,6 +611,12 @@ final class PetBehavior {
     private var delightPending: Int?
     /// The host persists the tally through this, so a relaunch does not empty the box.
     var onTally: ((_ day: Int, _ visitors: Int) -> Void)?
+    private var omikujiVisible = false
+    /// Today's fortune, drawn by the first click of the day on her standing pose.
+    private var fortune: Fortune?
+    private var fortuneDay = 0
+    private let fortuneUnit: () -> Double
+    var onFortune: ((_ day: Int, _ fortune: String) -> Void)?
     /// A sitting of at least this long earns the stretch when she is back on her feet.
     static let stretchAfterWork = 180.0
     /// When the current sitting began; unlike `busySince` the long-work remark does not move it.
@@ -615,8 +672,10 @@ final class PetBehavior {
     init(now: Double, randomUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          specs: [PetAction: ActionSpec] = PetAction.production,
          pool: [PoolEntry] = PoolEntry.production,
-         breakUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+         breakUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
+         fortuneUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
         self.breakUnit = breakUnit
+        self.fortuneUnit = fortuneUnit
         baseStarted = now
         quietStarted = now
         undisturbedSince = now
@@ -626,11 +685,15 @@ final class PetBehavior {
         self.pool = pool
     }
 
+    /// The date as month * 100 + day, from the host's clock.
+    private func today() -> Int? { (clock?()).map { $0.month * 100 + $0.day } }
     private func rollTally() {
-        guard let clock = clock?() else { return }
-        let day = clock.month * 100 + clock.day
+        guard let day = today() else { return }
         if day != tallyDay { tallyDay = day; visitors = 0 }
     }
+    /// The fortune drawn today, if any. Yesterday's slip is not today's.
+    func todayFortune() -> Fortune? { today() == fortuneDay ? fortune : nil }
+    func restoreFortune(day: Int, name: String) { fortuneDay = day; fortune = Fortune(rawValue: name) }
     /// Today's visitors so far. A new day starts from zero.
     func visitorCount() -> Int { rollTally(); return visitors }
     /// The host hands back what it saved; a count from another day is dropped at the next look.
@@ -972,6 +1035,20 @@ final class PetBehavior {
         // A later click escalates a reaction that is already showing; keep the scene she was
         // in before the first click instead of reading the reaction itself.
         let scene = [.notice, .poke, .stare].contains(action) ? reactionScene : currentScene()
+        // The first click of the day on her plain standing pose is a visitor asking for a fortune.
+        if next == .notice, scene == .idle, action == nil, omikujiVisible, ["idle", "round_ended"].contains(base),
+           let clock = clock?(), let day = today(), todayFortune() == nil, start(.omikuji, now: now) {
+            let roll = fortuneUnit(), drawn = Fortune.draw(roll: roll, newYear: clock.isNewYear)
+            fortune = drawn; fortuneDay = day
+            reactionScene = scene
+            remark = nil
+            let lines = PetLines.fortune[drawn]!
+            reactionLine = lines[nextTurn("fortune/" + drawn.rawValue) % lines.count]
+            clickCount = 0
+            onFortune?(day, drawn.rawValue)
+            trace("fortune", ["fortune": drawn.rawValue, "roll": PetBehavior.seconds(roll), "line": reactionLine ?? ""])
+            return
+        }
         // A first click on her plain standing pose may find her sleepy instead of alert: after a
         // long undisturbed stand, or when the line she is about to say is the late-hour one.
         var yawned: String?
@@ -1088,8 +1165,10 @@ final class PetBehavior {
                       nightSleepAllowed: Bool = false, goheiAllowed: Bool = false,
                       floatAllowed: Bool = false, sweepAllowed: Bool = false,
                       stretchAllowed: Bool = false, kotatsuAllowed: Bool = false,
-                      delightAllowed: Bool = false, seasonalAllowed: Set<SeasonalBreak> = []) -> PetPresentation {
+                      delightAllowed: Bool = false, seasonalAllowed: Set<SeasonalBreak> = [],
+                      omikujiAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
+        omikujiVisible = omikujiAllowed
         seasonalVisible = kotatsuAllowed ? seasonalAllowed.union([.kotatsu]) : seasonalAllowed
         delightVisible = delightAllowed
         if !delightAllowed && action == .delight { finishAction(now: now, reason: "delight_unavailable") }
@@ -1144,7 +1223,9 @@ final class PetBehavior {
         }
         if let current = action {
             let plan = spec(current)
-            let caption = reactionLine ?? (plan.caption.isEmpty ? words : plan.caption)
+            var caption = reactionLine ?? (plan.caption.isEmpty ? words : plan.caption)
+            // Drawing a fortune: the invitation while the box is shaken, the result once the slip is out.
+            if current == .omikuji, motionAllowed, now - actionStarted < 1.2 { caption = PetLines.fortuneShake }
             // Night sleep keeps the low table on screen even under reduced motion: the pose is a
             // state, not an animation. Only the falling-asleep and waking poses are skipped then.
             if current == .nightSleep || current == .nightWake {
@@ -1252,7 +1333,7 @@ enum PoseFamily {
     case standing, floor, table
     init(_ artwork: PetArtwork) {
         switch artwork {
-        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit, .stretch, .delight: self = .standing
+        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit, .stretch, .delight, .omikuji: self = .standing
         case .eating: self = .floor
         default: self = .table
         }

@@ -1,5 +1,20 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 1.36 / build 38：御神签
+
+清单第二项。用户回复「提交并继续」后开工，看过图后回复「可以，安装」。
+
+- 每天第一次点站着的她，抽一支签（`PetAction.omikuji` = `react_omikuji`，3.2 秒，锁定）：摇签筒 1.2 秒「来，摇一支签」，举签纸说结果。
+  `Fortune` 五档，权重 12 / 25 / 30 / 20 / 13（正月头三天 25 / 30 / 25 / 15 / 5），随机数 `fortuneUnit` 可注入。工作中、等确认、休息时、没有时钟或素材时不抽。
+- 偏好 `fortuneDay`、`fortune`（`onFortune` 写、启动时 `restoreFortune` 读）；菜单「更多」里「今日运势」；行为日志 `fortune` 事件。运势目前不影响别的行为。
+- `omikuji-v1`（站姿画布五格：站姿、签筒竖、签筒斜、举签纸、站姿），`build.py --omikuji` 钉带确认记录的清单 `bfee36eb…`。
+- 行为 427 项、原生 58 项、22 个资源包与状态测试、仓库门禁在安装的这份构建上通过。回退包 `build/reimu-1.36-install-20261112/rollback-1.35-build37.zip`。工具包 `build/reimu-standing-omikuji-v1/`。
+- **待确认**：下次对话先读日志里的 `fortune` 和偏好 `fortuneDay` / `fortune`（要用户先点她一下）。另外 `potato_break`、`night_sleep` 仍未见到。
+- 编译注意：`PetLines.all` 现在分段拼接，别再写成一条长加法链。
+
+记录见 `docs/decisions/2026-11-12-reimu-omikuji.md`。
+
+
 ## 2026-11-12 1.35 / build 37：四季的休息、按机会挑选、夜里能睡着
 
 用户对七项清单回复「按顺序全做掉吧，然后我们可以有逻辑的给这些事件设置为随机触发」；这是第一项。看过图后回复「可以，安装」。

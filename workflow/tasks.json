@@ -2245,6 +2245,63 @@
           "note": "The commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u7ee7\u7eed\" on 2026-11-12. No tag was asked for."
         }
       }
+    },
+    "REIMU-OMIKUJI-001": {
+      "title": "The day's paper fortune, drawn by the first click of the day",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-SEASONAL-BREAKS-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-omikuji.md"
+          ],
+          "note": "Second item of the list (\"\u6309\u987a\u5e8f\u5168\u505a\u6389\u5427\", then \"\u63d0\u4ea4\u5e76\u7ee7\u7eed\" on 2026-11-12). The trigger, the five fortunes with their chances, the lines, what is stored and the limits are written down."
+        },
+        "implementation": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-omikuji.md"
+          ],
+          "note": "omikuji-v1 (with the approval record), the draw, its persistence and the menu line are in the working tree, not committed."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-omikuji.md"
+          ],
+          "note": "Harness 0.8.0 validation and pixel gates for the three poses, 427 behavior checks, 58 native checks, 22 package and status tests, the repository gate and strict signatures passed on the installed 1.36/build 38 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-omikuji.md"
+          ],
+          "note": "With three review images delivered and told the known limits, the maintainer replied \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-12. The images were offline composites."
+        },
+        "consumer": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-omikuji.md"
+          ],
+          "note": "Installed as 1.36/build 38, identical to the build; every asset reason is none. Still to be seen: a real draw in the log and the two preference keys, which need the maintainer's first click of the day."
+        },
+        "publication": {
+          "status": "unpublished",
+          "evidence": [],
+          "note": "Not committed."
+        }
+      }
     }
   }
 }

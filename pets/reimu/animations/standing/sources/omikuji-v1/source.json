@@ -1,0 +1,196 @@
+{
+  "approval": {
+    "motion": "all three poses were approved by the maintainer (\"可以，安装\") on 2026-11-12 from review images composited offline on the runtime table, before installation",
+    "request": "second item of the list the maintainer told the designer to do in order (\"按顺序全做掉吧\", then \"提交并继续\") on 2026-11-12",
+    "source_image": "the approved neutral_standing_v1 still, byte-identical as base.png and as frames 0 and 4"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+  },
+  "canvas": {
+    "height": 1254,
+    "width": 1254
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "478f5fd47a61e64f1e5237e15168c734df6ed0224a07fd9e5dcff83d547d154a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "c847850ce59391ec95a94cf426cb931d4cd9816ab9822b5d54db284167a44c5e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "12e9e67ccd1d81fb5d9abf9073043d686973cdf08b94eb7c1719b7e55ccf76cd"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    }
+  ],
+  "motion": {
+    "description": "a pose table for the fortune drawn by the first click of the day: 0 standing, 1 the hexagonal fortune box held upright in both hands, 2 the box tilted mid-shake with a stick poking out and her eyes closed, 3 the box in one hand and a white paper slip held up beside her face, 4 standing",
+    "drawings": {
+      "k1": {
+        "delivered_sha256": "830532d116ac63a734be6420146f384a40a4c0d867cc8bde045dd53dc81f36f5",
+        "px_changed_at_160px_ge_12": 2310,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "bf2a0d5fb9b7fe0d1bb33ffe7e2eb19c1913bd10cb6aa4e24b6f6439e041cd3a",
+        "px_changed_at_160px_ge_12": 2584,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "km": {
+        "delivered_sha256": "d7016f7c7545f56869163c3458068d2a3c4c9de1b0c8f6166dc4bdf1c91d179d",
+        "px_changed_at_160px_ge_12": 2726,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      }
+    },
+    "feather_px": 16,
+    "mask": "inside the rectangle only regions that really differ in colour or alpha are taken (blurred difference >= 30, specks removed, grown and softened); blended on premultiplied pixels",
+    "runtime_action_frames_at_10fps": [
+      1,
+      1,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "static": [
+      "the bow and the hair above the take rectangles, and the skirt hem, legs and shoes below them",
+      "every pixel inside it that the drawings did not change"
+    ],
+    "take_rectangles_exclusive": [
+      [
+        480,
+        300,
+        960,
+        480
+      ],
+      [
+        0,
+        440,
+        1254,
+        1000
+      ]
+    ],
+    "timeline": [
+      "rest",
+      "k1",
+      "km",
+      "k2",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 5,
+    "loop": true
+  },
+  "provenance": {
+    "derived_from_sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7",
+    "drawing_origin": "image-model edits of the approved standing still, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "alpha_bbox": {
+        "k1": [
+          353,
+          39,
+          936,
+          1230
+        ],
+        "k2": [
+          353,
+          39,
+          935,
+          1230
+        ],
+        "km": [
+          353,
+          39,
+          937,
+          1230
+        ],
+        "still": [
+          353,
+          39,
+          932,
+          1230
+        ]
+      },
+      "changed_pixels_outside_take_rectangles": 0,
+      "px_changed_at_160px_ge_12": {
+        "k1_vs_k2": 2527,
+        "k1_vs_km": 2223,
+        "k1_vs_still": 2310,
+        "k2_vs_still": 2584,
+        "km_vs_k2": 2807,
+        "km_vs_still": 2726
+      },
+      "reduced_motion_all_frames_equal_standing_still": true
+    },
+    "harness_animation_id": "reimu_standing_omikuji_v1",
+    "harness_build": "build/reimu-standing-omikuji-v1",
+    "harness_plan_digest": "sha256:f8f2da980b60669f0798e72146f041eb78db41c6ec4d8173c03667b32c74e0db",
+    "harness_version": "0.8.0",
+    "pixel_policy": "only changed regions inside the take rectangle come from the image-model drawings, feathered 16 px; every other pixel is the approved standing still"
+  },
+  "state": "omikuji",
+  "state_set": "standing_actions"
+}

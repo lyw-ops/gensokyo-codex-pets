@@ -19,6 +19,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-KOTATSU-001` · The winter kotatsu and mandarin orange in place of the tea break | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STRETCH-NAG-OCCASIONS-001` |
 | `REIMU-MANGA-BALLOONS-001` · Draw Reimu's lines as manga speech balloons | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
 | `REIMU-NIGHT-SLEEP-001` · Sleeping at the low table late at night, with rules for falling asleep and waking | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-STANDING-YAWN-001` |
+| `REIMU-OMIKUJI-001` · The day's paper fortune, drawn by the first click of the day | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-SEASONAL-BREAKS-001` |
 | `REIMU-POOF-BRIDGE-001` · Smoke display bridge between pose families | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TEA-BREAK-001` |
 | `REIMU-PROPS-OFFERING-BOX-INTAKE-001` · Prepare the offering box and coin props for standing scenes | animation-delivery | **blocked** | specification, implementation, technical, visual | `REIMU-SCENE-REACTIONS-001` |
 | `REIMU-SCENE-REACTIONS-001` · Scene-aware click reactions, Reimu-voiced lines, and plain standing idle | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER-EMOTE-LOOPS-RUNTIME-001` |
@@ -198,6 +199,20 @@ Derived stage: **complete**.
 | visual | yes | `approved` | [2026-11-11-reimu-night-sleep.md](../docs/decisions/2026-11-11-reimu-night-sleep.md) | With the review GIF delivered and the rules, the two designer choices and the weak spots listed, the maintainer replied "可以，安装" on 2026-11-11. The GIF was an offline composite; the feature first shows after 23:00 and twenty quiet minutes, and reduced motion was on at install, so it has not been seen on screen. |
 | consumer | yes | `verified` | [2026-11-11-reimu-night-sleep.md](../docs/decisions/2026-11-11-reimu-night-sleep.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/eb978dc6685371b4a3894e5326c0b2fca8c57125) | Installed as 1.26/build 28, built from the sources later published unchanged; the installed loader reports sleep_reason none and sleep_frames 5. |
 | publication | yes | `published` | [2026-11-11-reimu-night-sleep.md](../docs/decisions/2026-11-11-reimu-night-sleep.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/eb978dc6685371b4a3894e5326c0b2fca8c57125) | The exact Consumer commit is on origin/main; the maintainer answered "提交并推送" on 2026-11-11. No tag or release. |
+
+<a id="reimu-omikuji-001"></a>
+## `REIMU-OMIKUJI-001` · The day's paper fortune, drawn by the first click of the day
+
+Derived stage: **implementation**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md) | Second item of the list ("按顺序全做掉吧", then "提交并继续" on 2026-11-12). The trigger, the five fortunes with their chances, the lines, what is stored and the limits are written down. |
+| implementation | yes | `in_progress` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md) | omikuji-v1 (with the approval record), the draw, its persistence and the menu line are in the working tree, not committed. |
+| technical | yes | `passed` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md) | Harness 0.8.0 validation and pixel gates for the three poses, 427 behavior checks, 58 native checks, 22 package and status tests, the repository gate and strict signatures passed on the installed 1.36/build 38 bundle. |
+| visual | yes | `approved` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md) | With three review images delivered and told the known limits, the maintainer replied "可以，安装" on 2026-11-12. The images were offline composites. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md) | Installed as 1.36/build 38, identical to the build; every asset reason is none. Still to be seen: a real draw in the log and the two preference keys, which need the maintainer's first click of the day. |
+| publication | yes | `unpublished` | — | Not committed. |
 
 <a id="reimu-poof-bridge-001"></a>
 ## `REIMU-POOF-BRIDGE-001` · Smoke display bridge between pose families

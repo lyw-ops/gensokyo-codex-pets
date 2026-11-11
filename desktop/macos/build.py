@@ -24,6 +24,7 @@ def main():
     p.add_argument('--gohei',type=Path,help='Exact 1254px standing gohei-v2 pose table drawn on the fourth click of her standing pose')
     p.add_argument('--stretch',type=Path,help='Exact 1254px standing stretch-v1 pose table shown once she is on her feet after a round of real work')
     p.add_argument('--delight',type=Path,help='Exact 1254px standing delight-v1 pose table shown for a milestone visitor of the day')
+    p.add_argument('--omikuji',type=Path,help='Exact 1254px standing omikuji-v1 pose table for the fortune drawn by the first click of the day')
     p.add_argument('--float',type=Path,help='Exact 1254px standing float-v1 pose table shown while she is dragged')
     p.add_argument('--sweep',type=Path,help='Exact 1254px standing sweep-v1 pose table for sweeping the grounds')
     p.add_argument('--sit',type=Path,help='Exact 1254px standing sit-v2 pose table shown by the display bridge before and after its smoke')
@@ -211,6 +212,21 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(delight/record['file'])==record['sha256']
         assert dlm['frames'][0]['sha256']==BASE_SHA==dlm['frames'][-1]['sha256']
+    if a.omikuji:
+        omikuji=a.omikuji.resolve()
+        assert omikuji not in app.parents and app not in omikuji.parents
+        assert sha(omikuji/'source.json')=='bfee36eb4187d8ef9a67cad59350dc21562465abf79ec0457daf127c462b704e', 'Unpinned omikuji manifest'
+        omm=json.loads((omikuji/'source.json').read_text())
+        assert omm['exact_frame_source_version']==1 and omm['character']=='reimu'
+        assert omm['state_set']=='standing_actions' and omm['state']=='omikuji'
+        assert omm['canvas']=={'width':1254,'height':1254}
+        assert omm['playback']=={'fps':10,'frame_count':5,'loop':True}
+        assert omm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(omikuji/'base.png')==BASE_SHA, 'Omikuji must start from the approved standing still'
+        assert len(omm['frames'])==5
+        for i,record in enumerate(omm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(omikuji/record['file'])==record['sha256']
+        assert omm['frames'][0]['sha256']==BASE_SHA==omm['frames'][-1]['sha256']
     if a.float:
         float=a.float.resolve()
         assert float not in app.parents and app not in float.parents
@@ -381,7 +397,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.35','37') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.36','38') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -422,6 +438,9 @@ def main():
     if a.gohei:
         shutil.copytree(a.gohei,resources/'Gohei',copy_function=shutil.copyfile)
         info.update(PetGoheiBaseSHA256=sha(resources/'Gohei/base.png'),PetGoheiManifestSHA256=sha(resources/'Gohei/source.json'))
+    if a.omikuji:
+        shutil.copytree(a.omikuji,resources/'Omikuji',copy_function=shutil.copyfile)
+        info.update(PetOmikujiBaseSHA256=sha(resources/'Omikuji/base.png'),PetOmikujiManifestSHA256=sha(resources/'Omikuji/source.json'))
     if a.delight:
         shutil.copytree(a.delight,resources/'Delight',copy_function=shutil.copyfile)
         info.update(PetDelightBaseSHA256=sha(resources/'Delight/base.png'),PetDelightManifestSHA256=sha(resources/'Delight/source.json'))

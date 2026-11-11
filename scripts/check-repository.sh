@@ -163,6 +163,13 @@ required_files=(
   pets/reimu/animations/standing/sources/delight-v1/frames/frame_000.png
   pets/reimu/animations/standing/sources/delight-v1/frames/frame_003.png
   pets/reimu/animations/standing/sources/delight-v1/frames/frame_004.png
+  desktop/macos/test_omikuji.py
+  pets/reimu/animations/standing/sources/omikuji-v1/source.json
+  pets/reimu/animations/standing/sources/omikuji-v1/README.md
+  pets/reimu/animations/standing/sources/omikuji-v1/base.png
+  pets/reimu/animations/standing/sources/omikuji-v1/frames/frame_000.png
+  pets/reimu/animations/standing/sources/omikuji-v1/frames/frame_003.png
+  pets/reimu/animations/standing/sources/omikuji-v1/frames/frame_004.png
   desktop/macos/test_float.py
   pets/reimu/animations/standing/sources/float-v1/source.json
   pets/reimu/animations/standing/sources/float-v1/README.md
@@ -649,6 +656,23 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"delight frame {index} digest mismatch")
 if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 4:
     raise SystemExit("delight does not start and end on the approved standing still with three distinct poses between")
+# The day's fortune (omikuji): the same kind of pose table on the approved standing still.
+root = Path("pets/reimu/animations/standing/sources/omikuji-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "standing_actions" or manifest.get("state") != "omikuji":
+    raise SystemExit("omikuji identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 5, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
+    raise SystemExit("omikuji playback or canvas mismatch")
+frames = manifest.get("frames", [])
+if len(frames) != 5 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
+    raise SystemExit("omikuji base is not the approved standing still")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"omikuji frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"omikuji frame {index} digest mismatch")
+if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 4:
+    raise SystemExit("omikuji does not start and end on the approved standing still with three distinct poses between")
 
 # The float: the same kind of four-pose table on the approved standing still.
 root = Path("pets/reimu/animations/standing/sources/float-v1")
