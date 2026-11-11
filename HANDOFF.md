@@ -1,5 +1,11 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 1.46 / build 48：阴阳玉开关（夜里由我决定安装）
+
+- 「行为」加「活多时身边浮出阴阳玉」（偏好 `noOrbs`，默认开）。原生自检 67 项。回退包 `build/reimu-1.46-install-20261112/rollback-1.45-build47.zip`。
+- 记录并在 `docs/decisions/2026-11-12-reimu-guest-switch.md` 末尾。
+
+
 ## 2026-11-12 1.45 / build 47：来客开关（夜里由我决定安装）
 
 - 「行为」加「收工时偶尔有人来串门」（偏好 `noGuests`，默认开）；「更多」里魔理沙来过的那天显示一行。原生自检 66 项。

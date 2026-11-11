@@ -629,6 +629,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var rebattleAvailable: Bool { clips.contains(.rebattle) && clips.isVerified(.rebattle) }
     /// Without the orb drawings nothing floats beside her however busy the work gets.
     var orbsAvailable: Bool { clips.contains(.orbs) && clips.isVerified(.orbs) }
+    /// The menu switch for the orbs; on by default.
+    var orbsEnabled: Bool { !preferences.bool(forKey: "noOrbs") }
+    var orbsAllowed: Bool { orbsAvailable && orbsEnabled }
     /// Without Marisa's drawings nobody drops by the break.
     var guestAvailable: Bool { clips.contains(.guestMarisa) && clips.isVerified(.guestMarisa) }
     /// The menu switch for guests; on by default, like night sleep.
@@ -870,7 +873,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAvailable,guestAllowed:guestAllowed)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -908,7 +911,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         }
         view.image = shown; view.overlay = puff
         // The orbs belong to the busy table itself: not over a bridge's outgoing pose, and not without their drawings.
-        let orbs = (bridgeStarted == nil && orbsAvailable && shown === current) ? output.orbFrame.map { clips[.orbs].images[min($0,clips[.orbs].images.count-1)] } : nil
+        let orbs = (bridgeStarted == nil && orbsAllowed && shown === current) ? output.orbFrame.map { clips[.orbs].images[min($0,clips[.orbs].images.count-1)] } : nil
         // Marisa flies past the break the same way, over the table scene only.
         let guest = (bridgeStarted == nil && guestAvailable && shown === current) ? output.guestFrame.map { clips[.guestMarisa].images[min($0,clips[.guestMarisa].images.count-1)] } : nil
         view.companionAlpha = orbs != nil ? CGFloat(output.orbAlpha) : 1; view.companion = orbs ?? guest
@@ -941,7 +944,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAvailable,guestAllowed:guestAllowed).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -1094,6 +1097,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             let night = item("深夜没人理就趴桌睡", #selector(toggleNightSleep)); night.state = nightSleepEnabled && nightSleepAvailable ? .on : .off
             night.isEnabled = nightSleepAvailable; night.toolTip = clips.contains(.sleeping) ? clips[.sleeping].fallback : nil; habits.addItem(night)
         }
+        if clips.contains(.orbs) {
+            let orbs = item("活多时身边浮出阴阳玉", #selector(toggleOrbs)); orbs.state = orbsEnabled && orbsAvailable ? .on : .off
+            orbs.isEnabled = orbsAvailable; orbs.toolTip = clips[.orbs].fallback ?? "观察到的任务涨到4项时一半机会、5项以上必定，两颗阴阳玉浮在吃饭桌两侧"
+            habits.addItem(orbs)
+        }
         if clips.contains(.guestMarisa) {
             let guests = item("收工时偶尔有人来串门", #selector(toggleGuests)); guests.state = guestEnabled && guestAvailable ? .on : .off
             guests.isEnabled = guestAvailable; guests.toolTip = clips[.guestMarisa].fallback ?? "一轮工作结束休息时，四分之一的机会魔理沙骑扫帚飞过；9点到22点，一天最多一次"
@@ -1153,6 +1161,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     @objc func toggleNightSleep() {
         preferences.set(nightSleepEnabled, forKey: "noNightSleep")
         log("gate",["gate":"night_sleep","value":nightSleepEnabled ? "true" : "false"])
+        syncPlayback()
+    }
+    @objc func toggleOrbs() {
+        preferences.set(orbsEnabled, forKey: "noOrbs")
+        log("gate",["gate":"orbs","value":orbsEnabled ? "true" : "false"])
         syncPlayback()
     }
     @objc func toggleGuests() {
@@ -1662,6 +1675,12 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 toggleGuests(); try require(guestEnabled && guestAllowed, "来客开关打不开")
                 checks.append("the guest switch under 行为 is on by default and really turns Marisa's visits off and on")
             } else if guestAvailable { throw NSError(domain:"ReimuPet",code:1,userInfo:[NSLocalizedDescriptionKey:"行为菜单里没有来客开关"]) }
+            if orbsAvailable, let index = folded[0].items.firstIndex(where: { $0.action == #selector(toggleOrbs) }) {
+                try require(folded[0].items[index].state == .on && orbsAllowed, "阴阳玉开关默认没有打开")
+                folded[0].performActionForItem(at: index); try require(!orbsEnabled && !orbsAllowed, "阴阳玉开关关不掉")
+                toggleOrbs(); try require(orbsEnabled && orbsAllowed, "阴阳玉开关打不开")
+                checks.append("the orbs switch under 行为 is on by default and really turns them off and on")
+            } else if orbsAvailable { throw NSError(domain:"ReimuPet",code:1,userInfo:[NSLocalizedDescriptionKey:"行为菜单里没有阴阳玉开关"]) }
             if !reduced, let index = menu.items.firstIndex(where: {$0.action == #selector(togglePause)}) {
                 menu.performActionForItem(at: index); try require(paused && timer == nil, "暂停菜单失败")
                 togglePause(); try require(!paused && timer != nil, "恢复失败"); checks.append("real menu pause and resume actions")

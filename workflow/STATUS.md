@@ -18,7 +18,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-FAILURE-DROOP-001` · Hanging her head and sighing once when the observed work fails | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STANDING-YAWN-001` |
 | `REIMU-GOHEI-FLOAT-SWEEP-001` · Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-FAILURE-DROOP-001`, `REIMU-NIGHT-SLEEP-001` |
 | `REIMU-GUEST-MARISA-001` · The first guest: Marisa flies past the break after work | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-YINYANG-ORBS-001` |
-| `REIMU-GUEST-SWITCH-001` · A menu switch for guests and a line saying Marisa came today | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-GUEST-MARISA-001` |
+| `REIMU-GUEST-SWITCH-001` · Menu switches for the guest and the yin-yang orbs, and a line saying Marisa came today | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-GUEST-MARISA-001` |
 | `REIMU-INBETWEENS-BREATH-001` · In-between poses for four actions, a breathing pose for sleep, and README media | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001`, `REIMU-NIGHT-SLEEP-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
 | `REIMU-KOTATSU-001` · The winter kotatsu and mandarin orange in place of the tea break | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STRETCH-NAG-OCCASIONS-001` |
 | `REIMU-LINE-REVIEW-2-001` · Second line review: the 113 lines written since the 1.27 review, checked by Codex against Reimu's character | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-CHANCE-TABLE-001` |
@@ -196,7 +196,7 @@ Derived stage: **visual review**.
 | publication | yes | `published` | [2026-11-12-reimu-guest-marisa.md](../docs/decisions/2026-11-12-reimu-guest-marisa.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/ab820311978b85b4b6d17d7ddcdfda34dc35c8bf) | The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide ("是否安装是否推送提交都由你决定"). |
 
 <a id="reimu-guest-switch-001"></a>
-## `REIMU-GUEST-SWITCH-001` · A menu switch for guests and a line saying Marisa came today
+## `REIMU-GUEST-SWITCH-001` · Menu switches for the guest and the yin-yang orbs, and a line saying Marisa came today
 
 Derived stage: **visual review**.
 
@@ -204,9 +204,9 @@ Derived stage: **visual review**.
 | --- | --- | --- | --- | --- |
 | specification | yes | `ready` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md) | Every self-started behavior has a switch under 行为; the guest gets one, on by default, and 更多 says when she came today. |
 | implementation | yes | `ready` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f14df395b3608b1ac42340239e108572d5c85996) | The switch and the line are in the published commit. |
-| technical | yes | `passed` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md) | 470 behavior checks, 66 native checks (one new: the switch is on by default and really turns visits off and on, in the QA preferences domain), 25 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.45/build 47 bundle. |
+| technical | yes | `passed` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md) | 470 behavior checks, 67 native checks (two new: the guest and orbs switches are on by default and really turn their feature off and on, in the QA preferences domain), 25 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.46/build 48 bundle. |
 | visual | yes | `in_review` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md) | Menu wording only; the maintainer has not seen it. |
-| consumer | yes | `in_progress` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f14df395b3608b1ac42340239e108572d5c85996) | Installed as 1.45/build 47 at 05:11 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f14df395b3608b1ac42340239e108572d5c85996) | Installed as 1.45/build 47 at 05:11 and 1.46/build 48 at 05:15 on 2026-11-12, identical to the builds; every asset reason is none and the launches are logged. |
 | publication | yes | `published` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f14df395b3608b1ac42340239e108572d5c85996) | The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide ("是否安装是否推送提交都由你决定"). |
 
 <a id="reimu-inbetweens-breath-001"></a>
