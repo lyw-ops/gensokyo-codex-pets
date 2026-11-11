@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **4 consumer integration** · **2 implementation** · **5 visual review**
+**2 blocked** · **30 complete** · **4 consumer integration** · **3 implementation** · **5 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -49,6 +49,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-REBATTLE-FLIGHT-001`](STATUS.md#reimu-rebattle-flight-001) | **consumer integration** | consumer integration |
 | [`REIMU-SCENE-REACTIONS-001`](STATUS.md#reimu-scene-reactions-001) | **complete** | — |
 | [`REIMU-SEASONAL-BREAKS-001`](STATUS.md#reimu-seasonal-breaks-001) | **consumer integration** | consumer integration |
+| [`REIMU-SELF-FORTUNE-001`](STATUS.md#reimu-self-fortune-001) | **implementation** | implementation |
 | [`REIMU-SHORT-MENU-001`](STATUS.md#reimu-short-menu-001) | **complete** | — |
 | [`REIMU-SILENT-SESSION-001`](STATUS.md#reimu-silent-session-001) | **complete** | — |
 | [`REIMU-SIT-BRIDGE-001`](STATUS.md#reimu-sit-bridge-001) | **complete** | — |
@@ -102,6 +103,7 @@ flowchart LR
     N_REIMU_REBATTLE_FLIGHT_001["◐ REIMU-REBATTLE-FLIGHT-001<br/>Talismans out when work restarts after a failure, and flying back to her corner<br/>stage: consumer integration"]
     N_REIMU_SCENE_REACTIONS_001["✓ REIMU-SCENE-REACTIONS-001<br/>Scene-aware click reactions, Reimu-voiced lines, and plain standing idle<br/>stage: complete"]
     N_REIMU_SEASONAL_BREAKS_001["◐ REIMU-SEASONAL-BREAKS-001<br/>A break for each season chosen by chance, and night sleep that survives her own idle actions<br/>stage: consumer integration"]
+    N_REIMU_SELF_FORTUNE_001["◐ REIMU-SELF-FORTUNE-001<br/>With no slip drawn today she draws her own fortune when she stands up after work<br/>stage: implementation"]
     N_REIMU_SHORT_MENU_001["✓ REIMU-SHORT-MENU-001<br/>Shorter context menu: status line, three actions, three submenus and Quit<br/>stage: complete"]
     N_REIMU_SILENT_SESSION_001["✓ REIMU-SILENT-SESSION-001<br/>A silent session must not mask a finished round<br/>stage: complete"]
     N_REIMU_SIT_BRIDGE_001["✓ REIMU-SIT-BRIDGE-001<br/>Drawn sit-down and stand-up poses inside the display bridge<br/>stage: complete"]
@@ -149,6 +151,7 @@ flowchart LR
     N_REIMU_TIER_EMOTE_LOOPS_RUNTIME_001 --> N_REIMU_SCENE_REACTIONS_001
     N_REIMU_KOTATSU_001 --> N_REIMU_SEASONAL_BREAKS_001
     N_REIMU_SILENT_SESSION_001 --> N_REIMU_SEASONAL_BREAKS_001
+    N_REIMU_CHANCE_TABLE_001 --> N_REIMU_SELF_FORTUNE_001
     N_REIMU_SIT_BRIDGE_001 --> N_REIMU_SHORT_MENU_001
     N_REIMU_TALLY_DELIGHT_001 --> N_REIMU_SILENT_SESSION_001
     N_REIMU_POOF_BRIDGE_001 --> N_REIMU_SIT_BRIDGE_001
@@ -187,7 +190,7 @@ flowchart LR
     classDef active fill:#ffedd5,stroke:#c2410c,color:#431407;
     classDef blocked fill:#fee2e2,stroke:#b91c1c,color:#450a0a;
     class N_REIMU_DIALOGUE_ACTIONS_001,N_REIMU_EATING_KEYFRAMES_INTAKE_001,N_REIMU_EATING_KEYFRAMES_RUNTIME_001,N_REIMU_FAILURE_DROOP_001,N_REIMU_GOHEI_FLOAT_SWEEP_001,N_REIMU_INBETWEENS_BREATH_001,N_REIMU_KOTATSU_001,N_REIMU_MANGA_BALLOONS_001,N_REIMU_NIGHT_SLEEP_001,N_REIMU_POOF_BRIDGE_001,N_REIMU_SCENE_REACTIONS_001,N_REIMU_SHORT_MENU_001,N_REIMU_SILENT_SESSION_001,N_REIMU_SIT_BRIDGE_001,N_REIMU_STANDING_YAWN_001,N_REIMU_STRETCH_NAG_OCCASIONS_001,N_REIMU_TALLY_DELIGHT_001,N_REIMU_TEA_BREAK_001,N_REIMU_TIER_EMOTE_LOOPS_INTAKE_001,N_REIMU_TIER_EMOTE_LOOPS_RUNTIME_001,N_REIMU_TIER_FACE_LOOPS_INTAKE_001,N_REIMU_TIER_FACE_LOOPS_RUNTIME_001,N_REIMU_TIER1_INTAKE_001,N_REIMU_TIER1_RUNTIME_001,N_REIMU_TIER2_RUNTIME_001,N_REIMU_TIER3_RUNTIME_001,N_REIMU_TIER4_INTAKE_001,N_REIMU_TIER4_RUNTIME_001,N_REIMU_TIER5_INTAKE_001,N_REIMU_TIER5_RUNTIME_001 complete;
-    class N_REIMU_ACTIONS_001,N_REIMU_CHANCE_TABLE_001,N_REIMU_EVENING_SAKE_001,N_REIMU_GUEST_MARISA_001,N_REIMU_LINE_REVIEW_2_001,N_REIMU_OMIKUJI_001,N_REIMU_REBATTLE_FLIGHT_001,N_REIMU_SEASONAL_BREAKS_001,N_REIMU_WAITING_SLOUCH_001,N_REIMU_WORK_TRANSITIONS_001,N_REIMU_YINYANG_ORBS_001 active;
+    class N_REIMU_ACTIONS_001,N_REIMU_CHANCE_TABLE_001,N_REIMU_EVENING_SAKE_001,N_REIMU_GUEST_MARISA_001,N_REIMU_LINE_REVIEW_2_001,N_REIMU_OMIKUJI_001,N_REIMU_REBATTLE_FLIGHT_001,N_REIMU_SEASONAL_BREAKS_001,N_REIMU_SELF_FORTUNE_001,N_REIMU_WAITING_SLOUCH_001,N_REIMU_WORK_TRANSITIONS_001,N_REIMU_YINYANG_ORBS_001 active;
     class N_REIMU_CUTER_STANDING_INTAKE_001,N_REIMU_PROPS_OFFERING_BOX_INTAKE_001 blocked;
 ```
 <!-- END GENERATED TREE -->

@@ -974,7 +974,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 // The slip leans on the pleasant surprises (Chance.luck): say which way, in a word.
                 let lean = drawn.map { Chance.luck($0) > 1 ? "，好事多些" : (Chance.luck($0) < 1 ? "，好事少些" : "") } ?? ""
                 let fortune = item("今日运势：" + (drawn?.name ?? "还没抽") + lean,nil); fortune.isEnabled = false
-                fortune.toolTip = "每天第一次点站着的她，会抽一支御神签。吉签的日子当季点心、晚酌和来客多一些，凶签少一些"; details.append(fortune)
+                fortune.toolTip = "每天第一次点站着的她，会抽一支御神签；没人点的话，她收工站起来时自己抽。吉签的日子当季点心、晚酌和来客多一些，凶签少一些"; details.append(fortune)
             }
         } else {
             let current = item(headingText,nil); current.isEnabled = false; menu.addItem(current)

@@ -1811,5 +1811,39 @@ check("the sleepy yawn gives way to work and to any click, holds the standing st
     return suShow(worked,231.1).node != "idle_sleepy_yawn" && suShow(clicked,231.1).node == "react_notice" && still.artwork == .standing
         && seen.count == 1 && seen[0]["picked"] == "yawn" && seen[0]["p"] == "0.500" && PetBehavior.selfStarted.contains(.sleepyYawn) && m.action == .sleepyYawn
 }
+// Nobody drew today's slip: she draws her own when she stands up after work.
+func soWorker(roll: Double = 0.0, hour: Int = 15, drawn: String? = nil, omikuji: Bool = true, visitors: Int = 3) -> PetBehavior {
+    let m=PetBehavior(now:0, fortuneUnit: { roll }, standUpUnit: { 0.99 }); m.idleAutonomy=false; m.remarksEnabled=true
+    m.clock = { PetClock(hour:hour,month:11,day:12) }; m.restoreTally(day:1112, visitors:visitors)
+    if let drawn { m.restoreFortune(day:1112, name:drawn) }
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = soShow(m,1,omikuji:omikuji); m.setBase("round_ended",now:200); _ = soShow(m,201,omikuji:omikuji)
+    m.setBase("idle",now:230); return m
+}
+func soShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, omikuji: Bool = true) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,teaAllowed:true,yawnAllowed:true,stretchAllowed:true,delightAllowed:true,omikujiAllowed:omikuji)
+}
+check("with no slip drawn today she draws her own on standing up: still for the bridge, shaking with her own words, then the result") {
+    let m=soWorker(roll:0.0)
+    let rest=soShow(m,230.4), shake=soShow(m,231.0), slip=soShow(m,233.0), done=soShow(m,234.1)
+    return rest.node == "idle_self_omikuji" && rest.artwork == .omikuji && rest.frame == 0 && shake.frame == 2
+        && rest.caption == PetLines.fortuneSelf && shake.caption == PetLines.fortuneSelf
+        && slip.frame == 3 && PetLines.fortune[.daikichi]!.contains(slip.caption)
+        && m.todayFortune() == .daikichi && done.node == "idle_relaxed"
+}
+check("a slip already drawn today, no omikuji drawings, or a milestone visitor keep the ordinary stand-up") {
+    let drawn=soWorker(drawn:"kyo"), bare=soWorker(omikuji:false)
+    let first=soWorker(visitors:0)  // this round is the day's first visitor: the delight comes first
+    return soShow(drawn,230.4).node == "idle_stretch" && soShow(bare,230.4,omikuji:false).node == "idle_stretch"
+        && soShow(first,230.4).node != "idle_self_omikuji"
+}
+check("the self-drawn slip leans on the next break's chances, is traced as her own and leaves at once when work comes") {
+    let m=soWorker(roll:0.0); var seen = [[String: String]](); m.onTrace = { kind, detail in if kind == "fortune" { seen.append(detail) } }
+    let other=soWorker(roll:0.99); other.setWorkStatus("working",activeTaskCount:1,now:231)
+    let traced=PetBehavior(now:0, fortuneUnit: { 0.5 }); traced.idleAutonomy=false; traced.clock = { PetClock(hour:15,month:11,day:12) }; traced.restoreTally(day:1112, visitors:3)
+    traced.onTrace = { kind, detail in if kind == "fortune" { seen.append(detail) } }
+    traced.setWorkStatus("working",activeTaskCount:1,now:0); _ = soShow(traced,1); traced.setBase("round_ended",now:200); _ = soShow(traced,201); traced.setBase("idle",now:230)
+    return m.todayFortune() == .daikichi && Chance.luck(m.todayFortune()) == 1.4 && soShow(other,231.1).node != "idle_self_omikuji"
+        && other.todayFortune() == .kyo && seen.count == 1 && seen[0]["by"] == "self" && seen[0]["fortune"] == "shokichi"
+}
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

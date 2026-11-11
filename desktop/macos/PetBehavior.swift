@@ -82,6 +82,7 @@ enum PetAction: String, CaseIterable {
     case sleepyYawn = "idle_sleepy_yawn"
     case delight = "idle_delight"
     case omikuji = "react_omikuji"
+    case selfOmikuji = "idle_self_omikuji"
     case rebattle = "work_rebattle"
 
     /// Frame numbers index the packaged clip that the action's artwork names.
@@ -161,6 +162,11 @@ enum PetAction: String, CaseIterable {
         .omikuji: ActionSpec(duration: 3.2, priority: 74, artwork: .omikuji, locked: true,
                              frames: .table(Array(repeating: [1, 1, 2, 2], count: 3).flatMap { $0 } + Array(repeating: 3, count: 18)
                                             + [1, 0], fps: 10)),
+        // Nobody drew today's slip, so back on her feet after work she draws it herself: the same poses after the
+        // 0.8 s on the standing still that every stand-up keeps for the bridge. Not locked; the slip is drawn at the start.
+        .selfOmikuji: ActionSpec(duration: 4.0, priority: 35, artwork: .omikuji,
+                                 frames: .table(Array(repeating: 0, count: 8) + Array(repeating: [1, 1, 2, 2], count: 3).flatMap { $0 }
+                                                + Array(repeating: 3, count: 18) + [1, 0], fps: 10)),
         // Work starts again soon after a failure: before she sits down she draws her talismans.
         // Frames index the rebattle clip's pose table (0 standing, 1 talismans drawn at her chest,
         // 2 arm half way out, 3 talismans fanned at arm's length). Locked: it is short, and it is
@@ -442,6 +448,8 @@ enum PetLines {
     static let flight = ["我自己飞过去", "回老地方", "嗖——"]
     /// The day's fortune. While she shakes the box she invites the draw; then the slip speaks.
     static let fortuneShake = "来，摇一支签"
+    /// Nobody came for a slip today, so she draws her own.
+    static let fortuneSelf = "今天自己抽一支"
     static let fortune: [Fortune: [String]] = [
         .daikichi: ["大吉，运气不错", "大吉，记得还愿"],
         .chukichi: ["中吉，还不错嘛", "中吉，稳着来"],
@@ -537,7 +545,7 @@ enum PetLines {
         lines += annoyedEating + drag + landing + feed + yawn + stretch + sleepyStandUp
         lines += roundEndedSeasonal.values.joined()
         lines += stretchSeasonal.values
-        lines += [fortuneShake] + rebattle + rebattleSerious + flight + guest
+        lines += [fortuneShake, fortuneSelf] + rebattle + rebattleSerious + flight + guest
         lines += fortune.values.joined()
         lines += [1, 5, 10, 20, 90, 100, 250].map(milestone)
         lines += [1, 9, 42, 99, 100].map(nightTally)
@@ -780,7 +788,7 @@ final class PetBehavior {
     /// Since when nobody has clicked, fed or carried her and the observed state has not changed.
     private var undisturbedSince: Double
     /// Actions she starts on her own; finishing one is not a disturbance.
-    static let selfStarted: Set<PetAction> = [.idleMeal, .pauseChew, .tableSlouch, .sweep, .stretch, .delight, .sleepyYawn]
+    static let selfStarted: Set<PetAction> = [.idleMeal, .pauseChew, .tableSlouch, .sweep, .stretch, .delight, .sleepyYawn, .selfOmikuji]
     private(set) var autonomousEpisodeActive = false
     private let randomUnit: () -> Double
     private let specs: [PetAction: ActionSpec]
@@ -1033,6 +1041,9 @@ final class PetBehavior {
                 }
             }
         }
+        // Then, if nobody has drawn today's slip, she draws it herself instead of stretching: the day's luck should not
+        // depend on someone clicking her first.
+        if standingAgain, drawOwnFortune(now: now) { stretchEarned = false }
         if stretchEarned && standingAgain {
             stretchEarned = false
             if sleepyStandUp(now: now) {
@@ -1042,7 +1053,7 @@ final class PetBehavior {
                 reactionLine = line; remark = nil; lastRemark = now
                 trace("remark", ["event": "stretch", "line": line, "with": PetAction.stretch.rawValue])
             }
-        } else if (action == .stretch || action == .delight || action == .sleepyYawn) && !settled && state != "round_ended" {
+        } else if (action == .stretch || action == .delight || action == .sleepyYawn || action == .selfOmikuji) && !settled && state != "round_ended" {
             finishAction(now: now, reason: "left_idle")
         }
         // A reaction returns to this newly selected base when it ends.
@@ -1090,6 +1101,20 @@ final class PetBehavior {
         orbsOut = certain || roll < chance
         trace("orbs", ["tier": String(tier), "roll": PetBehavior.seconds(roll), "out": orbsOut ? "true" : "false", "p": PetBehavior.seconds(chance)])
         return orbsOut
+    }
+
+    /// Standing again after work with no slip drawn today: she draws her own. Returns true when she did.
+    private func drawOwnFortune(now: Double) -> Bool {
+        guard omikujiVisible, action == nil, !dragging, let clock = clock?(), let day = today(), todayFortune() == nil,
+              start(.selfOmikuji, now: now) else { return false }
+        let roll = fortuneUnit(), drawn = Fortune.draw(roll: roll, newYear: clock.isNewYear)
+        fortune = drawn; fortuneDay = day
+        let lines = PetLines.fortune[drawn]!
+        reactionLine = lines[nextTurn("fortune/" + drawn.rawValue) % lines.count]
+        remark = nil; lastRemark = now
+        onFortune?(day, drawn.rawValue)
+        trace("fortune", ["fortune": drawn.rawValue, "roll": PetBehavior.seconds(roll), "line": reactionLine ?? "", "by": "self"])
+        return true
     }
 
     /// Standing up after a long sitting in the small hours: half the time a yawn takes the place of the stretch.
@@ -1275,7 +1300,7 @@ final class PetBehavior {
             reactionLine = lines[nextTurn("fortune/" + drawn.rawValue) % lines.count]
             clickCount = 0
             onFortune?(day, drawn.rawValue)
-            trace("fortune", ["fortune": drawn.rawValue, "roll": PetBehavior.seconds(roll), "line": reactionLine ?? ""])
+            trace("fortune", ["fortune": drawn.rawValue, "roll": PetBehavior.seconds(roll), "line": reactionLine ?? "", "by": "click"])
             return
         }
         // A first click on her plain standing pose may find her sleepy instead of alert: after a
@@ -1501,6 +1526,7 @@ final class PetBehavior {
             var caption = reactionLine ?? (plan.caption.isEmpty ? words : plan.caption)
             // Drawing a fortune: the invitation while the box is shaken, the result once the slip is out.
             if current == .omikuji, motionAllowed, now - actionStarted < 1.2 { caption = PetLines.fortuneShake }
+            if current == .selfOmikuji, motionAllowed, now - actionStarted < 2.0 { caption = PetLines.fortuneSelf }
             // Night sleep keeps the low table on screen even under reduced motion: the pose is a
             // state, not an animation. Only the falling-asleep and waking poses are skipped then.
             if current == .nightSleep || current == .nightWake {
