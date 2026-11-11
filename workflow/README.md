@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **4 consumer integration** · **3 implementation** · **6 visual review**
+**2 blocked** · **30 complete** · **4 consumer integration** · **2 implementation** · **7 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -70,7 +70,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-TIER5-INTAKE-001`](STATUS.md#reimu-tier5-intake-001) | **complete** | — |
 | [`REIMU-TIER5-RUNTIME-001`](STATUS.md#reimu-tier5-runtime-001) | **complete** | — |
 | [`REIMU-WAITING-SLOUCH-001`](STATUS.md#reimu-waiting-slouch-001) | **visual review** | visual review |
-| [`REIMU-WORK-START-VARIETY-001`](STATUS.md#reimu-work-start-variety-001) | **implementation** | implementation |
+| [`REIMU-WORK-START-VARIETY-001`](STATUS.md#reimu-work-start-variety-001) | **visual review** | visual review |
 | [`REIMU-WORK-TRANSITIONS-001`](STATUS.md#reimu-work-transitions-001) | **implementation** | implementation |
 | [`REIMU-YINYANG-ORBS-001`](STATUS.md#reimu-yinyang-orbs-001) | **visual review** | visual review |
 <!-- END GENERATED TASKS -->
@@ -125,7 +125,7 @@ flowchart LR
     N_REIMU_TIER5_INTAKE_001["✓ REIMU-TIER5-INTAKE-001<br/>Prepare and review the existing Tier5 meal still<br/>stage: complete"]
     N_REIMU_TIER5_RUNTIME_001["✓ REIMU-TIER5-RUNTIME-001<br/>Connect five or more observed tasks to the existing native Tier5 still<br/>stage: complete"]
     N_REIMU_WAITING_SLOUCH_001["◐ REIMU-WAITING-SLOUCH-001<br/>Slouch at the low table while the observed work waits for input<br/>stage: visual review"]
-    N_REIMU_WORK_START_VARIETY_001["◐ REIMU-WORK-START-VARIETY-001<br/>More ways to say the most frequent remarks, and a night set for work that starts in the small hours<br/>stage: implementation"]
+    N_REIMU_WORK_START_VARIETY_001["◐ REIMU-WORK-START-VARIETY-001<br/>More ways to say the most frequent remarks, and a night set for work that starts in the small hours<br/>stage: visual review"]
     N_REIMU_WORK_TRANSITIONS_001["◐ REIMU-WORK-TRANSITIONS-001<br/>Author transitions around native workload eating<br/>stage: implementation"]
     N_REIMU_YINYANG_ORBS_001["◐ REIMU-YINYANG-ORBS-001<br/>Yin-yang orbs floating beside her while four or more tasks run<br/>stage: visual review"]
     N_REIMU_GUEST_MARISA_001 --> N_REIMU_CHANCE_TABLE_001

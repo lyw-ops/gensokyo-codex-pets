@@ -50,7 +50,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-TIER5-INTAKE-001` · Prepare and review the existing Tier5 meal still | animation-delivery | **complete** | specification, implementation, technical, visual | — |
 | `REIMU-TIER5-RUNTIME-001` · Connect five or more observed tasks to the existing native Tier5 still | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER4-RUNTIME-001`, `REIMU-TIER5-INTAKE-001` |
 | `REIMU-WAITING-SLOUCH-001` · Slouch at the low table while the observed work waits for input | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001`, `REIMU-POOF-BRIDGE-001` |
-| `REIMU-WORK-START-VARIETY-001` · More ways to say the most frequent remarks, and a night set for work that starts in the small hours | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-LINE-REVIEW-2-001` |
+| `REIMU-WORK-START-VARIETY-001` · More ways to say the most frequent remarks, and a night set for work that starts in the small hours | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-LINE-REVIEW-2-001` |
 | `REIMU-WORK-TRANSITIONS-001` · Author transitions around native workload eating | animation-delivery | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER2-RUNTIME-001`, `REIMU-TIER3-RUNTIME-001`, `REIMU-TIER4-RUNTIME-001`, `REIMU-TIER5-RUNTIME-001`, `REIMU-TIER1-RUNTIME-001` |
 | `REIMU-YINYANG-ORBS-001` · Yin-yang orbs floating beside her while four or more tasks run | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-EVENING-SAKE-001` |
 
@@ -645,16 +645,16 @@ Derived stage: **visual review**.
 <a id="reimu-work-start-variety-001"></a>
 ## `REIMU-WORK-START-VARIETY-001` · More ways to say the most frequent remarks, and a night set for work that starts in the small hours
 
-Derived stage: **implementation**.
+Derived stage: **visual review**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
 | specification | yes | `ready` | [2026-11-12-reimu-work-start-variety.md](../docs/decisions/2026-11-12-reimu-work-start-variety.md) | Counted first: workStarted 44 times in two days (14 between 23 and 8 h) on four lines. The new lines, the night rule and Codex's review are written down. |
-| implementation | yes | `in_progress` | [2026-11-12-reimu-work-start-variety.md](../docs/decisions/2026-11-12-reimu-work-start-variety.md) | The lines and the night selection are in the working tree. |
+| implementation | yes | `ready` | [2026-11-12-reimu-work-start-variety.md](../docs/decisions/2026-11-12-reimu-work-start-variety.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/9c86724b519c8f26039d47106e16d33aa944ccc6) | The lines and the night selection are in the published commit. |
 | technical | yes | `passed` | [2026-11-12-reimu-work-start-variety.md](../docs/decisions/2026-11-12-reimu-work-start-variety.md) | 469 behavior checks, 65 native checks, 25 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.44/build 46 bundle. |
 | visual | yes | `in_review` | [2026-11-12-reimu-work-start-variety.md](../docs/decisions/2026-11-12-reimu-work-start-variety.md) | Lines reviewed by Codex; the maintainer has not read them. |
-| consumer | yes | `in_progress` | [2026-11-12-reimu-work-start-variety.md](../docs/decisions/2026-11-12-reimu-work-start-variety.md) | Installed as 1.44/build 46 at 04:56 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. |
-| publication | yes | `unpublished` | — | Not committed yet. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-work-start-variety.md](../docs/decisions/2026-11-12-reimu-work-start-variety.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/9c86724b519c8f26039d47106e16d33aa944ccc6) | Installed as 1.44/build 46 at 04:56 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. |
+| publication | yes | `published` | [2026-11-12-reimu-work-start-variety.md](../docs/decisions/2026-11-12-reimu-work-start-variety.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/9c86724b519c8f26039d47106e16d33aa944ccc6) | The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide ("是否安装是否推送提交都由你决定"). |
 
 <a id="reimu-work-transitions-001"></a>
 ## `REIMU-WORK-TRANSITIONS-001` · Author transitions around native workload eating
