@@ -2331,11 +2331,12 @@
           "note": "Third and fourth items of the list (\"\u6309\u987a\u5e8f\u5168\u505a\u6389\u5427\", then \"\u63d0\u4ea4\u5e76\u7ee7\u7eed\" on 2026-11-12). The retry window, the chance and the certain case, the lines, the flight's path and its fallbacks are written down."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-rebattle-and-flight.md"
+            "docs/decisions/2026-11-12-reimu-rebattle-and-flight.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/0d60177d52892866e5305fc6170170285a69eb04"
           ],
-          "note": "rebattle-v1 (with the approval record), the retry logic, the flight in the behavior model and the host are in the working tree, to be committed with this release."
+          "note": "rebattle-v1 (with the approval record), the retry logic, the flight in the behavior model and the host are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2354,14 +2355,18 @@
         "consumer": {
           "status": "in_progress",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-rebattle-and-flight.md"
+            "docs/decisions/2026-11-12-reimu-rebattle-and-flight.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/0d60177d52892866e5305fc6170170285a69eb04"
           ],
           "note": "Installed as 1.37/build 39, identical to the build; every asset reason is none and the launch is logged. Still to be seen: a real rebattle in the log (needs a failure followed by a restart) and a flight (needs the maintainer to send her back to her corner)."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-rebattle-and-flight.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/0d60177d52892866e5305fc6170170285a69eb04"
+          ],
+          "note": "The commit is on origin/main. The maintainer said on 2026-11-12 that commits and pushes after an approved install need no asking."
         }
       }
     }

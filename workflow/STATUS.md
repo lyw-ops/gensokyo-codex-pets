@@ -22,7 +22,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-OMIKUJI-001` · The day's paper fortune, drawn by the first click of the day | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-SEASONAL-BREAKS-001` |
 | `REIMU-POOF-BRIDGE-001` · Smoke display bridge between pose families | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TEA-BREAK-001` |
 | `REIMU-PROPS-OFFERING-BOX-INTAKE-001` · Prepare the offering box and coin props for standing scenes | animation-delivery | **blocked** | specification, implementation, technical, visual | `REIMU-SCENE-REACTIONS-001` |
-| `REIMU-REBATTLE-FLIGHT-001` · Talismans out when work restarts after a failure, and flying back to her corner | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-OMIKUJI-001` |
+| `REIMU-REBATTLE-FLIGHT-001` · Talismans out when work restarts after a failure, and flying back to her corner | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-OMIKUJI-001` |
 | `REIMU-SCENE-REACTIONS-001` · Scene-aware click reactions, Reimu-voiced lines, and plain standing idle | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER-EMOTE-LOOPS-RUNTIME-001` |
 | `REIMU-SEASONAL-BREAKS-001` · A break for each season chosen by chance, and night sleep that survives her own idle actions | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-KOTATSU-001`, `REIMU-SILENT-SESSION-001` |
 | `REIMU-SHORT-MENU-001` · Shorter context menu: status line, three actions, three submenus and Quit | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001` |
@@ -246,16 +246,16 @@ Derived stage: **blocked**.
 <a id="reimu-rebattle-flight-001"></a>
 ## `REIMU-REBATTLE-FLIGHT-001` · Talismans out when work restarts after a failure, and flying back to her corner
 
-Derived stage: **implementation**.
+Derived stage: **consumer integration**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
 | specification | yes | `ready` | [2026-11-12-reimu-rebattle-and-flight.md](../docs/decisions/2026-11-12-reimu-rebattle-and-flight.md) | Third and fourth items of the list ("按顺序全做掉吧", then "提交并继续" on 2026-11-12). The retry window, the chance and the certain case, the lines, the flight's path and its fallbacks are written down. |
-| implementation | yes | `in_progress` | [2026-11-12-reimu-rebattle-and-flight.md](../docs/decisions/2026-11-12-reimu-rebattle-and-flight.md) | rebattle-v1 (with the approval record), the retry logic, the flight in the behavior model and the host are in the working tree, to be committed with this release. |
+| implementation | yes | `ready` | [2026-11-12-reimu-rebattle-and-flight.md](../docs/decisions/2026-11-12-reimu-rebattle-and-flight.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/0d60177d52892866e5305fc6170170285a69eb04) | rebattle-v1 (with the approval record), the retry logic, the flight in the behavior model and the host are in the published commit. |
 | technical | yes | `passed` | [2026-11-12-reimu-rebattle-and-flight.md](../docs/decisions/2026-11-12-reimu-rebattle-and-flight.md) | Harness 0.8.0 validation and pixel gates for the three poses, 436 behavior checks, 60 native checks, 23 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.37/build 39 bundle. The window actually moving on screen is not covered by any test. |
 | visual | yes | `approved` | [2026-11-12-reimu-rebattle-and-flight.md](../docs/decisions/2026-11-12-reimu-rebattle-and-flight.md) | With three review images of the talismans delivered and told the known limits (no preview of the flight, the chance is a first value, lines not reviewed), the maintainer replied "可以，安装" on 2026-11-12. The images were offline composites. |
-| consumer | yes | `in_progress` | [2026-11-12-reimu-rebattle-and-flight.md](../docs/decisions/2026-11-12-reimu-rebattle-and-flight.md) | Installed as 1.37/build 39, identical to the build; every asset reason is none and the launch is logged. Still to be seen: a real rebattle in the log (needs a failure followed by a restart) and a flight (needs the maintainer to send her back to her corner). |
-| publication | yes | `unpublished` | — | Not committed. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-rebattle-and-flight.md](../docs/decisions/2026-11-12-reimu-rebattle-and-flight.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/0d60177d52892866e5305fc6170170285a69eb04) | Installed as 1.37/build 39, identical to the build; every asset reason is none and the launch is logged. Still to be seen: a real rebattle in the log (needs a failure followed by a restart) and a flight (needs the maintainer to send her back to her corner). |
+| publication | yes | `published` | [2026-11-12-reimu-rebattle-and-flight.md](../docs/decisions/2026-11-12-reimu-rebattle-and-flight.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/0d60177d52892866e5305fc6170170285a69eb04) | The commit is on origin/main. The maintainer said on 2026-11-12 that commits and pushes after an approved install need no asking. |
 
 <a id="reimu-scene-reactions-001"></a>
 ## `REIMU-SCENE-REACTIONS-001` · Scene-aware click reactions, Reimu-voiced lines, and plain standing idle

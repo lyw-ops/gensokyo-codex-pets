@@ -58,3 +58,4 @@
 一直睡到 02:45:13 有工作开始才醒（`action_end night_sleep reason work_woke`，睡了约 64 分钟），醒来说了开工台词。
 `fortune` 仍然没有：没有人点过她，御神签在真实应用里还没出现过。
 
+发布：按用户此前的「后续推送和提交不必再问我」，安装后直接提交。提交 [0d60177](https://github.com/lyw-ops/gensokyo-codex-pets/commit/0d60177d52892866e5305fc6170170285a69eb04) 已推送到 origin/main；没有打标签。

@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **2 consumer integration** · **3 implementation** · **1 visual review**
+**2 blocked** · **30 complete** · **3 consumer integration** · **2 implementation** · **1 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -42,7 +42,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-OMIKUJI-001`](STATUS.md#reimu-omikuji-001) | **consumer integration** | consumer integration |
 | [`REIMU-POOF-BRIDGE-001`](STATUS.md#reimu-poof-bridge-001) | **complete** | — |
 | [`REIMU-PROPS-OFFERING-BOX-INTAKE-001`](STATUS.md#reimu-props-offering-box-intake-001) | **blocked** | blocked |
-| [`REIMU-REBATTLE-FLIGHT-001`](STATUS.md#reimu-rebattle-flight-001) | **implementation** | implementation |
+| [`REIMU-REBATTLE-FLIGHT-001`](STATUS.md#reimu-rebattle-flight-001) | **consumer integration** | consumer integration |
 | [`REIMU-SCENE-REACTIONS-001`](STATUS.md#reimu-scene-reactions-001) | **complete** | — |
 | [`REIMU-SEASONAL-BREAKS-001`](STATUS.md#reimu-seasonal-breaks-001) | **consumer integration** | consumer integration |
 | [`REIMU-SHORT-MENU-001`](STATUS.md#reimu-short-menu-001) | **complete** | — |
@@ -90,7 +90,7 @@ flowchart LR
     N_REIMU_OMIKUJI_001["◐ REIMU-OMIKUJI-001<br/>The day's paper fortune, drawn by the first click of the day<br/>stage: consumer integration"]
     N_REIMU_POOF_BRIDGE_001["✓ REIMU-POOF-BRIDGE-001<br/>Smoke display bridge between pose families<br/>stage: complete"]
     N_REIMU_PROPS_OFFERING_BOX_INTAKE_001["! REIMU-PROPS-OFFERING-BOX-INTAKE-001<br/>Prepare the offering box and coin props for standing scenes<br/>stage: blocked"]
-    N_REIMU_REBATTLE_FLIGHT_001["◐ REIMU-REBATTLE-FLIGHT-001<br/>Talismans out when work restarts after a failure, and flying back to her corner<br/>stage: implementation"]
+    N_REIMU_REBATTLE_FLIGHT_001["◐ REIMU-REBATTLE-FLIGHT-001<br/>Talismans out when work restarts after a failure, and flying back to her corner<br/>stage: consumer integration"]
     N_REIMU_SCENE_REACTIONS_001["✓ REIMU-SCENE-REACTIONS-001<br/>Scene-aware click reactions, Reimu-voiced lines, and plain standing idle<br/>stage: complete"]
     N_REIMU_SEASONAL_BREAKS_001["◐ REIMU-SEASONAL-BREAKS-001<br/>A break for each season chosen by chance, and night sleep that survives her own idle actions<br/>stage: consumer integration"]
     N_REIMU_SHORT_MENU_001["✓ REIMU-SHORT-MENU-001<br/>Shorter context menu: status line, three actions, three submenus and Quit<br/>stage: complete"]
