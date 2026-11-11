@@ -2105,12 +2105,13 @@
           "note": "With three review images delivered and told the known limits, the maintainer replied \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-11. The GIFs were offline composites; the in-app look had not been seen at approval time."
         },
         "consumer": {
-          "status": "in_progress",
+          "status": "verified",
           "evidence": [
             "docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md",
+            "docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md",
             "https://github.com/lyw-ops/gensokyo-codex-pets/commit/ff8f917637936a3571256752f15a067a83846e57"
           ],
-          "note": "Installed as 1.33/build 35, identical to the build; every asset reason is none. Not working in practice yet: a Codex session stuck in 'working' for about 22 hours makes every finished round read as 'unknown' instead of 'round_ended' (an older merge rule in WorkStatus.load), so no tally event, tea break, stretch or delight has occurred on this machine since the install."
+          "note": "After the 1.34 fix the first round ended as round_ended at 23:22:27 on 2026-11-11: the log shows tally visitors 1 (milestone), then idle_delight with its line played to completion, and the preferences hold tallyDay 1111 / tallyVisitors 1. The maintainer answered \"\u51fa\u73b0\u4e86\"."
         },
         "publication": {
           "status": "published",
@@ -2119,6 +2120,61 @@
             "https://github.com/lyw-ops/gensokyo-codex-pets/commit/ff8f917637936a3571256752f15a067a83846e57"
           ],
           "note": "The commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag was asked for; the last tag is v1.30."
+        }
+      }
+    },
+    "REIMU-SILENT-SESSION-001": {
+      "title": "A silent session must not mask a finished round",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-TALLY-DELIGHT-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md"
+          ],
+          "note": "Found on 2026-11-11 while checking the 1.33 install against the behavior log: a Codex session stuck in 'working' turned every finished round into 'unknown'. The cause, the three rule changes and what they give up are written down."
+        },
+        "implementation": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md"
+          ],
+          "note": "The merge rule in WorkStatus.swift and observer.py and the behavior model's handling of 'unknown' after the break are in the working tree, not committed."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md"
+          ],
+          "note": "405 behavior checks, 54 native checks, 20 package and status tests (35 cross-language status cases), 14 observer tests, the repository gate and strict signatures passed on the 1.34/build 36 bundle that was then installed; on the machine's real snapshot the new loader no longer counts the 22-hour-old session as unknown."
+        },
+        "visual": {
+          "status": "not_required",
+          "evidence": [],
+          "note": "No new drawings or lines."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md"
+          ],
+          "note": "Installed as 1.34/build 36. The next round ended as working -> round_ended with unknown 0, followed by the tea break, the tally and the delight in the behavior log; the maintainer answered \"\u51fa\u73b0\u4e86\" on 2026-11-11."
+        },
+        "publication": {
+          "status": "unpublished",
+          "evidence": [],
+          "note": "Not committed."
         }
       }
     }

@@ -1,5 +1,21 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 1.34 / build 36：卡住的会话不再盖住「这一轮已结束」
+
+核对 1.33 时发现的问题，用户回复「可以，安装」。随 1.34 / build 36 安装。没有新图和新台词。
+
+- 原因：一个停在 `working` 约 22 小时的 Codex 会话被算成 `unknown`，而 `unknown` 的优先级高于 `round_ended`，于是每一轮结束都显示「待确认」：
+  从前一天夜里起收工茶没再出现，伸懒腰、香火账、喜色一次都没触发，夜里也不睡。
+- 修法：优先级改为 `needs_input > failed > working > round_ended > interrupted > unknown`；`working` / `needs_input` 沉默 7200 秒按空闲算（`WorkStatus.abandonedSeconds`）；
+  行为模型把收工后的 `unknown` 当成 `idle` 对待。`WorkStatus.swift` 和 `bridge/observer.py` 同步改，跨语言对照 35 例。已安装的钩子脚本没动（应用不用它写的 `summary`）。
+- 行为 405 项、原生 54 项、20 个资源包与状态测试、观察器 14 项、仓库门禁通过。回退包 `build/reimu-1.34-install-20261111/rollback-1.33-build35.zip`。
+- **核对通过（23:27）**：安装后第一轮 `working → round_ended`，记上第一位参拜客，喝完茶播了 `idle_delight` 和「今天第一位参拜客」，偏好里 `tallyDay 1111` / `tallyVisitors 1`；用户回复「出现了」。
+  伸懒腰、等待催促、被炉还没在真实应用里出现过。另见日志：23:25 待机时扫了一次地（挂机动作开着），深夜扫地是否合适留给调参。
+- 教训：装了带新触发条件的版本，下一轮必须回头读日志，看到那条事件才算验证过。
+
+记录见 `docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md`。
+
+
 ## 2026-11-11 1.33 / build 35：香火账和喜色
 
 规划里的第三批（不含摸头）。用户回复「直接做吧」，看过动图后回复「可以，安装」。随 1.33 / build 35 安装。

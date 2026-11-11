@@ -29,6 +29,15 @@ def main(binary):
                 assert actual['active'] == expected['observed_active_tasks']
                 assert actual['unknown'] == expected['unknown_sessions']
                 count += 1
+        # A silent session beside a fresh round end, and a session silent for more than two hours.
+        stuck = reduce_record(None, normalize('codex', {'session_id': 'stuck', 'hook_event_name': 'UserPromptSubmit'}, 1000))
+        done = reduce_record(None, normalize('claude', {'session_id': 'done', 'hook_event_name': 'Stop'}, 1700))
+        path.write_text(json.dumps({'schema_version': 1, 'stale_seconds': 600, 'sessions': [stuck, done]}))
+        for now, state, unknown in [(1701, 'round_ended', 1), (1735, 'unknown', 1), (8200, 'unknown', 1), (8201, 'idle', 0)]:
+            expected, actual = summarize([stuck, done], now), read(now)
+            assert actual['state'] == expected['state'] == state, (now, actual, expected)
+            assert actual['unknown'] == expected['unknown_sessions'] == unknown, (now, actual, expected)
+            count += 1
         for malformed in ['not json', '{"schema_version":2}',
                           json.dumps({'schema_version':1,'stale_seconds':1,'sessions':[]})]:
             path.write_text(malformed)

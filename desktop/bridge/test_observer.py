@@ -47,6 +47,22 @@ class ObserverTests(unittest.TestCase):
         self.assertEqual((s['state'],s['unknown_sessions']),('unknown',1))
         self.assertEqual(summarize([],701)['state'],'disconnected')
 
+    def test_fresh_round_end_outranks_a_silent_session(self):
+        stuck=reduce_record(None,event('UserPromptSubmit',session='stuck'))
+        done=reduce_record(None,event('Stop',at=1000,session='done'))
+        s=summarize([stuck,done],1001)
+        self.assertEqual((s['state'],s['unknown_sessions']),('round_ended',1))
+        self.assertEqual(summarize([stuck,done],1031)['state'],'unknown')  # the 30 s are over
+
+    def test_silent_for_two_hours_is_gone_not_unknown(self):
+        stuck=reduce_record(None,event('UserPromptSubmit',session='stuck'))
+        at=stuck['updated_at']
+        self.assertEqual(summarize([stuck],at+7200)['state'],'unknown')
+        s=summarize([stuck],at+7201)
+        self.assertEqual((s['state'],s['unknown_sessions']),('idle',0))
+        waiting=reduce_record(None,event('PermissionRequest',session='wait'))
+        self.assertEqual(summarize([waiting],waiting['updated_at']+7201)['state'],'idle')
+
     def test_uncapped_count_and_priority(self):
         records=[reduce_record(None,event('UserPromptSubmit',session=str(i))) for i in range(8)]
         s=summarize(records,101)

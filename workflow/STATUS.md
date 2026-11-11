@@ -23,10 +23,11 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-PROPS-OFFERING-BOX-INTAKE-001` · Prepare the offering box and coin props for standing scenes | animation-delivery | **blocked** | specification, implementation, technical, visual | `REIMU-SCENE-REACTIONS-001` |
 | `REIMU-SCENE-REACTIONS-001` · Scene-aware click reactions, Reimu-voiced lines, and plain standing idle | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER-EMOTE-LOOPS-RUNTIME-001` |
 | `REIMU-SHORT-MENU-001` · Shorter context menu: status line, three actions, three submenus and Quit | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001` |
+| `REIMU-SILENT-SESSION-001` · A silent session must not mask a finished round | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-TALLY-DELIGHT-001` |
 | `REIMU-SIT-BRIDGE-001` · Drawn sit-down and stand-up poses inside the display bridge | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
 | `REIMU-STANDING-YAWN-001` · Standing yawn for sleepy clicks and late greetings | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
 | `REIMU-STRETCH-NAG-OCCASIONS-001` · A stretch after work, reminders while waiting, and dated occasion lines | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-INBETWEENS-BREATH-001` |
-| `REIMU-TALLY-DELIGHT-001` · The shrine's daily tally of visitors and her delight at a milestone | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-KOTATSU-001` |
+| `REIMU-TALLY-DELIGHT-001` · The shrine's daily tally of visitors and her delight at a milestone | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-KOTATSU-001` |
 | `REIMU-TEA-BREAK-001` · Tea break at the low table after a round of work | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001`, `REIMU-EATING-KEYFRAMES-RUNTIME-001` |
 | `REIMU-TIER-EMOTE-LOOPS-INTAKE-001` · Prepare emote-layer life loops for the static Tier1/3/4/5 stills | animation-delivery | **complete** | specification, implementation, technical, visual | `REIMU-TIER1-INTAKE-001`, `REIMU-TIER4-INTAKE-001`, `REIMU-TIER5-INTAKE-001`, `REIMU-TIER3-RUNTIME-001` |
 | `REIMU-TIER-EMOTE-LOOPS-RUNTIME-001` · Play the Tier1/3/4/5 emote loops in the native pet | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER-EMOTE-LOOPS-INTAKE-001`, `REIMU-TIER1-RUNTIME-001` |
@@ -253,6 +254,20 @@ Derived stage: **complete**.
 | consumer | yes | `verified` | [2026-11-11-reimu-short-context-menu.md](../docs/decisions/2026-11-11-reimu-short-context-menu.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/b846bd7787e8c0ad3ddbbe484574d65ca47e13a0) | Installed as 1.29/build 31, built from the sources later published unchanged; every asset reason is none. |
 | publication | yes | `published` | [2026-11-11-reimu-short-context-menu.md](../docs/decisions/2026-11-11-reimu-short-context-menu.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/b846bd7787e8c0ad3ddbbe484574d65ca47e13a0) | The exact Consumer commit is on origin/main; the maintainer answered "提交并推送" on 2026-11-11. No tag or release. |
 
+<a id="reimu-silent-session-001"></a>
+## `REIMU-SILENT-SESSION-001` · A silent session must not mask a finished round
+
+Derived stage: **implementation**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-11-11-reimu-silent-session-masks-round-end.md](../docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md) | Found on 2026-11-11 while checking the 1.33 install against the behavior log: a Codex session stuck in 'working' turned every finished round into 'unknown'. The cause, the three rule changes and what they give up are written down. |
+| implementation | yes | `in_progress` | [2026-11-11-reimu-silent-session-masks-round-end.md](../docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md) | The merge rule in WorkStatus.swift and observer.py and the behavior model's handling of 'unknown' after the break are in the working tree, not committed. |
+| technical | yes | `passed` | [2026-11-11-reimu-silent-session-masks-round-end.md](../docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md) | 405 behavior checks, 54 native checks, 20 package and status tests (35 cross-language status cases), 14 observer tests, the repository gate and strict signatures passed on the 1.34/build 36 bundle that was then installed; on the machine's real snapshot the new loader no longer counts the 22-hour-old session as unknown. |
+| visual | yes | `not_required` | — | No new drawings or lines. |
+| consumer | yes | `verified` | [2026-11-11-reimu-silent-session-masks-round-end.md](../docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md) | Installed as 1.34/build 36. The next round ended as working -> round_ended with unknown 0, followed by the tea break, the tally and the delight in the behavior log; the maintainer answered "出现了" on 2026-11-11. |
+| publication | yes | `unpublished` | — | Not committed. |
+
 <a id="reimu-sit-bridge-001"></a>
 ## `REIMU-SIT-BRIDGE-001` · Drawn sit-down and stand-up poses inside the display bridge
 
@@ -298,7 +313,7 @@ Derived stage: **complete**.
 <a id="reimu-tally-delight-001"></a>
 ## `REIMU-TALLY-DELIGHT-001` · The shrine's daily tally of visitors and her delight at a milestone
 
-Derived stage: **consumer integration**.
+Derived stage: **complete**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
@@ -306,7 +321,7 @@ Derived stage: **consumer integration**.
 | implementation | yes | `ready` | [2026-11-11-reimu-shrine-tally-and-delight.md](../docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/ff8f917637936a3571256752f15a067a83846e57) | delight-v1 (with the approval record), the tally with its persistence and menu line, and the delight action are in the published commit. |
 | technical | yes | `passed` | [2026-11-11-reimu-shrine-tally-and-delight.md](../docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md) | Harness 0.8.0 validation and pixel gates for the three delight poses, 402 behavior checks, 54 native checks, 20 package and status tests, the repository gate and strict signatures passed on the installed 1.33/build 35 bundle. |
 | visual | yes | `approved` | [2026-11-11-reimu-shrine-tally-and-delight.md](../docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md) | With three review images delivered and told the known limits, the maintainer replied "可以，安装" on 2026-11-11. The GIFs were offline composites; the in-app look had not been seen at approval time. |
-| consumer | yes | `in_progress` | [2026-11-11-reimu-shrine-tally-and-delight.md](../docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/ff8f917637936a3571256752f15a067a83846e57) | Installed as 1.33/build 35, identical to the build; every asset reason is none. Not working in practice yet: a Codex session stuck in 'working' for about 22 hours makes every finished round read as 'unknown' instead of 'round_ended' (an older merge rule in WorkStatus.load), so no tally event, tea break, stretch or delight has occurred on this machine since the install. |
+| consumer | yes | `verified` | [2026-11-11-reimu-shrine-tally-and-delight.md](../docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md), [2026-11-11-reimu-silent-session-masks-round-end.md](../docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/ff8f917637936a3571256752f15a067a83846e57) | After the 1.34 fix the first round ended as round_ended at 23:22:27 on 2026-11-11: the log shows tally visitors 1 (milestone), then idle_delight with its line played to completion, and the preferences hold tallyDay 1111 / tallyVisitors 1. The maintainer answered "出现了". |
 | publication | yes | `published` | [2026-11-11-reimu-shrine-tally-and-delight.md](../docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/ff8f917637936a3571256752f15a067a83846e57) | The commit is on origin/main; the maintainer answered "提交并推送" on 2026-11-11. No tag was asked for; the last tag is v1.30. |
 
 <a id="reimu-tea-break-001"></a>

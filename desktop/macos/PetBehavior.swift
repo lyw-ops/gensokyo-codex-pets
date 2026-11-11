@@ -740,9 +740,11 @@ final class PetBehavior {
         resetQuiet(now: now)
         // The stretch belongs to the moment she is standing again: when the tea break gives way to
         // idle, or straight after the round where no tea is drawn. Anything else forfeits it.
+        // "unknown" (another session has gone silent) is as good as idle here: her own round is over.
+        let settled = state == "idle" || state == "unknown"
         if previous == "working" { stretchEarned = state == "round_ended" && now - sittingBegan >= PetBehavior.stretchAfterWork }
-        else if state != "idle" { stretchEarned = false; delightPending = nil }
-        let standingAgain = (state == "idle" && previous == "round_ended" && hadTea) || (state == "round_ended" && !(teaBreak && (teaVisible || winterBreak)))
+        else if !settled { stretchEarned = false; delightPending = nil }
+        let standingAgain = (settled && previous == "round_ended" && hadTea) || (state == "round_ended" && !(teaBreak && (teaVisible || winterBreak)))
         // A milestone visitor comes first: she lights up instead of stretching.
         if standingAgain, let count = delightPending {
             delightPending = nil
@@ -763,7 +765,7 @@ final class PetBehavior {
                 reactionLine = line; remark = nil; lastRemark = now
                 trace("remark", ["event": "stretch", "line": line, "with": PetAction.stretch.rawValue])
             }
-        } else if (action == .stretch || action == .delight) && state != "idle" && state != "round_ended" {
+        } else if (action == .stretch || action == .delight) && !settled && state != "round_ended" {
             finishAction(now: now, reason: "left_idle")
         }
         // A reaction returns to this newly selected base when it ends.

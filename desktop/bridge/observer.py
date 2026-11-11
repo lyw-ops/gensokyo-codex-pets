@@ -15,6 +15,8 @@ EVENTS = {
 }
 DEFAULT_ROOT = Path.home() / 'Library/Application Support/ReimuCompanion'
 STALE_SECONDS = 600
+# A session that claimed to be working and has sent nothing for this long is treated as ended.
+ABANDONED_SECONDS = 7200
 
 
 def identifier(value):
@@ -91,12 +93,14 @@ def summarize(records, now=None):
         state = record['state']
         age = max(0, now - record['updated_at'])
         if state in ('working', 'needs_input') and age > STALE_SECONDS:
-            state = 'unknown'
+            # Uncertain after ten silent minutes; gone after two silent hours.
+            state = 'idle' if age > ABANDONED_SECONDS else 'unknown'
         if state in ('round_ended', 'interrupted', 'failed') and age > 30:
             state = 'idle'
         states.append(state)
     running = states.count('working')
-    priority = ['needs_input', 'failed', 'working', 'unknown', 'round_ended', 'interrupted']
+    # What was just observed outranks what is merely uncertain.
+    priority = ['needs_input', 'failed', 'working', 'round_ended', 'interrupted', 'unknown']
     state = next((s for s in priority if s in states), 'idle' if states else 'disconnected')
     return {'state': state, 'observed_active_tasks': running,
             'unknown_sessions': states.count('unknown'),

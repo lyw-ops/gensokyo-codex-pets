@@ -1351,5 +1351,21 @@ check("nodding off at night she counts the day's visitors, and on an empty day s
 check("the delight belongs to the standing family and never drops a bridge") {
     PoseFamily(.delight) == .standing && !DisplayBridge.interrupts(PetPresentation(node:"idle_delight",frame:0,caption:"",wantsAnimation:true,artwork:.delight))
 }
+
+// A silent session elsewhere: after her break the observed state is "unknown", not idle.
+check("when the break gives way to an unknown state she still stretches") {
+    let m=stWorker(200); m.setBase("unknown",now:230); let wide=stShow(m,231.85)
+    return wide.node == "idle_stretch" && wide.frame == 3 && stShow(m,234).artwork == .standing
+}
+check("and still lights up at a milestone visitor") {
+    let d=TallyDay(), m=tlKeeper(d); m.setWorkStatus("working",activeTaskCount:1,now:10); _ = tlShow(m,11)
+    m.setBase("round_ended",now:210); _ = tlShow(m,211); m.setBase("unknown",now:240)
+    return tlShow(m,241.85).node == "idle_delight" && m.visitorCount() == 1
+}
+check("a stretch in progress is not cut short when the state turns unknown, but is by new work") {
+    let a=stWorker(200); a.setBase("idle",now:230); _ = stShow(a,231.85); a.setBase("unknown",now:232)
+    let b=stWorker(200); b.setBase("unknown",now:230); _ = stShow(b,231.85); b.setWorkStatus("working",activeTaskCount:1,now:232)
+    return stShow(a,232.2).node == "idle_stretch" && stShow(b,232.2).node.hasPrefix("work_")
+}
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

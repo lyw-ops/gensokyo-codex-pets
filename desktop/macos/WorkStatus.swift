@@ -12,6 +12,8 @@ struct WorkSnapshot: Decodable {
     let sessions: [WorkSession]
 }
 struct WorkStatus: Equatable {
+    /// A session that claimed to be working and has sent nothing for this long is treated as ended.
+    static let abandonedSeconds = 7200.0
     var state = "disconnected"
     var active = 0
     var unknown = 0
@@ -48,11 +50,17 @@ struct WorkStatus: Equatable {
                 providers.insert(session.provider)
                 let age = max(0,now-session.updated_at)
                 var state = session.state
-                if ["working","needs_input"].contains(state) && age > snapshot.stale_seconds { state = "unknown" }
+                // Ten minutes without a hook event: no longer sure it is working. Two hours without one:
+                // the session is gone (it exited without saying so), and must not stay "unknown" forever.
+                if ["working","needs_input"].contains(state) && age > snapshot.stale_seconds {
+                    state = age > WorkStatus.abandonedSeconds ? "idle" : "unknown"
+                }
                 if ["round_ended","interrupted","failed"].contains(state) && age > 30 { state = "idle" }
                 states.append(state)
             }
-            let priority = ["needs_input","failed","working","unknown","round_ended","interrupted"]
+            // What was just observed outranks what is merely uncertain: a round that ended in the last
+            // 30 s is shown as ended even while another, silent session is still "unknown".
+            let priority = ["needs_input","failed","working","round_ended","interrupted","unknown"]
             return WorkStatus(state: priority.first(where:states.contains) ?? (states.isEmpty ? "disconnected" : "idle"),
                               active: states.filter{$0 == "working"}.count,
                               unknown: states.filter{$0 == "unknown"}.count, providers: providers.sorted())
