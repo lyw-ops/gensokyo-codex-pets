@@ -9,6 +9,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | Task | Kind | Derived stage | Required gates | Dependencies |
 | --- | --- | --- | --- | --- |
 | `REIMU-ACTIONS-001` · Produce the six-tier work-eating, idle onigiri, and grabbed-drag action set | animation-delivery | **implementation** | specification, implementation, technical, visual, consumer, publication | — |
+| `REIMU-CHANCE-TABLE-001` · One table for every chance, the day's fortune leaning on the pleasant surprises, and a sleepy stand-up | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-GUEST-MARISA-001` |
 | `REIMU-CUTER-STANDING-INTAKE-001` · Prepare a cuter, more chibi standing figure | animation-delivery | **blocked** | specification, implementation, technical, visual | — |
 | `REIMU-DIALOGUE-ACTIONS-001` · Event remarks, a deeper click ladder and eyelid beats from Reimu's persona | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SCENE-REACTIONS-001` |
 | `REIMU-EATING-KEYFRAMES-INTAKE-001` · Author hand and mouth eating keyframes for the work tiers | animation-delivery | **complete** | specification, implementation, technical, visual | `REIMU-TIER-FACE-LOOPS-RUNTIME-001` |
@@ -63,6 +64,20 @@ Derived stage: **implementation**.
 | visual | yes | `pending` | — | Technical QA cannot approve expression, silhouette, scale, timing, or transition quality. |
 | consumer | yes | `pending` | — | Native runtime state selection, interruption, landing, and tier switching remain separately verifiable. |
 | publication | yes | `unpublished` | — | The design commit is published; the complete action delivery is not. |
+
+<a id="reimu-chance-table-001"></a>
+## `REIMU-CHANCE-TABLE-001` · One table for every chance, the day's fortune leaning on the pleasant surprises, and a sleepy stand-up
+
+Derived stage: **implementation**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-11-12-reimu-chance-table.md](../docs/decisions/2026-11-12-reimu-chance-table.md) | Last item of the list ("有逻辑的给这些事件设置为随机触发"). The chance table, which chances follow the day's slip and by how much, the traces and the sleepy stand-up are written down, with what was deliberately left out. |
+| implementation | yes | `in_progress` | [2026-11-12-reimu-chance-table.md](../docs/decisions/2026-11-12-reimu-chance-table.md) | Chance, the luck factors, the traced probabilities, the sleepy yawn and the menu line are in the working tree. |
+| technical | yes | `passed` | [2026-11-12-reimu-chance-table.md](../docs/decisions/2026-11-12-reimu-chance-table.md) | 465 behavior checks (7 new), 64 native checks, 25 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.41/build 43 bundle. |
+| visual | yes | `in_review` | [2026-11-12-reimu-chance-table.md](../docs/decisions/2026-11-12-reimu-chance-table.md) | No new drawings; the sleepy yawn reuses the approved yawn poses with a 0.8 s rest on the standing still. The maintainer was asleep; the new lines and the menu wording are not reviewed. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-chance-table.md](../docs/decisions/2026-11-12-reimu-chance-table.md) | Installed as 1.41/build 43 at 04:27 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: traces with p and luck, and a sleepy stand-up. |
+| publication | yes | `unpublished` | — | Not committed yet. |
 
 <a id="reimu-cuter-standing-intake-001"></a>
 ## `REIMU-CUTER-STANDING-INTAKE-001` · Prepare a cuter, more chibi standing figure

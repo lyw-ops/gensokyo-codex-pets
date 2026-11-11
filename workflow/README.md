@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **4 consumer integration** · **2 implementation** · **3 visual review**
+**2 blocked** · **30 complete** · **4 consumer integration** · **3 implementation** · **3 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -29,6 +29,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | Task | Derived stage | Next unsatisfied required gate |
 | --- | --- | --- |
 | [`REIMU-ACTIONS-001`](STATUS.md#reimu-actions-001) | **implementation** | implementation |
+| [`REIMU-CHANCE-TABLE-001`](STATUS.md#reimu-chance-table-001) | **implementation** | implementation |
 | [`REIMU-CUTER-STANDING-INTAKE-001`](STATUS.md#reimu-cuter-standing-intake-001) | **blocked** | blocked |
 | [`REIMU-DIALOGUE-ACTIONS-001`](STATUS.md#reimu-dialogue-actions-001) | **complete** | — |
 | [`REIMU-EATING-KEYFRAMES-INTAKE-001`](STATUS.md#reimu-eating-keyframes-intake-001) | **complete** | — |
@@ -80,6 +81,7 @@ edge does not claim that either endpoint passed its technical or visual gates.
 ```mermaid
 flowchart LR
     N_REIMU_ACTIONS_001["◐ REIMU-ACTIONS-001<br/>Produce the six-tier work-eating, idle onigiri, and grabbed-drag action set<br/>stage: implementation"]
+    N_REIMU_CHANCE_TABLE_001["◐ REIMU-CHANCE-TABLE-001<br/>One table for every chance, the day's fortune leaning on the pleasant surprises, and a sleepy stand-up<br/>stage: implementation"]
     N_REIMU_CUTER_STANDING_INTAKE_001["! REIMU-CUTER-STANDING-INTAKE-001<br/>Prepare a cuter, more chibi standing figure<br/>stage: blocked"]
     N_REIMU_DIALOGUE_ACTIONS_001["✓ REIMU-DIALOGUE-ACTIONS-001<br/>Event remarks, a deeper click ladder and eyelid beats from Reimu's persona<br/>stage: complete"]
     N_REIMU_EATING_KEYFRAMES_INTAKE_001["✓ REIMU-EATING-KEYFRAMES-INTAKE-001<br/>Author hand and mouth eating keyframes for the work tiers<br/>stage: complete"]
@@ -120,6 +122,7 @@ flowchart LR
     N_REIMU_WAITING_SLOUCH_001["◐ REIMU-WAITING-SLOUCH-001<br/>Slouch at the low table while the observed work waits for input<br/>stage: visual review"]
     N_REIMU_WORK_TRANSITIONS_001["◐ REIMU-WORK-TRANSITIONS-001<br/>Author transitions around native workload eating<br/>stage: implementation"]
     N_REIMU_YINYANG_ORBS_001["◐ REIMU-YINYANG-ORBS-001<br/>Yin-yang orbs floating beside her while four or more tasks run<br/>stage: visual review"]
+    N_REIMU_GUEST_MARISA_001 --> N_REIMU_CHANCE_TABLE_001
     N_REIMU_SCENE_REACTIONS_001 --> N_REIMU_DIALOGUE_ACTIONS_001
     N_REIMU_TIER_FACE_LOOPS_RUNTIME_001 --> N_REIMU_EATING_KEYFRAMES_INTAKE_001
     N_REIMU_EATING_KEYFRAMES_INTAKE_001 --> N_REIMU_EATING_KEYFRAMES_RUNTIME_001
@@ -181,7 +184,7 @@ flowchart LR
     classDef active fill:#ffedd5,stroke:#c2410c,color:#431407;
     classDef blocked fill:#fee2e2,stroke:#b91c1c,color:#450a0a;
     class N_REIMU_DIALOGUE_ACTIONS_001,N_REIMU_EATING_KEYFRAMES_INTAKE_001,N_REIMU_EATING_KEYFRAMES_RUNTIME_001,N_REIMU_FAILURE_DROOP_001,N_REIMU_GOHEI_FLOAT_SWEEP_001,N_REIMU_INBETWEENS_BREATH_001,N_REIMU_KOTATSU_001,N_REIMU_MANGA_BALLOONS_001,N_REIMU_NIGHT_SLEEP_001,N_REIMU_POOF_BRIDGE_001,N_REIMU_SCENE_REACTIONS_001,N_REIMU_SHORT_MENU_001,N_REIMU_SILENT_SESSION_001,N_REIMU_SIT_BRIDGE_001,N_REIMU_STANDING_YAWN_001,N_REIMU_STRETCH_NAG_OCCASIONS_001,N_REIMU_TALLY_DELIGHT_001,N_REIMU_TEA_BREAK_001,N_REIMU_TIER_EMOTE_LOOPS_INTAKE_001,N_REIMU_TIER_EMOTE_LOOPS_RUNTIME_001,N_REIMU_TIER_FACE_LOOPS_INTAKE_001,N_REIMU_TIER_FACE_LOOPS_RUNTIME_001,N_REIMU_TIER1_INTAKE_001,N_REIMU_TIER1_RUNTIME_001,N_REIMU_TIER2_RUNTIME_001,N_REIMU_TIER3_RUNTIME_001,N_REIMU_TIER4_INTAKE_001,N_REIMU_TIER4_RUNTIME_001,N_REIMU_TIER5_INTAKE_001,N_REIMU_TIER5_RUNTIME_001 complete;
-    class N_REIMU_ACTIONS_001,N_REIMU_EVENING_SAKE_001,N_REIMU_GUEST_MARISA_001,N_REIMU_OMIKUJI_001,N_REIMU_REBATTLE_FLIGHT_001,N_REIMU_SEASONAL_BREAKS_001,N_REIMU_WAITING_SLOUCH_001,N_REIMU_WORK_TRANSITIONS_001,N_REIMU_YINYANG_ORBS_001 active;
+    class N_REIMU_ACTIONS_001,N_REIMU_CHANCE_TABLE_001,N_REIMU_EVENING_SAKE_001,N_REIMU_GUEST_MARISA_001,N_REIMU_OMIKUJI_001,N_REIMU_REBATTLE_FLIGHT_001,N_REIMU_SEASONAL_BREAKS_001,N_REIMU_WAITING_SLOUCH_001,N_REIMU_WORK_TRANSITIONS_001,N_REIMU_YINYANG_ORBS_001 active;
     class N_REIMU_CUTER_STANDING_INTAKE_001,N_REIMU_PROPS_OFFERING_BOX_INTAKE_001 blocked;
 ```
 <!-- END GENERATED TREE -->

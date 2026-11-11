@@ -2555,6 +2555,63 @@
           "note": "The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide (\"\u662f\u5426\u5b89\u88c5\u662f\u5426\u63a8\u9001\u63d0\u4ea4\u90fd\u7531\u4f60\u51b3\u5b9a\")."
         }
       }
+    },
+    "REIMU-CHANCE-TABLE-001": {
+      "title": "One table for every chance, the day's fortune leaning on the pleasant surprises, and a sleepy stand-up",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-GUEST-MARISA-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-chance-table.md"
+          ],
+          "note": "Last item of the list (\"\u6709\u903b\u8f91\u7684\u7ed9\u8fd9\u4e9b\u4e8b\u4ef6\u8bbe\u7f6e\u4e3a\u968f\u673a\u89e6\u53d1\"). The chance table, which chances follow the day's slip and by how much, the traces and the sleepy stand-up are written down, with what was deliberately left out."
+        },
+        "implementation": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-chance-table.md"
+          ],
+          "note": "Chance, the luck factors, the traced probabilities, the sleepy yawn and the menu line are in the working tree."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-chance-table.md"
+          ],
+          "note": "465 behavior checks (7 new), 64 native checks, 25 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.41/build 43 bundle."
+        },
+        "visual": {
+          "status": "in_review",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-chance-table.md"
+          ],
+          "note": "No new drawings; the sleepy yawn reuses the approved yawn poses with a 0.8 s rest on the standing still. The maintainer was asleep; the new lines and the menu wording are not reviewed."
+        },
+        "consumer": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-chance-table.md"
+          ],
+          "note": "Installed as 1.41/build 43 at 04:27 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: traces with p and luck, and a sleepy stand-up."
+        },
+        "publication": {
+          "status": "unpublished",
+          "evidence": [],
+          "note": "Not committed yet."
+        }
+      }
     }
   }
 }

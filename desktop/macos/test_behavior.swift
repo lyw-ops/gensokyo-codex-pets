@@ -1740,5 +1740,76 @@ check("every guest roll and visit is traced") {
     _ = gsShow(m,106); _ = gsShow(m,111)
     return seen == ["guest:true", "guest_visit:true", "guest_visit:completed"]
 }
+// One table for every chance outside the idle pool; the day's slip leans on the pleasant surprises.
+check("the chance table: pleasant surprises follow the slip, setbacks and the orbs do not, and nothing becomes certain") {
+    let g = PetBehavior.guestChance
+    return abs(Chance.guest.probability(g, fortune: .daikichi) - 0.35) < 1e-9 && abs(Chance.guest.probability(g, fortune: .kyo) - 0.175) < 1e-9
+        && Chance.guest.probability(g, fortune: nil) == g && Chance.guest.probability(g, fortune: .shokichi) == g
+        && Chance.orbs.probability(PetBehavior.orbChance, fortune: .daikichi) == PetBehavior.orbChance
+        && Chance.rebattle.probability(PetBehavior.rebattleChance, fortune: .kyo) == PetBehavior.rebattleChance
+        && Chance.season.probability(SeasonalBreak.kotatsu.chance, fortune: .daikichi) == 0.95
+        && abs(Chance.sake.probability(SeasonalBreak.sake.chance, fortune: .chukichi) - 0.48) < 1e-9
+        && Chance.allCases.filter(\.followsLuck) == [.season, .sake, .guest]
+}
+func chKeeper(_ fortune: String?, breakRoll: Double = 0.99, guestRoll: Double = 0.99, orbRoll: Double = 0.99, hour: Int = 15) -> PetBehavior {
+    let m=PetBehavior(now:0, breakUnit: { breakRoll }, orbUnit: { orbRoll }, guestUnit: { guestRoll }); m.idleAutonomy=false
+    m.clock = { PetClock(hour:hour,month:11,day:12) }
+    if let fortune { m.restoreFortune(day:1112, name:fortune) }
+    m.setBase("idle",now:0); _ = chShow(m,1); m.setWorkStatus("working",activeTaskCount:1,now:10); return m
+}
+func chShow(_ m: PetBehavior, _ now: Double) -> PetPresentation {
+    m.presentation(now:now,availableWorkTiers:[1,2,3,4,5],teaAllowed:true,seasonalAllowed:[.potato],orbsAllowed:true,guestAllowed:true)
+}
+check("on a 大吉 day a guest roll of 0.3 brings Marisa, on an ordinary day it does not; yesterday's slip counts for nothing") {
+    let lucky=chKeeper("daikichi", guestRoll:0.3); lucky.setBase("round_ended",now:100)
+    let plain=chKeeper(nil, guestRoll:0.3); plain.setBase("round_ended",now:100)
+    let stale=PetBehavior(now:0, breakUnit: { 0.99 }, guestUnit: { 0.3 }); stale.idleAutonomy=false; stale.clock = { PetClock(hour:15,month:11,day:12) }
+    stale.restoreFortune(day:1111, name:"daikichi"); stale.setBase("idle",now:0); _ = chShow(stale,1); stale.setWorkStatus("working",activeTaskCount:1,now:10); stale.setBase("round_ended",now:100)
+    return chShow(lucky,108).guestFrame != nil && chShow(plain,108).guestFrame == nil && chShow(stale,108).guestFrame == nil
+}
+check("on a 凶 day the autumn potato needs a lower roll; the orbs' half chance is the same on any day") {
+    let unlucky=chKeeper("kyo", breakRoll:0.4); unlucky.setBase("round_ended",now:100)
+    let plain=chKeeper(nil, breakRoll:0.4); plain.setBase("round_ended",now:100)
+    let lucky=chKeeper("daikichi", orbRoll:0.6); lucky.setWorkStatus("working",activeTaskCount:4,now:20)
+    return chShow(unlucky,101).artwork == .teaBreak && chShow(plain,101).artwork == .breakPotato && chShow(lucky,20.5).orbFrame == nil
+}
+check("the break, orbs and guest traces carry the probability the roll was held against and the day's luck") {
+    let m=chKeeper("chukichi", breakRoll:0.5, guestRoll:0.5, orbRoll:0.5); var seen = [String: [String: String]]()
+    m.onTrace = { kind, detail in if ["break", "orbs", "guest"].contains(kind) { seen[kind] = detail } }
+    m.setWorkStatus("working",activeTaskCount:4,now:20); m.setBase("round_ended",now:100)
+    return seen["break"]?["p_season"] == "0.600" && seen["break"]?["luck"] == "chukichi" && seen["break"]?["p_sake"] == "-"
+        && seen["orbs"]?["p"] == "0.500" && seen["guest"]?["p"] == "0.300" && seen["guest"]?["luck"] == "chukichi"
+}
+// Standing up after a long sitting in the small hours.
+func suWorker(hour: Int, roll: Double, yawn: Bool = true, remarks: Bool = true) -> PetBehavior {
+    let m=PetBehavior(now:0, standUpUnit: { roll }); m.idleAutonomy=false; m.remarksEnabled=remarks; m.clock = { PetClock(hour:hour,month:11,day:12) }
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = suShow(m,1,yawn:yawn); m.setBase("round_ended",now:200); _ = suShow(m,201,yawn:yawn)
+    m.setBase("idle",now:230); return m
+}
+func suShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, yawn: Bool = true) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,teaAllowed:true,yawnAllowed:yawn,stretchAllowed:true)
+}
+check("in the small hours a low roll makes the stand-up a yawn that waits out the bridge on the standing still, with a sleepy line") {
+    let m=suWorker(hour:2, roll:0.3); let rest=suShow(m,230.4), mouth=suShow(m,232.0), done=suShow(m,233.1)
+    return rest.node == "idle_sleepy_yawn" && rest.artwork == .yawn && rest.frame == 0 && mouth.frame == 3
+        && PetLines.sleepyStandUp.contains(rest.caption) && done.node == "idle_relaxed" && PetBehavior.sleepyStandUpChance == 0.5
+}
+check("a high roll at night, any hour of the day, or no yawn drawing keeps the stretch; a day stand-up rolls nothing") {
+    var rolls = 0; let day=PetBehavior(now:0, standUpUnit: { rolls += 1; return 0 }); day.idleAutonomy=false; day.clock = { PetClock(hour:15,month:11,day:12) }
+    day.setWorkStatus("working",activeTaskCount:1,now:0); _ = suShow(day,1); day.setBase("round_ended",now:200); _ = suShow(day,201); day.setBase("idle",now:230)
+    return suShow(suWorker(hour:2, roll:0.5),230.4).node == "idle_stretch" && suShow(day,230.4).node == "idle_stretch" && rolls == 0
+        && suShow(suWorker(hour:2, roll:0.1, yawn:false),230.4,yawn:false).node == "idle_stretch"
+}
+check("the sleepy yawn gives way to work and to any click, holds the standing still under reduced motion, and is traced") {
+    let m=suWorker(hour:2, roll:0.2); var seen = [[String: String]](); m.onTrace = { kind, detail in if kind == "stand_up" { seen.append(detail) } }
+    let worked=suWorker(hour:2, roll:0.2); worked.setWorkStatus("working",activeTaskCount:1,now:231)
+    let clicked=suWorker(hour:2, roll:0.2); clicked.click(now:231)
+    let still=suShow(suWorker(hour:2, roll:0.2),231.5,motion:false)
+    let traced=PetBehavior(now:0, standUpUnit: { 0.2 }); traced.idleAutonomy=false; traced.clock = { PetClock(hour:2,month:11,day:12) }
+    traced.onTrace = { kind, detail in if kind == "stand_up" { seen.append(detail) } }
+    traced.setWorkStatus("working",activeTaskCount:1,now:0); _ = suShow(traced,1); traced.setBase("round_ended",now:200); _ = suShow(traced,201); traced.setBase("idle",now:230)
+    return suShow(worked,231.1).node != "idle_sleepy_yawn" && suShow(clicked,231.1).node == "react_notice" && still.artwork == .standing
+        && seen.count == 1 && seen[0]["picked"] == "yawn" && seen[0]["p"] == "0.500" && PetBehavior.selfStarted.contains(.sleepyYawn) && m.action == .sleepyYawn
+}
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

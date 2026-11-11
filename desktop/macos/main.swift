@@ -971,8 +971,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             tally.toolTip = "每结束一轮持续 45 秒以上的工作，算一位参拜客；零点清零"; details.append(tally)
             if omikujiAvailable {
                 let drawn = behavior.todayFortune()
-                let fortune = item("今日运势：" + (drawn?.name ?? "还没抽"),nil); fortune.isEnabled = false
-                fortune.toolTip = "每天第一次点站着的她，会抽一支御神签"; details.append(fortune)
+                // The slip leans on the pleasant surprises (Chance.luck): say which way, in a word.
+                let lean = drawn.map { Chance.luck($0) > 1 ? "，好事多些" : (Chance.luck($0) < 1 ? "，好事少些" : "") } ?? ""
+                let fortune = item("今日运势：" + (drawn?.name ?? "还没抽") + lean,nil); fortune.isEnabled = false
+                fortune.toolTip = "每天第一次点站着的她，会抽一支御神签。吉签的日子当季点心、晚酌和来客多一些，凶签少一些"; details.append(fortune)
             }
         } else {
             let current = item(headingText,nil); current.isEnabled = false; menu.addItem(current)

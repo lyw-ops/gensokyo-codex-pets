@@ -79,6 +79,7 @@ enum PetAction: String, CaseIterable {
     case gohei = "react_gohei"
     case sweep = "idle_sweep"
     case stretch = "idle_stretch"
+    case sleepyYawn = "idle_sleepy_yawn"
     case delight = "idle_delight"
     case omikuji = "react_omikuji"
     case rebattle = "work_rebattle"
@@ -143,6 +144,10 @@ enum PetAction: String, CaseIterable {
         .stretch: ActionSpec(duration: 3.1, priority: 35, artwork: .stretch,
                              frames: .table(Array(repeating: 0, count: 8) + [1, 1, 2, 2] + Array(repeating: 3, count: 14)
                                             + [2, 2, 1, 1, 0], fps: 10)),
+        // Back on her feet after a long sitting in the small hours, sometimes a yawn instead of the stretch: the same
+        // 0.8 s on the standing still for the bridge, then the yawn clip's table held a little longer than a clicked yawn.
+        .sleepyYawn: ActionSpec(duration: 3.0, priority: 35, artwork: .yawn,
+                                frames: .table(Array(repeating: 0, count: 8) + [1, 1, 2, 2] + Array(repeating: 3, count: 14) + [2, 1, 1, 0], fps: 10)),
         // A milestone visitor of the day: back on her feet she lights up. Frames index the delight
         // clip's pose table (0 standing, 1 eyes wide with her hands coming together, 2 half way,
         // 3 eyes sparkling with her hands clasped at her chest). Like the stretch it waits out the
@@ -240,6 +245,39 @@ enum Fortune: String, CaseIterable {
         }
         return .kyo
     }
+}
+
+/// Every chance she takes outside the idle pool, in one table. Each is rolled once, at one moment, from its own
+/// injectable source, and traced with the probability it really had. The pleasant surprises — the season's break,
+/// the evening sake and a guest — lean on the day's fortune: more likely on a 大吉 day, less on a 凶 day, as if the
+/// slip meant it. Setbacks and the orbs keep their figures whatever the slip says. The idle pool keeps its own
+/// weights and single draw (`PoolEntry`), and the slip itself is drawn by `Fortune`.
+enum Chance: String, CaseIterable {
+    /// When a round ends: the season's own break instead of the tea (its figure is `SeasonalBreak.chance`).
+    case season
+    /// When a round ends in the evening: the sake first (`SeasonalBreak.sake.chance`).
+    case sake
+    /// When the work grows to four tasks: the yin-yang orbs come out (`PetBehavior.orbChance`; five tasks are certain).
+    case orbs
+    /// When work restarts soon after one setback: the talismans (`PetBehavior.rebattleChance`; two in a row are certain).
+    case rebattle
+    /// When a break begins, by day, once a day: Marisa drops by (`PetBehavior.guestChance`).
+    case guest
+    /// When she stands up after a long sitting in the small hours: a yawn instead of the stretch (`PetBehavior.sleepyStandUpChance`).
+    case sleepyStandUp
+    var followsLuck: Bool { [.season, .sake, .guest].contains(self) }
+    /// How much the day's slip leans on the pleasant surprises. No slip drawn today is an ordinary day.
+    static func luck(_ fortune: Fortune?) -> Double {
+        switch fortune {
+        case .daikichi: return 1.4
+        case .chukichi: return 1.2
+        case .suekichi: return 0.9
+        case .kyo: return 0.7
+        case .shokichi, nil: return 1.0
+        }
+    }
+    /// The probability this chance really has today; never certain, so even a 大吉 day keeps some surprise.
+    func probability(_ base: Double, fortune: Fortune?) -> Double { followsLuck ? min(0.95, base * Chance.luck(fortune)) : base }
 }
 
 /// What Reimu is visibly doing at the moment she is clicked. A reaction's words are chosen
@@ -375,6 +413,8 @@ enum PetLines {
     static let asleep = "呼…"
     /// Standing up from the table after a round of real work, with the stretch.
     static let stretch = ["嗯——舒服", "坐久了，腰酸", "茶也喝完了"]
+    /// Standing up after a long sitting in the small hours, she sometimes yawns instead of stretching.
+    static let sleepyStandUp = ["呼啊…总算干完", "困死了…收工", "哈啊…该睡了"]
     /// The winter counterparts, when the break was spent in the kotatsu: the round-end remark and the stretch.
     static let roundEndedSeasonal: [SeasonalBreak: [String]] = [
         .dango: ["收工，赏花去", "告一段落，吃团子", "花开得正好"],
@@ -494,7 +534,7 @@ enum PetLines {
         // Built in pieces: one long chain of + is more than the type checker will take.
         var lines = [String]()
         for table in [notice, poke, stare, annoyed] { lines += table.values.joined() }
-        lines += annoyedEating + drag + landing + feed + yawn + stretch
+        lines += annoyedEating + drag + landing + feed + yawn + stretch + sleepyStandUp
         lines += roundEndedSeasonal.values.joined()
         lines += stretchSeasonal.values
         lines += [fortuneShake] + rebattle + rebattleSerious + flight + guest
@@ -631,11 +671,14 @@ final class PetBehavior {
         let season = SeasonalBreak.inSeason(clock).flatMap { seasonalVisible.contains($0) ? $0 : nil }
         let evening = clock.isEvening && seasonalVisible.contains(.sake)
         guard season != nil || evening else { return nil }
-        let roll = breakUnit(), sake = SeasonalBreak.sake.chance
+        let roll = breakUnit(), luck = todayFortune()
+        let sake = Chance.sake.probability(SeasonalBreak.sake.chance, fortune: luck)
+        let seasonal = season.map { Chance.season.probability($0.chance, fortune: luck) }
         var picked: SeasonalBreak?
         if evening && roll < sake { picked = .sake }
-        else if let season, (evening ? (roll - sake) / (1 - sake) : roll) < season.chance { picked = season }
-        trace("break", ["season": season?.rawValue ?? "none", "evening": evening ? "true" : "false", "roll": PetBehavior.seconds(roll), "picked": picked?.rawValue ?? "tea"])
+        else if let season, let seasonal, (evening ? (roll - sake) / (1 - sake) : roll) < seasonal { picked = season }
+        trace("break", ["season": season?.rawValue ?? "none", "evening": evening ? "true" : "false", "roll": PetBehavior.seconds(roll), "picked": picked?.rawValue ?? "tea",
+                        "p_sake": evening ? PetBehavior.seconds(sake) : "-", "p_season": seasonal.map(PetBehavior.seconds) ?? "-", "luck": luck?.rawValue ?? "none"])
         return picked
     }
     private var delightVisible = false
@@ -690,6 +733,9 @@ final class PetBehavior {
     private var fortuneDay = 0
     private let fortuneUnit: () -> Double
     var onFortune: ((_ day: Int, _ fortune: String) -> Void)?
+    /// From 23 to 7 a stand-up after work is a yawn this often (when the yawn is drawn); the rest are stretches.
+    static let sleepyStandUpChance = 0.5
+    private let standUpUnit: () -> Double
     /// A sitting of at least this long earns the stretch when she is back on her feet.
     static let stretchAfterWork = 180.0
     /// When the current sitting began; unlike `busySince` the long-work remark does not move it.
@@ -734,7 +780,7 @@ final class PetBehavior {
     /// Since when nobody has clicked, fed or carried her and the observed state has not changed.
     private var undisturbedSince: Double
     /// Actions she starts on her own; finishing one is not a disturbance.
-    static let selfStarted: Set<PetAction> = [.idleMeal, .pauseChew, .tableSlouch, .sweep, .stretch, .delight]
+    static let selfStarted: Set<PetAction> = [.idleMeal, .pauseChew, .tableSlouch, .sweep, .stretch, .delight, .sleepyYawn]
     private(set) var autonomousEpisodeActive = false
     private let randomUnit: () -> Double
     private let specs: [PetAction: ActionSpec]
@@ -749,8 +795,10 @@ final class PetBehavior {
          fortuneUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          rebattleUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          orbUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
-         guestUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+         guestUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
+         standUpUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
         self.guestUnit = guestUnit
+        self.standUpUnit = standUpUnit
         self.breakUnit = breakUnit
         self.fortuneUnit = fortuneUnit
         self.rebattleUnit = rebattleUnit
@@ -987,13 +1035,14 @@ final class PetBehavior {
         }
         if stretchEarned && standingAgain {
             stretchEarned = false
-            if stretchVisible, action == nil, !dragging, start(.stretch, now: now), remarksEnabled {
+            if sleepyStandUp(now: now) {
+            } else if stretchVisible, action == nil, !dragging, start(.stretch, now: now), remarksEnabled {
                 let lines = PetLines.stretchLines(after: activeBreak)
                 let line = lines[nextTurn("stretch") % lines.count]
                 reactionLine = line; remark = nil; lastRemark = now
                 trace("remark", ["event": "stretch", "line": line, "with": PetAction.stretch.rawValue])
             }
-        } else if (action == .stretch || action == .delight) && !settled && state != "round_ended" {
+        } else if (action == .stretch || action == .delight || action == .sleepyYawn) && !settled && state != "round_ended" {
             finishAction(now: now, reason: "left_idle")
         }
         // A reaction returns to this newly selected base when it ends.
@@ -1037,17 +1086,35 @@ final class PetBehavior {
             return false
         }
         guard !orbsOut, orbsVisible, tier > before else { return false }
-        let certain = tier == 5, roll = certain ? 0 : orbUnit()
-        orbsOut = certain || roll < PetBehavior.orbChance
-        trace("orbs", ["tier": String(tier), "roll": PetBehavior.seconds(roll), "out": orbsOut ? "true" : "false"])
+        let certain = tier == 5, roll = certain ? 0 : orbUnit(), chance = certain ? 1 : Chance.orbs.probability(PetBehavior.orbChance, fortune: todayFortune())
+        orbsOut = certain || roll < chance
+        trace("orbs", ["tier": String(tier), "roll": PetBehavior.seconds(roll), "out": orbsOut ? "true" : "false", "p": PetBehavior.seconds(chance)])
         return orbsOut
+    }
+
+    /// Standing up after a long sitting in the small hours: half the time a yawn takes the place of the stretch.
+    /// Returns true when she yawned. Like the stretch it waits out the stand-up bridge on the standing still.
+    private func sleepyStandUp(now: Double) -> Bool {
+        guard yawnVisible, action == nil, !dragging, let clock = clock?(), clock.isSleepy else { return false }
+        let roll = standUpUnit(), chance = Chance.sleepyStandUp.probability(PetBehavior.sleepyStandUpChance, fortune: todayFortune())
+        let picked = roll < chance
+        trace("stand_up", ["hour": String(clock.hour), "roll": PetBehavior.seconds(roll), "picked": picked ? "yawn" : "stretch", "p": PetBehavior.seconds(chance)])
+        guard picked, start(.sleepyYawn, now: now) else { return false }
+        if remarksEnabled {
+            let line = PetLines.sleepyStandUp[nextTurn("sleepy_stand_up") % PetLines.sleepyStandUp.count]
+            reactionLine = line; remark = nil; lastRemark = now
+            trace("remark", ["event": "sleepy_stand_up", "line": line, "with": PetAction.sleepyYawn.rawValue])
+        }
+        return true
     }
 
     /// A break has just begun. Once a day at most, by day or in the evening, Marisa may drop by a few seconds into it.
     private func planGuest(now: Double) -> Double? {
         guard guestVisible, let clock = clock?(), PetBehavior.guestHours.contains(clock.hour), let day = today(), day != guestDay else { return nil }
-        let roll = guestUnit(), picked = roll < PetBehavior.guestChance
-        trace("guest", ["guest": "marisa", "hour": String(clock.hour), "roll": PetBehavior.seconds(roll), "picked": picked ? "true" : "false"])
+        let luck = todayFortune(), chance = Chance.guest.probability(PetBehavior.guestChance, fortune: luck)
+        let roll = guestUnit(), picked = roll < chance
+        trace("guest", ["guest": "marisa", "hour": String(clock.hour), "roll": PetBehavior.seconds(roll), "picked": picked ? "true" : "false",
+                        "p": PetBehavior.seconds(chance), "luck": luck?.rawValue ?? "none"])
         return picked ? now + PetBehavior.guestDelay : nil
     }
 
@@ -1088,8 +1155,9 @@ final class PetBehavior {
         lastFailure = -.infinity // Only the first restart after a failure is the retry.
         guard rebattleVisible, action == nil, !dragging else { return false }
         let serious = failStreak >= 2, roll = serious ? 0 : rebattleUnit()
-        let picked = serious || roll < PetBehavior.rebattleChance
-        trace("rebattle", ["streak": String(failStreak), "roll": PetBehavior.seconds(roll), "picked": picked ? "true" : "false"])
+        let chance = serious ? 1 : Chance.rebattle.probability(PetBehavior.rebattleChance, fortune: todayFortune())
+        let picked = serious || roll < chance
+        trace("rebattle", ["streak": String(failStreak), "roll": PetBehavior.seconds(roll), "picked": picked ? "true" : "false", "p": PetBehavior.seconds(chance)])
         guard picked, start(.rebattle, now: now) else { return false }
         let lines = serious ? PetLines.rebattleSerious : PetLines.rebattle
         reactionLine = remarksEnabled ? lines[nextTurn(serious ? "rebattle_serious" : "rebattle") % lines.count] : nil
@@ -1379,6 +1447,7 @@ final class PetBehavior {
         if !delightAllowed && action == .delight { finishAction(now: now, reason: "delight_unavailable") }
         stretchVisible = stretchAllowed
         if !stretchAllowed && action == .stretch { finishAction(now: now, reason: "stretch_unavailable") }
+        if !yawnAllowed && action == .sleepyYawn { finishAction(now: now, reason: "yawn_unavailable") }
         goheiVisible = goheiAllowed
         sweepVisible = sweepAllowed
         if !sweepAllowed && action == .sweep { finishAction(now: now, reason: "sweep_unavailable") }
