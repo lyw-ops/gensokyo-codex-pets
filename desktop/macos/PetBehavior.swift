@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -79,6 +79,7 @@ enum PetAction: String, CaseIterable {
     case gohei = "react_gohei"
     case sweep = "idle_sweep"
     case stretch = "idle_stretch"
+    case delight = "idle_delight"
 
     /// Frame numbers index the packaged clip that the action's artwork names.
     /// Standing 96-100 are the approved eyelid poses; eating 4-7 are the chew pulse and
@@ -140,6 +141,13 @@ enum PetAction: String, CaseIterable {
         .stretch: ActionSpec(duration: 3.1, priority: 35, artwork: .stretch,
                              frames: .table(Array(repeating: 0, count: 8) + [1, 1, 2, 2] + Array(repeating: 3, count: 14)
                                             + [2, 2, 1, 1, 0], fps: 10)),
+        // A milestone visitor of the day: back on her feet she lights up. Frames index the delight
+        // clip's pose table (0 standing, 1 eyes wide with her hands coming together, 2 half way,
+        // 3 eyes sparkling with her hands clasped at her chest). Like the stretch it waits out the
+        // stand-up bridge on the standing still, and any click outranks it.
+        .delight: ActionSpec(duration: 3.0, priority: 35, artwork: .delight,
+                             frames: .table(Array(repeating: 0, count: 8) + [1, 1, 2, 2] + Array(repeating: 3, count: 14)
+                                            + [2, 2, 1, 0], fps: 10)),
         .annoyed: ActionSpec(duration: 1.2, priority: 73, caption: "先让我吃完！", artwork: .eating,
                              locked: true, usesReactionArt: true, frames: .still(0)),
         .landing: ActionSpec(duration: 0.3, priority: 60, caption: "站好了",
@@ -275,6 +283,19 @@ enum PetLines {
     /// The winter counterparts, when the break was spent in the kotatsu: the round-end remark and the stretch.
     static let roundEndedWinter = ["收工，钻被炉", "告一段落，吃蜜柑", "先暖和一会儿"]
     static let stretchWinter = ["嗯——舒服", "坐久了，腰酸", "真不想出被炉"]
+    /// The shrine's tally: every round of real work that ends counts as one visitor today. She
+    /// lights up at the first, the fifth and every tenth, and counts them as she nods off at night.
+    static func isMilestone(_ visitors: Int) -> Bool { visitors == 1 || visitors == 5 || (visitors >= 10 && visitors % 10 == 0) }
+    static func milestone(_ visitors: Int) -> String {
+        switch visitors {
+        case ...1: return "今天第一位参拜客"
+        case 5: return "五位了，难得热闹"
+        case 10: return "十位！要发财了"
+        case ..<100: return "\(visitors)位！赛钱箱满了"
+        default: return "多到数不过来了"
+        }
+    }
+    static func nightTally(_ visitors: Int) -> String { visitors < 100 ? "今天来了\(visitors)位…" : "今天来了好多位…" }
 
     /// What she says when the observed work really changes. A finished round is never
     /// called a success: the observer only knows that it ended.
@@ -344,7 +365,8 @@ enum PetLines {
         let clocks = (0..<24).map { PetClock(hour: $0, month: 1 + $0 % 12, day: 15) }
             + [PetClock(hour: 9, month: 1, day: 1)]
         return [notice, poke, stare, annoyed].flatMap { $0.values.joined() } + annoyedEating
-            + drag + landing + feed + yawn + stretch + roundEndedWinter + stretchWinter + occasions.map(\.line) + nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting] + events.values.joined()
+            + drag + landing + feed + yawn + stretch + roundEndedWinter + stretchWinter
+            + [1, 5, 10, 20, 90, 100, 250].map(milestone) + [1, 9, 42, 99, 100].map(nightTally) + occasions.map(\.line) + nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting] + events.values.joined()
             + clocks.flatMap { [hourLine($0), seasonLine($0), greeting($0)] }
     }
 
@@ -458,6 +480,14 @@ final class PetBehavior {
     private var sweepVisible = false
     private var stretchVisible = false
     private var kotatsuVisible = false
+    private var delightVisible = false
+    /// Rounds of real work that ended today; the day is month * 100 + day from the host's clock.
+    private var visitors = 0
+    private var tallyDay = 0
+    /// The milestone count she has yet to light up about, once she is on her feet again.
+    private var delightPending: Int?
+    /// The host persists the tally through this, so a relaunch does not empty the box.
+    var onTally: ((_ day: Int, _ visitors: Int) -> Void)?
     /// In winter, with its drawings there, the break after work is the kotatsu instead of the tea.
     private var winterBreak: Bool { kotatsuVisible && (clock?().isWinter ?? false) }
     /// A sitting of at least this long earns the stretch when she is back on her feet.
@@ -517,6 +547,23 @@ final class PetBehavior {
         self.randomUnit = randomUnit
         self.specs = specs
         self.pool = pool
+    }
+
+    private func rollTally() {
+        guard let clock = clock?() else { return }
+        let day = clock.month * 100 + clock.day
+        if day != tallyDay { tallyDay = day; visitors = 0 }
+    }
+    /// Today's visitors so far. A new day starts from zero.
+    func visitorCount() -> Int { rollTally(); return visitors }
+    /// The host hands back what it saved; a count from another day is dropped at the next look.
+    func restoreTally(day: Int, visitors count: Int) { tallyDay = day; visitors = max(0, count) }
+    private func countVisitor() {
+        rollTally()
+        visitors += 1
+        delightPending = PetLines.isMilestone(visitors) ? visitors : nil
+        onTally?(tallyDay, visitors)
+        trace("tally", ["visitors": String(visitors), "milestone": delightPending == nil ? "false" : "true"])
     }
 
     private func nextTurn(_ key: String) -> Int {
@@ -694,8 +741,20 @@ final class PetBehavior {
         // The stretch belongs to the moment she is standing again: when the tea break gives way to
         // idle, or straight after the round where no tea is drawn. Anything else forfeits it.
         if previous == "working" { stretchEarned = state == "round_ended" && now - sittingBegan >= PetBehavior.stretchAfterWork }
-        else if state != "idle" { stretchEarned = false }
+        else if state != "idle" { stretchEarned = false; delightPending = nil }
         let standingAgain = (state == "idle" && previous == "round_ended" && hadTea) || (state == "round_ended" && !(teaBreak && (teaVisible || winterBreak)))
+        // A milestone visitor comes first: she lights up instead of stretching.
+        if standingAgain, let count = delightPending {
+            delightPending = nil
+            if delightVisible, action == nil, !dragging, start(.delight, now: now) {
+                stretchEarned = false
+                if remarksEnabled {
+                    let line = PetLines.milestone(count)
+                    reactionLine = line; remark = nil; lastRemark = now
+                    trace("remark", ["event": "milestone", "line": line, "with": PetAction.delight.rawValue])
+                }
+            }
+        }
         if stretchEarned && standingAgain {
             stretchEarned = false
             if stretchVisible, action == nil, !dragging, start(.stretch, now: now), remarksEnabled {
@@ -704,7 +763,7 @@ final class PetBehavior {
                 reactionLine = line; remark = nil; lastRemark = now
                 trace("remark", ["event": "stretch", "line": line, "with": PetAction.stretch.rawValue])
             }
-        } else if action == .stretch && state != "idle" && state != "round_ended" {
+        } else if (action == .stretch || action == .delight) && state != "idle" && state != "round_ended" {
             finishAction(now: now, reason: "left_idle")
         }
         // A reaction returns to this newly selected base when it ends.
@@ -720,7 +779,8 @@ final class PetBehavior {
             if previous != "disconnected" { say(.workStarted, now: now) }
         case "round_ended":
             // Only a round she visibly worked through earns a comment.
-            if previous == "working" && now - workBegan >= 45 { say(.roundEnded, now: now) }
+            // And only such a round counts as a visitor.
+            if previous == "working" && now - workBegan >= 45 { say(.roundEnded, now: now); countVisitor() }
         case "needs_input": say(.needsInput, now: now)
         case "failed":
             droopStarted = now
@@ -789,7 +849,9 @@ final class PetBehavior {
         guard allowed, action == nil, !dragging, PetBehavior.quietStates.contains(base),
               now - quietStarted >= PetBehavior.sleepAfter, let clock = clock?(), clock.isSleepy,
               start(.nightSleep, now: now) else { return }
-        sleepLine = PetLines.nightDoze[nextTurn("night_doze") % PetLines.nightDoze.count]
+        // With visitors today she counts them as she nods off; on an empty day the usual words.
+        let today = visitorCount()
+        sleepLine = today > 0 ? PetLines.nightTally(today) : PetLines.nightDoze[nextTurn("night_doze") % PetLines.nightDoze.count]
         trace("night_sleep", ["hour": String(clock.hour), "base": base])
     }
 
@@ -940,8 +1002,11 @@ final class PetBehavior {
                       waitSlouchAllowed: Bool = false, droopAllowed: Bool = false,
                       nightSleepAllowed: Bool = false, goheiAllowed: Bool = false,
                       floatAllowed: Bool = false, sweepAllowed: Bool = false,
-                      stretchAllowed: Bool = false, kotatsuAllowed: Bool = false) -> PetPresentation {
+                      stretchAllowed: Bool = false, kotatsuAllowed: Bool = false,
+                      delightAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
+        delightVisible = delightAllowed
+        if !delightAllowed && action == .delight { finishAction(now: now, reason: "delight_unavailable") }
         kotatsuVisible = kotatsuAllowed
         stretchVisible = stretchAllowed
         if !stretchAllowed && action == .stretch { finishAction(now: now, reason: "stretch_unavailable") }
@@ -1102,7 +1167,7 @@ enum PoseFamily {
     case standing, floor, table
     init(_ artwork: PetArtwork) {
         switch artwork {
-        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit, .stretch: self = .standing
+        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit, .stretch, .delight: self = .standing
         case .eating: self = .floor
         default: self = .table
         }

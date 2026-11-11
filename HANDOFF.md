@@ -1,5 +1,22 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 1.33 / build 35：香火账和喜色
+
+规划里的第三批（不含摸头）。用户回复「直接做吧」，看过动图后回复「可以，安装」。随 1.33 / build 35 安装。
+
+- 香火账：每结束一轮持续 45 秒以上的工作算一位参拜客（`countVisitor()`，和收工台词同一个条件）；按月日一天一清；
+  偏好键 `tallyDay`、`tallyVisitors`（`onTally` 写、启动时 `restoreTally` 读）；菜单「更多」里「今日参拜：N 位」；行为日志多 `tally` 事件；深夜入睡时念「今天来了 N 位…」。
+- 喜色 `delight-v1`（站姿画布五格姿态表）：当天第 1、5、10、20… 位那一轮，喝完茶站起来时播 `PetAction.delight`（`idle_delight`，3.0 秒）代替伸懒腰，带一句整数位台词。
+  不要求这一坐满 3 分钟。`presentation(… delightAllowed:)`。
+- `build.py --delight` 钉的是带确认记录的清单 `70bb3b75…`。行为 402 项、原生 54 项、20 个资源包与状态测试、仓库门禁在安装的这份构建上通过。
+- 回退包 `build/reimu-1.33-install-20261111/rollback-1.32-build34.zip`。工具包 `build/reimu-standing-delight-v1/`。
+- **核对结果（23:10）**：安装后那一轮结束时状态是 `working → unknown`，没有计数。快照里有一个卡在 `working` 约 22 小时的 Codex 会话，
+  `WorkStatus.load` 把它算成 `unknown`，而 `unknown` 的优先级高于 `round_ended`，所以每一轮结束都被它盖住：收工茶、伸懒腰、香火账、喜色在这台机器上都还没触发过。要修合并规则。
+- 还没做：摸头（要识别在头顶来回蹭的手势，和点击、拖动的判定互相影响）；正月初诣；来客；按行为日志调参。
+
+记录见 `docs/decisions/2026-11-11-reimu-shrine-tally-and-delight.md`。
+
+
 ## 2026-11-11 1.32 / build 34：冬天的被炉和蜜柑
 
 规划里的第二批。用户回复「做被炉」，看过动图后回复「可以，安装」。随 1.32 / build 34 安装。

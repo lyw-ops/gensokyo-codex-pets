@@ -20,6 +20,7 @@ def main():
     p.add_argument('--droop',type=Path,help='Exact 1254px standing droop-v2 pose table shown once when the observed work fails')
     p.add_argument('--gohei',type=Path,help='Exact 1254px standing gohei-v2 pose table drawn on the fourth click of her standing pose')
     p.add_argument('--stretch',type=Path,help='Exact 1254px standing stretch-v1 pose table shown once she is on her feet after a round of real work')
+    p.add_argument('--delight',type=Path,help='Exact 1254px standing delight-v1 pose table shown for a milestone visitor of the day')
     p.add_argument('--float',type=Path,help='Exact 1254px standing float-v1 pose table shown while she is dragged')
     p.add_argument('--sweep',type=Path,help='Exact 1254px standing sweep-v1 pose table for sweeping the grounds')
     p.add_argument('--sit',type=Path,help='Exact 1254px standing sit-v2 pose table shown by the display bridge before and after its smoke')
@@ -192,6 +193,21 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(stretch/record['file'])==record['sha256']
         assert xm['frames'][0]['sha256']==BASE_SHA==xm['frames'][-1]['sha256']
+    if a.delight:
+        delight=a.delight.resolve()
+        assert delight not in app.parents and app not in delight.parents
+        assert sha(delight/'source.json')=='70bb3b753d370ff243c08eec8abf80ea9e5dc672eac1f38003dbc5bcade8b815', 'Unpinned delight manifest'
+        dlm=json.loads((delight/'source.json').read_text())
+        assert dlm['exact_frame_source_version']==1 and dlm['character']=='reimu'
+        assert dlm['state_set']=='standing_actions' and dlm['state']=='delight'
+        assert dlm['canvas']=={'width':1254,'height':1254}
+        assert dlm['playback']=={'fps':10,'frame_count':5,'loop':True}
+        assert dlm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(delight/'base.png')==BASE_SHA, 'Delight must start from the approved standing still'
+        assert len(dlm['frames'])==5
+        for i,record in enumerate(dlm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(delight/record['file'])==record['sha256']
+        assert dlm['frames'][0]['sha256']==BASE_SHA==dlm['frames'][-1]['sha256']
     if a.float:
         float=a.float.resolve()
         assert float not in app.parents and app not in float.parents
@@ -317,7 +333,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.32','34') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.33','35') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -358,6 +374,9 @@ def main():
     if a.gohei:
         shutil.copytree(a.gohei,resources/'Gohei',copy_function=shutil.copyfile)
         info.update(PetGoheiBaseSHA256=sha(resources/'Gohei/base.png'),PetGoheiManifestSHA256=sha(resources/'Gohei/source.json'))
+    if a.delight:
+        shutil.copytree(a.delight,resources/'Delight',copy_function=shutil.copyfile)
+        info.update(PetDelightBaseSHA256=sha(resources/'Delight/base.png'),PetDelightManifestSHA256=sha(resources/'Delight/source.json'))
     if a.stretch:
         shutil.copytree(a.stretch,resources/'Stretch',copy_function=shutil.copyfile)
         info.update(PetStretchBaseSHA256=sha(resources/'Stretch/base.png'),PetStretchManifestSHA256=sha(resources/'Stretch/source.json'))

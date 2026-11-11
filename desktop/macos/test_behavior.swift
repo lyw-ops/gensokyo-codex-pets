@@ -1271,5 +1271,85 @@ check("after the kotatsu she stands up and stretches with the winter words") {
 check("the kotatsu belongs to the table family and is held like the tea") {
     PoseFamily(.kotatsu) == .table && PetScene.kotatsu.heldArtwork == .kotatsu && PetScene.kotatsu.heldFrameCount == 48 && !PetScene.kotatsu.isEating
 }
-print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion and kotatsu checks passed; total \(checks.count)")
+
+// The shrine's tally: each finished round of real work is one visitor today.
+final class TallyDay { var month = 6, day = 15, hour = 15 }
+func tlKeeper(_ d: TallyDay, remarks: Bool = true) -> PetBehavior {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.remarksEnabled=remarks; m.clock = { PetClock(hour:d.hour,month:d.month,day:d.day) }
+    m.setBase("idle",now:0); _ = tlShow(m,0.1); return m
+}
+func tlShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, delight: Bool = true) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,teaAllowed:true,nightSleepAllowed:true,stretchAllowed:true,delightAllowed:delight)
+}
+/// One round of work from `start`, lasting `length`, then the tea and back to idle; returns the time she is standing again.
+func tlRound(_ m: PetBehavior, from start: Double, length: Double = 200) -> Double {
+    m.setWorkStatus("working",activeTaskCount:1,now:start); _ = tlShow(m,start+1)
+    m.setBase("round_ended",now:start+length); _ = tlShow(m,start+length+1); m.setBase("idle",now:start+length+30); return start+length+30
+}
+check("each finished round of real work counts one visitor, a brief one does not") {
+    let d=TallyDay(), m=tlKeeper(d); _ = tlRound(m,from:10); _ = tlRound(m,from:400,length:30); _ = tlRound(m,from:600,length:50)
+    return m.visitorCount() == 2
+}
+check("work that is interrupted, fails or waits for the user is no visitor") {
+    let d=TallyDay(), m=tlKeeper(d)
+    for (i, end) in ["interrupted","failed","needs_input"].enumerated() {
+        m.setWorkStatus("working",activeTaskCount:1,now:Double(i)*500+10); m.setBase(end,now:Double(i)*500+300); m.setBase("idle",now:Double(i)*500+400)
+    }
+    return m.visitorCount() == 0
+}
+check("the first, the fifth and every tenth visitor are milestones") {
+    (1...40).filter(PetLines.isMilestone) == [1,5,10,20,30,40] && PetLines.milestone(1) == "今天第一位参拜客" && PetLines.milestone(5) == "五位了，难得热闹"
+        && PetLines.milestone(10) == "十位！要发财了" && PetLines.milestone(30) == "30位！赛钱箱满了" && PetLines.milestone(300).count <= 9
+}
+check("the first visitor of the day makes her light up once she is standing again") {
+    let d=TallyDay(), m=tlKeeper(d); let up=tlRound(m,from:10)
+    let rest=tlShow(m,up+0.4), wide=tlShow(m,up+0.85), half=tlShow(m,up+1.05), lit=tlShow(m,up+1.85), after=tlShow(m,up+3.2)
+    return rest.node == "idle_delight" && rest.artwork == .delight && rest.frame == 0 && wide.frame == 1 && half.frame == 2 && lit.frame == 3
+        && lit.caption == "今天第一位参拜客" && after.node == "idle_relaxed" && after.artwork == .standing
+}
+check("an ordinary visitor gets the stretch, and the fifth the delight again") {
+    let d=TallyDay(), m=tlKeeper(d); var t = 10.0, nodes = [String]()
+    for _ in 1...5 { let up=tlRound(m,from:t); nodes.append(tlShow(m,up+1.85).node); _ = tlShow(m,up+4); t = up+10 }
+    return nodes == ["idle_delight","idle_stretch","idle_stretch","idle_stretch","idle_delight"] && m.visitorCount() == 5
+}
+check("a short first round still lights her up, though it earns no stretch") {
+    let d=TallyDay(), m=tlKeeper(d); let up=tlRound(m,from:10,length:60); return tlShow(m,up+1.85).node == "idle_delight"
+}
+check("without the delight drawings a milestone round is an ordinary one") {
+    let d=TallyDay(), m=tlKeeper(d); _ = tlShow(m,1,delight:false); m.setWorkStatus("working",activeTaskCount:1,now:10); _ = tlShow(m,11,delight:false)
+    m.setBase("round_ended",now:210); _ = tlShow(m,211,delight:false); m.setBase("idle",now:240)
+    return tlShow(m,241.85,delight:false).node == "idle_stretch" && m.visitorCount() == 1
+}
+check("work that resumes during the tea forfeits the delight but keeps the count") {
+    let d=TallyDay(), m=tlKeeper(d); m.setWorkStatus("working",activeTaskCount:1,now:10); m.setBase("round_ended",now:210)
+    m.setWorkStatus("working",activeTaskCount:1,now:220); m.setBase("interrupted",now:230); m.setBase("idle",now:260)
+    return tlShow(m,261.85).node == "idle_relaxed" && m.visitorCount() == 1
+}
+check("a click outranks the delight, and reduced motion keeps her standing with the words") {
+    let d=TallyDay(), a=tlKeeper(d); let up=tlRound(a,from:10); _ = tlShow(a,up+1.85); a.click(now:up+2)
+    let b=tlKeeper(d); let up2=tlRound(b,from:10); let still=tlShow(b,up2+1.85,motion:false)
+    return tlShow(a,up+2.1).node == "react_notice" && still.artwork == .standing && still.frame == 0 && still.caption == "今天第一位参拜客"
+}
+check("the tally starts over on a new day") {
+    let d=TallyDay(), m=tlKeeper(d); _ = tlRound(m,from:10); _ = tlRound(m,from:400); let before=m.visitorCount()
+    d.day = 16; let fresh=m.visitorCount(); let up=tlRound(m,from:1000)
+    return before == 2 && fresh == 0 && m.visitorCount() == 1 && tlShow(m,up+1.85).node == "idle_delight"
+}
+check("the host is told every change and can restore the same day's count") {
+    let d=TallyDay(), m=tlKeeper(d); var saved = [(Int, Int)](); m.onTally = { saved.append(($0, $1)) }
+    _ = tlRound(m,from:10); _ = tlRound(m,from:400)
+    let again=tlKeeper(d); again.restoreTally(day:saved.last!.0,visitors:saved.last!.1); let same=again.visitorCount()
+    d.day = 16; let stale=tlKeeper(d); stale.restoreTally(day:saved.last!.0,visitors:saved.last!.1)
+    return saved.map { $0.1 } == [1,2] && saved.last!.0 == 615 && same == 2 && stale.visitorCount() == 0
+}
+check("nodding off at night she counts the day's visitors, and on an empty day says the usual") {
+    let d=TallyDay(); d.hour = 23
+    let busy=tlKeeper(d); _ = tlRound(busy,from:10); _ = tlRound(busy,from:400); _ = tlShow(busy,700); let asleep=tlShow(busy,700+1300), words=tlShow(busy,700+1300.5)
+    let empty=tlKeeper(d); _ = tlShow(empty,10); _ = tlShow(empty,1300); let usual=tlShow(empty,1300.5)
+    return asleep.node == "night_sleep" && words.caption == "今天来了2位…" && PetLines.nightDoze.contains(usual.caption) && PetLines.nightTally(250).count <= 9
+}
+check("the delight belongs to the standing family and never drops a bridge") {
+    PoseFamily(.delight) == .standing && !DisplayBridge.interrupts(PetPresentation(node:"idle_delight",frame:0,caption:"",wantsAnimation:true,artwork:.delight))
+}
+print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

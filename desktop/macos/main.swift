@@ -282,6 +282,13 @@ struct ClipSpec {
                  baseKey:"PetStretchBaseSHA256",manifestKey:"PetStretchManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetDelightManifestSHA256") == nil ? [] : [
+        // The same kind of pose table for a milestone visitor: 0 standing, 1 eyes wide, 2 hands coming together, 3 eyes sparkling with her hands clasped, 4 standing.
+        ClipSpec(artwork:.delight,directory:"Delight",option:"--delight-root",
+                 side:1254,frameCount:5,fps:10,stateSet:"standing_actions",state:"delight",
+                 baseKey:"PetDelightBaseSHA256",manifestKey:"PetDelightManifestSHA256",
+                 placement:.full,supportEdge:1230.0/1254.0,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetFloatManifestSHA256") == nil ? [] : [
         // The same kind of pose table for being carried: 0 standing, 1 and 2 floating with the cloth fluttering, 3 standing.
         ClipSpec(artwork:.float,directory:"Float",option:"--float-root",
@@ -541,6 +548,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var floatAvailable: Bool { clips.contains(.float) && clips.isVerified(.float) }
     var sweepAvailable: Bool { clips.contains(.sweep) && clips.isVerified(.sweep) }
     var stretchAvailable: Bool { clips.contains(.stretch) && clips.isVerified(.stretch) }
+    var delightAvailable: Bool { clips.contains(.delight) && clips.isVerified(.delight) }
     /// Without the sit drawings a change of pose family is covered by smoke alone.
     var sitAvailable: Bool { clips.contains(.sit) && clips.isVerified(.sit) }
     /// Without the droop drawings a failure keeps the eyelid wince on the standing pose.
@@ -557,6 +565,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             // Idle is plain standing unless the user opts back in; self-tests keep the pool on.
             behavior.idleAutonomy = qa || preferences.bool(forKey: "idleActivities")
             behavior.onTrace = { kind, detail in PetLog.shared.write(kind, detail) }
+            // The shrine's tally survives a relaunch on the same day.
+            behavior.restoreTally(day: preferences.integer(forKey: "tallyDay"), visitors: preferences.integer(forKey: "tallyVisitors"))
+            behavior.onTally = { [weak self] day, visitors in
+                self?.preferences.set(day, forKey: "tallyDay"); self?.preferences.set(visitors, forKey: "tallyVisitors")
+            }
             // She remarks on real work events unless muted; self-tests keep her silent.
             behavior.remarksEnabled = !preferences.bool(forKey: "muteRemarks")
             behavior.clock = {
@@ -763,7 +776,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, kotatsuAllowed:kotatsuAvailable)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, kotatsuAllowed:kotatsuAvailable, delightAllowed:delightAvailable)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -800,7 +813,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             } else { bridgeStarted = nil; bridgeFrom = nil }
         }
         view.image = shown; view.overlay = puff
-        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : "吃饭坐姿")))))))))))))))
+        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : "吃饭坐姿"))))))))))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
         if playing && !output.wantsAnimation && bridgeStarted == nil {
             playing = false; timer?.invalidate(); timer = nil
@@ -829,7 +842,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, kotatsuAllowed:kotatsuAvailable).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, kotatsuAllowed:kotatsuAvailable, delightAllowed:delightAvailable).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -857,6 +870,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             if workStatus.unknown > 0 {
                 let unknown = item("另有 \(workStatus.unknown) 项状态待确认",nil); unknown.isEnabled = false; details.append(unknown)
             }
+            // Every round of real work that ended today counts as one visitor to the shrine.
+            let tally = item("今日参拜：\(behavior.visitorCount()) 位",nil); tally.isEnabled = false
+            tally.toolTip = "每结束一轮持续 45 秒以上的工作，算一位参拜客；零点清零"; details.append(tally)
         } else {
             let current = item(headingText,nil); current.isEnabled = false; menu.addItem(current)
         }
@@ -909,7 +925,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         }
         for (artwork, text) in [(PetArtwork.gohei, "御币不可用，第四下点击用原来的生气图"), (.float, "飘浮不可用，拖动时保持站姿"),
                                 (.sweep, "扫地不可用，早晨问候和待机都不扫地"), (.sit, "坐下和站起不可用，换姿势只冒烟"),
-                                (.stretch, "伸懒腰不可用，收工后直接站着")] {
+                                (.stretch, "伸懒腰不可用，收工后直接站着"), (.delight, "喜色不可用，参拜客多了也只伸懒腰")] {
             if clips.contains(artwork), let reason = clips[artwork].fallback {
                 let warning = item(text,nil); warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
             }
@@ -1217,9 +1233,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 try require(artworkRect(in:box,artwork:.droop) == artworkRect(in:box,artwork:.standing), "垂头与站姿的位置不一致")
                 checks.append("failure droop native identity, pose selection, reduced motion, return and the standing placement")
             }
-            for (artwork, label) in [(PetArtwork.gohei, "御币"), (.float, "飘浮"), (.sweep, "扫地"), (.sit, "坐下"), (.stretch, "伸懒腰")] where clips.contains(artwork) {
+            for (artwork, label) in [(PetArtwork.gohei, "御币"), (.float, "飘浮"), (.sweep, "扫地"), (.sit, "坐下"), (.stretch, "伸懒腰"), (.delight, "喜色")] where clips.contains(artwork) {
                 let table = clips[artwork], box = NSRect(x:0,y:0,width:160,height:160)
-                try require(table.fallback == nil && table.images.count == (artwork == .gohei || artwork == .sit || artwork == .stretch ? 5 : 4) && table.images.first === table.images.last
+                try require(table.fallback == nil && table.images.count == (artwork == .gohei || artwork == .sit || artwork == .stretch || artwork == .delight ? 5 : 4) && table.images.first === table.images.last
                             && table.images[1] !== table.images[0] && table.images[2] !== table.images[1], label + "资源无效")
                 try require(artworkRect(in:box,artwork:artwork) == artworkRect(in:box,artwork:.standing), label + "与站姿的位置不一致")
             }
@@ -1235,6 +1251,20 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 let after = worker.presentation(now:234,teaAllowed:true,stretchAllowed:true)
                 try require(after.node == "idle_relaxed" && after.artwork == .standing, "伸完懒腰没有回到站姿")
                 checks.append("stretch native identity, selection after the tea break, reduced motion, return and the standing placement")
+            }
+            if clips.contains(.delight) {
+                // The first finished round of the day: after the tea she lights up instead of stretching.
+                let keeper = PetBehavior(now:0); keeper.clock = { PetClock(hour:15,month:6,day:15) }; keeper.setWorkStatus("working",activeTaskCount:1,now:0)
+                _ = keeper.presentation(now:1,teaAllowed:true,stretchAllowed:true,delightAllowed:true); keeper.setBase("round_ended",now:200)
+                _ = keeper.presentation(now:201,teaAllowed:true,stretchAllowed:true,delightAllowed:true); keeper.setBase("idle",now:230)
+                let lit = keeper.presentation(now:231.85,teaAllowed:true,stretchAllowed:true,delightAllowed:true)
+                try require(keeper.visitorCount() == 1 && lit.node == "idle_delight" && image(for:lit) === clips[.delight].images[3], "第一位参拜客没有让她两眼放光")
+                try require(image(for:keeper.presentation(now:231.85,motionAllowed:false,teaAllowed:true,stretchAllowed:true,delightAllowed:true)) === standing.images[0], "减弱动态下喜色仍在动")
+                // The second round is no milestone: the stretch as before.
+                keeper.setWorkStatus("working",activeTaskCount:1,now:300); keeper.setBase("round_ended",now:500); keeper.setBase("idle",now:530)
+                let second = keeper.presentation(now:531.85,teaAllowed:true,stretchAllowed:true,delightAllowed:true)
+                try require(keeper.visitorCount() == 2 && second.node == "idle_stretch", "第二位参拜客没有照常伸懒腰")
+                checks.append("delight native identity, first-visitor selection, reduced motion, the stretch on ordinary rounds and the standing placement")
             }
             if clips.contains(.gohei) {
                 let cross = PetBehavior(now:0); cross.setBase("idle",now:0); _ = cross.presentation(now:0.1,goheiAllowed:true)
@@ -1652,7 +1682,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || (nightSleepBuild && spec.artwork == .sleeping) {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || spec.artwork == .delight || (nightSleepBuild && spec.artwork == .sleeping) {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -1725,6 +1755,8 @@ do {
             "yawn_reason":clips.contains(.yawn) ? (clips[.yawn].fallback ?? "none") : "not packaged",
             "droop_frames":clips.contains(.droop) ? clips[.droop].images.count : 0,
             "droop_reason":clips.contains(.droop) ? (clips[.droop].fallback ?? "none") : "not packaged",
+            "delight_frames":clips.contains(.delight) ? clips[.delight].images.count : 0,
+            "delight_reason":clips.contains(.delight) ? (clips[.delight].fallback ?? "none") : "not packaged",
             "stretch_frames":clips.contains(.stretch) ? clips[.stretch].images.count : 0,
             "stretch_reason":clips.contains(.stretch) ? (clips[.stretch].fallback ?? "none") : "not packaged",
             "gohei_frames":clips.contains(.gohei) ? clips[.gohei].images.count : 0,
