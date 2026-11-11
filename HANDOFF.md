@@ -1,8 +1,8 @@
 # GPT project handoff / GPT 项目交接
 
-## 2026-11-11 1.25 / build 27：出错时垂头叹气（已安装，未提交）
+## 2026-11-11 1.25 / build 27：出错时垂头叹气
 
-用户说「画」，看过对照动图后回复「可以，安装」。随 1.25 / build 27 安装；**本仓库的改动还没有提交**（用户这次只说了安装）。
+用户说「画」，看过对照动图后回复「可以，安装」。随 1.25 / build 27 安装；用户随后回复「提交并推送」，代码和资源包在提交 `46e5799`。
 
 - 资源包 `pets/reimu/animations/standing/sources/droop-v1/`（站姿画布上的 4 帧姿态表：站姿、头下沉、垂头叹气、站姿；`base.png` 就是批准的站姿）。
 - `PetBehavior.presentation(droopAllowed:)`：状态变为 `failed` 的那一刻按 `droopPlan` 选帧，2.5 秒，每次出错一遍；之后仍是站姿。
