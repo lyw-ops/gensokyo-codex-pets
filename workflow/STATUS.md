@@ -16,6 +16,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-EVENING-SAKE-001` · An evening drink of sake as a break after work, and interruptions counted as setbacks for the talismans | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-REBATTLE-FLIGHT-001` |
 | `REIMU-FAILURE-DROOP-001` · Hanging her head and sighing once when the observed work fails | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STANDING-YAWN-001` |
 | `REIMU-GOHEI-FLOAT-SWEEP-001` · Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-FAILURE-DROOP-001`, `REIMU-NIGHT-SLEEP-001` |
+| `REIMU-GUEST-MARISA-001` · The first guest: Marisa flies past the break after work | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-YINYANG-ORBS-001` |
 | `REIMU-INBETWEENS-BREATH-001` · In-between poses for four actions, a breathing pose for sleep, and README media | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001`, `REIMU-NIGHT-SLEEP-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
 | `REIMU-KOTATSU-001` · The winter kotatsu and mandarin orange in place of the tea break | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STRETCH-NAG-OCCASIONS-001` |
 | `REIMU-MANGA-BALLOONS-001` · Draw Reimu's lines as manga speech balloons | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
@@ -160,6 +161,20 @@ Derived stage: **complete**.
 | visual | yes | `approved` | [2026-11-11-reimu-gohei-float-sweep-and-line-review.md](../docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md) | With three review GIFs delivered and the triggers, the line changes and the weak spots listed, the maintainer replied "可以，安装" on 2026-11-11. The GIFs were offline composites; reduced motion was on at install; the sixteen revised lines were reviewed by Codex at the maintainer's request and not read one by one by the maintainer. |
 | consumer | yes | `verified` | [2026-11-11-reimu-gohei-float-sweep-and-line-review.md](../docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/a81b57b21d7bfd29fcb22a1d371c2ffe784136f6) | Installed as 1.27/build 29, built from the sources later published unchanged; the installed loader reports every reason none and 4 frames for each new package. |
 | publication | yes | `published` | [2026-11-11-reimu-gohei-float-sweep-and-line-review.md](../docs/decisions/2026-11-11-reimu-gohei-float-sweep-and-line-review.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/a81b57b21d7bfd29fcb22a1d371c2ffe784136f6) | The exact Consumer commit is on origin/main; the maintainer answered "提交并推送" on 2026-11-11. No tag or release. |
+
+<a id="reimu-guest-marisa-001"></a>
+## `REIMU-GUEST-MARISA-001` · The first guest: Marisa flies past the break after work
+
+Derived stage: **implementation**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-11-12-reimu-guest-marisa.md](../docs/decisions/2026-11-12-reimu-guest-marisa.md) | Seventh item of the list (guests, Marisa first). When she comes (a quarter of breaks, 9-22 h, once a day), how the visit plays over the break, Reimu's lines and the limits are written down. |
+| implementation | yes | `in_progress` | [2026-11-12-reimu-guest-marisa.md](../docs/decisions/2026-11-12-reimu-guest-marisa.md) | marisa_flyby-v1, the visit rule and the overlay are in the working tree. |
+| technical | yes | `passed` | [2026-11-12-reimu-guest-marisa.md](../docs/decisions/2026-11-12-reimu-guest-marisa.md) | Harness 0.8.0 validation and pixel gates (Marisa never covers Reimu's face while hovering), 458 behavior checks, 64 native checks, 25 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.40/build 42 bundle. |
+| visual | yes | `in_review` | [2026-11-12-reimu-guest-marisa.md](../docs/decisions/2026-11-12-reimu-guest-marisa.md) | Review GIFs are in build/reimu-guest-marisa-v1/review. The maintainer was asleep and left install and publication to the designer for the night; the look itself is not yet reviewed. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-guest-marisa.md](../docs/decisions/2026-11-12-reimu-guest-marisa.md) | Installed as 1.40/build 42 at 04:22 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: a visit on screen (a quarter of breaks between 9 and 22 h). |
+| publication | yes | `unpublished` | — | Not committed yet. |
 
 <a id="reimu-inbetweens-breath-001"></a>
 ## `REIMU-INBETWEENS-BREATH-001` · In-between poses for four actions, a breathing pose for sleep, and README media

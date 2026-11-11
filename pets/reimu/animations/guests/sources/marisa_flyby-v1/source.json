@@ -1,0 +1,351 @@
+{
+  "approval": {
+    "motion": "visual candidate: not yet reviewed by the maintainer; installed overnight on the designer's call while the maintainer slept",
+    "request": "the list the maintainer asked to have done in order (\"按顺序全做掉吧\", 2026-11-12) puts guests, Marisa first, after the yin-yang orbs; on the night of 2026-11-12 the maintainer handed the designer an eight-hour plan with install and publication left to the designer (\"是否安装是否推送提交都由你决定\")"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "c21f5a65ed47fb51c7d726e92b993f7813860ded82e437e731e5b6b13e615db0"
+  },
+  "canvas": {
+    "height": 596,
+    "width": 596
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "c21f5a65ed47fb51c7d726e92b993f7813860ded82e437e731e5b6b13e615db0"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "edc6d0a57687568558429ca5bfbfb737f0853f0b08c8bcd20687b06d0d9dfce7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "219aa6e0e7ce757b387a2eb296eff6b1910520a607ef059b1cd078156705c7fa"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "6c42e1ea1f791e899f877fcefb6fc45d955bece8bbe966d34f956c0750bd0e88"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "e6fd472fabfdc530fcf2097f24934a83a24cab609c9a949c3b2cfb76badc9983"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_005.png",
+      "sha256": "b183b9c0a71ebe80c512b145ae1c43d6fd4377caa8d324962a957172ecd51ea3"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_006.png",
+      "sha256": "cc7aec4285205f556305a812ea35f8078a3175d80fedbc8ad3ff3e5c314bd3c1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_007.png",
+      "sha256": "a6d43d190e733eaad9cd68e0822b1a6a5cf68aca977c7122739e08eaf3a7096a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_008.png",
+      "sha256": "65a69c6dfb16134c2111be9fc21d9949bd47efeb0489ebecdb956075eb79a874"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_009.png",
+      "sha256": "cbd39c3f731b2c5b648028597afee74765f2ff63604dec2809ba52dbbca7824f"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_010.png",
+      "sha256": "c21f5a65ed47fb51c7d726e92b993f7813860ded82e437e731e5b6b13e615db0"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_011.png",
+      "sha256": "c21f5a65ed47fb51c7d726e92b993f7813860ded82e437e731e5b6b13e615db0"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_012.png",
+      "sha256": "c21f5a65ed47fb51c7d726e92b993f7813860ded82e437e731e5b6b13e615db0"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_013.png",
+      "sha256": "f6f336657b15ecde07aec132477c3a1144c1b61e1da207a752b24fce76ec2468"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_014.png",
+      "sha256": "053b39fad24414bebb046219ba8a77b0f9d6e5b34d08dfe025292eabf942f9f6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_015.png",
+      "sha256": "44262bfc8f4413b75f0315b3cafb6b3bd004af073f27c2bde43b1f66147d108e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_016.png",
+      "sha256": "4604922c155315ba81f3b69b80ce2d96aaaea0251bdbf3a5abc8dd09dbef5e6c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_017.png",
+      "sha256": "0c28ab431cba7712e937da095fbc06b2e52a533b65c2c9ba83faf94099c55065"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_018.png",
+      "sha256": "4604922c155315ba81f3b69b80ce2d96aaaea0251bdbf3a5abc8dd09dbef5e6c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_019.png",
+      "sha256": "44262bfc8f4413b75f0315b3cafb6b3bd004af073f27c2bde43b1f66147d108e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_020.png",
+      "sha256": "053b39fad24414bebb046219ba8a77b0f9d6e5b34d08dfe025292eabf942f9f6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_021.png",
+      "sha256": "f6f336657b15ecde07aec132477c3a1144c1b61e1da207a752b24fce76ec2468"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_022.png",
+      "sha256": "9805f838ac157b8f15c3d70f950387fc2a09fc5ad073d41c0208beb7d1d9719e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_023.png",
+      "sha256": "b078675a32a782dc28f0ede817a5dee3a9eb7662c6128c5a2c8eac12792ae836"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_024.png",
+      "sha256": "49c2c77f40503b5d8d510248ed704c8f00e7b7c17cf1b15c8638ad41ffbba27e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_025.png",
+      "sha256": "3452639def1083bfe5d287ded52f084bb1df41bd1e0465d8ac8d6f1861a87133"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_026.png",
+      "sha256": "49c2c77f40503b5d8d510248ed704c8f00e7b7c17cf1b15c8638ad41ffbba27e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_027.png",
+      "sha256": "b078675a32a782dc28f0ede817a5dee3a9eb7662c6128c5a2c8eac12792ae836"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_028.png",
+      "sha256": "9805f838ac157b8f15c3d70f950387fc2a09fc5ad073d41c0208beb7d1d9719e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_029.png",
+      "sha256": "f6f336657b15ecde07aec132477c3a1144c1b61e1da207a752b24fce76ec2468"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_030.png",
+      "sha256": "66275ec65a453ac249673789d3d64a5c5addac1848b619abc1e9f2fc1239259e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_031.png",
+      "sha256": "46bdecf70490a7742730039086071e7143eebd22842baf30df55cf3043c0a8f4"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_032.png",
+      "sha256": "4d4d62a39f960fb60271fec90c2cfe91766f49df374b78231fbaac1a1e4a4204"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_033.png",
+      "sha256": "06125669a9845e6f4c70c27db91a086eaa7b092fff495d1ce482c7658f4abe02"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_034.png",
+      "sha256": "1cf458c2d356d16139c20b6db3423b6e5f1c70b57e5b7feff1528f0f412a586c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_035.png",
+      "sha256": "4a3945ba29b74acbb8a8f2606ee6d04ca380ceba6b087e94f62a488e15e6a69c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_036.png",
+      "sha256": "06be12fbf983ca2a65ba775a730cac32985d009001f9e44e5acdd9f8126e415f"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_037.png",
+      "sha256": "dad45ae6b3ea2df7be14fadde3e38ecb8a83663ca9ed7750b5cf3dc8dfe955d1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_038.png",
+      "sha256": "66665c4d4aac7a3f9d3ed6d909c34844bfe1f2edd5adfb07d76b761191ff4486"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_039.png",
+      "sha256": "d974679fb7b55fbd2bb73b0978f3f1619978a5e941b0786d777e4505082e3579"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_040.png",
+      "sha256": "4cb31f4968fc2c8f474d7ba0532ba0864140328cfa0eed70248d715d2615d7d1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_041.png",
+      "sha256": "90f546dfdad0c9aec3dd25c2b2e0392f1569e2d8aaec99080376cacc0c457058"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_042.png",
+      "sha256": "c21f5a65ed47fb51c7d726e92b993f7813860ded82e437e731e5b6b13e615db0"
+    }
+  ],
+  "motion": {
+    "description": "Marisa on her broom glides in from the right edge, hovers above the right of the tea scene and waves, then flies off past the upper left; frames 1 to 41 are the visit and are played once; frames 0 and 42 are the hovering hold pose, the package base",
+    "overlay_of": [
+      "tea_break-v1",
+      "kotatsu_break-v1",
+      "dango_break-v1",
+      "ice_break-v1",
+      "potato_break-v1",
+      "sake_break-v1"
+    ],
+    "placement": {
+      "face_box": [
+        190,
+        170,
+        400,
+        300
+      ],
+      "hold": {
+        "pose": "fly",
+        "x": 470,
+        "y": 105
+      },
+      "hover_bob_px": 4,
+      "path": [
+        {
+          "at": 0,
+          "pose": "fly",
+          "x": 682,
+          "y": 130
+        },
+        {
+          "at": 9,
+          "pose": "fly",
+          "x": 470,
+          "y": 105
+        },
+        {
+          "at": 12,
+          "pose": "wave",
+          "x": 470,
+          "y": 105
+        },
+        {
+          "at": 28,
+          "pose": "wave",
+          "x": 470,
+          "y": 105
+        },
+        {
+          "at": 30,
+          "pose": "fly",
+          "x": 466,
+          "y": 102
+        },
+        {
+          "at": 40,
+          "pose": "fly",
+          "x": -86,
+          "y": 20
+        }
+      ],
+      "sprite_px": 190
+    },
+    "static": [
+      "every pixel that is not Marisa, her broom or its stars is fully transparent"
+    ],
+    "visit_frames": [
+      1,
+      41
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 43,
+    "loop": true
+  },
+  "provenance": {
+    "delivered_sha256": {
+      "fly": "fadbe63ddb4b463b7fb0b6149fd4a29fa836071c9fd74d2a2319d421a1ed1ee3",
+      "wave": "ee6e8de6b6d3dab15611923dfdc003ca2eac3675723b6407821649867b081c9b"
+    },
+    "drawing_origin": "two image-model drawings of Marisa (flying; waving, made by editing the first), drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "face_box": [
+        190,
+        170,
+        400,
+        300
+      ],
+      "first_visit_bbox": [
+        587,
+        80,
+        596,
+        182
+      ],
+      "last_frame_repeats_first": true,
+      "last_visit_bbox": [
+        0,
+        52,
+        9,
+        60
+      ],
+      "marisa_px_at_160_hover": 1322,
+      "max_face_px_covered_while_hovering": 0,
+      "reduced_motion_all_frames_equal_first": true
+    },
+    "harness_animation_id": "reimu_guest_marisa_v1",
+    "harness_build": "build/reimu-guest-marisa-v1",
+    "harness_plan_digest": "sha256:328542258e9fd87239d2673d36a34179717e7866657e1e4e85e7d84cf90b7951",
+    "harness_version": "0.8.0",
+    "pixel_policy": "the waving drawing is locked to the flying one outside its arm-and-face rectangle (wave_lock.py); both are cropped to their union alpha box and scaled uniformly to 190 px; the Harness places and moves them and shows one at a time; nothing is repainted",
+    "sprite_sha256": {
+      "fly": "a87040b0d8f4693874e9020efdf20bc25f9e47c74725a66af4b22101f0e985b8",
+      "wave": "ef5ecfbe8d6551f87fcd65a64f4682dde7226cda0494d9189ac9223a718ad204"
+    }
+  },
+  "state": "marisa_flyby",
+  "state_set": "guests"
+}

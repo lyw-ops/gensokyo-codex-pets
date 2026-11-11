@@ -147,6 +147,12 @@ required_files=(
   pets/reimu/animations/eating/sources/yinyang_orbs-v1/frames/frame_000.png
   pets/reimu/animations/eating/sources/yinyang_orbs-v1/frames/frame_048.png
   desktop/macos/test_orbs.py
+  pets/reimu/animations/guests/sources/marisa_flyby-v1/source.json
+  pets/reimu/animations/guests/sources/marisa_flyby-v1/README.md
+  pets/reimu/animations/guests/sources/marisa_flyby-v1/base.png
+  pets/reimu/animations/guests/sources/marisa_flyby-v1/frames/frame_000.png
+  pets/reimu/animations/guests/sources/marisa_flyby-v1/frames/frame_042.png
+  desktop/macos/test_guest.py
   desktop/macos/SpeechBalloon.swift
   desktop/macos/test_seasonal_breaks.py
   desktop/macos/test_yawn.py
@@ -632,6 +638,28 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"yinyang_orbs frame {index} digest mismatch")
 if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
     raise SystemExit("yinyang_orbs does not end on its first frame")
+
+# The first guest, Marisa flying past the break after work: 43 frames on a transparent canvas whose first and last are the
+# hold pose (the base); the visit is frames 1..41. While she hovers she never covers Reimu's face.
+root = Path("pets/reimu/animations/guests/sources/marisa_flyby-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "guests" or manifest.get("state") != "marisa_flyby":
+    raise SystemExit("marisa_flyby identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 43, "loop": True}:
+    raise SystemExit("marisa_flyby playback mismatch")
+rest = sha(root / "base.png")
+frames = manifest.get("frames", [])
+if len(frames) != 43 or manifest["base"] != {"file": "base.png", "sha256": rest}:
+    raise SystemExit("marisa_flyby base binding mismatch")
+if manifest["motion"]["visit_frames"] != [1, 41] or manifest["provenance"]["gates"]["max_face_px_covered_while_hovering"] != 0:
+    raise SystemExit("marisa_flyby visit or face gate mismatch")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"marisa_flyby frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"marisa_flyby frame {index} digest mismatch")
+if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
+    raise SystemExit("marisa_flyby does not end on its first frame")
 
 # The standing yawn: a four-pose table whose base and outer frames are the approved standing still.
 root = Path("pets/reimu/animations/standing/sources/yawn-v2")

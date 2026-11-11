@@ -1,5 +1,19 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 1.40 / build 42：第一位来客，魔理沙飞过收工茶（夜里由我决定安装）
+
+清单第七项。用户睡前把 8 小时计划和安装、提交、推送都交给我；视觉待用户看。
+
+- 休息开始时掷一次（`guestUnit`，`guestChance = 0.25`，9–21 点，一天一次，偏好 `guestDay`）；6 秒后魔理沙飞过 4.1 秒，一秒后灵梦说一句（`PetLines.guest`）。
+  日志 `guest` / `guest_visit`。减弱动态下不来，不算用掉这一天。
+- `marisa_flyby-v1`（`pets/reimu/animations/guests/sources/`，43 帧叠加图，播第 1–41 帧），`build.py --guest` 钉 `89f0ea68…`。工具包 `build/reimu-guest-marisa-v1/`。
+- 行为 458 项、原生 64 项、25 个资源包与状态测试、观察器、仓库门禁在安装的这份构建上通过。回退包 `build/reimu-1.40-install-20261112/rollback-1.39-build41.zip`。
+- 构建命令现在还要带 `--guest "$C/pets/reimu/animations/guests/sources/marisa_flyby-v1"`（或已安装资源里的 `Guest`）。
+- **清单余下**：统一的随机触发逻辑。
+
+记录见 `docs/decisions/2026-11-12-reimu-guest-marisa.md`。
+
+
 ## 2026-11-12 1.39 / build 41：阴阳玉（夜里由我决定安装）
 
 清单第六项。做阴阳玉的对话 03:48 停下等用户看图；用户在新对话里去睡觉前说「是否安装是否推送提交都由你决定」，我接手装上并提交推送。

@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle, breakSake, orbs }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle, breakSake, orbs, guestMarisa }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -396,6 +396,8 @@ enum PetLines {
     /// Work restarting soon after a failure: once, and after failing twice or more in a row.
     static let rebattle = ["啧，再来一次", "重来，这次小心", "哼，再战"]
     static let rebattleSerious = ["这次认真了", "梦想封印伺候", "不退治不罢休"]
+    /// Marisa flying past her break after work: Reimu's word for the guest who never comes in by the gate.
+    static let guest = ["魔理沙？又来蹭茶", "走正门啊，魔理沙", "茶只泡了一人份", "又来借东西了？"]
     /// Flying back to her corner on her own, when the menu sends her there.
     static let flight = ["我自己飞过去", "回老地方", "嗖——"]
     /// The day's fortune. While she shakes the box she invites the draw; then the slip speaks.
@@ -495,7 +497,7 @@ enum PetLines {
         lines += annoyedEating + drag + landing + feed + yawn + stretch
         lines += roundEndedSeasonal.values.joined()
         lines += stretchSeasonal.values
-        lines += [fortuneShake] + rebattle + rebattleSerious + flight
+        lines += [fortuneShake] + rebattle + rebattleSerious + flight + guest
         lines += fortune.values.joined()
         lines += [1, 5, 10, 20, 90, 100, 250].map(milestone)
         lines += [1, 9, 42, 99, 100].map(nightTally)
@@ -656,6 +658,23 @@ final class PetBehavior {
     /// The orbs' loop turns once in 48 frames at 10 fps (the package's 49th frame repeats the first).
     static let orbLoopFrames = 48
     private let orbUnit: () -> Double
+    /// The first guest: now and then Marisa flies past the break after work, waves and leaves.
+    private var guestVisible = false
+    /// When the planned visit starts (nil: nobody is coming this break), and whether Reimu has said her word yet.
+    private var guestAt: Double?
+    private var guestSaid = false
+    /// The day (month * 100 + day) of the last visit that was really shown: one a day at most.
+    private var guestDay = 0
+    private let guestUnit: () -> Double
+    /// Rolled once when a break begins, in the daytime and evening only.
+    static let guestChance = 0.25
+    static let guestHours = 9...21
+    /// She arrives a few seconds into the break, once Reimu has the cup in her hands.
+    static let guestDelay = 6.0
+    /// The visit is frames 1 to 41 of the overlay package, at 10 fps, played once.
+    static let guestVisitFrames = 41
+    var onGuest: ((_ day: Int) -> Void)?
+    func restoreGuest(day: Int) { guestDay = day }
     /// Failures and interruptions in a row since the last round that ended properly, and when the last one happened.
     private var failStreak = 0
     private var lastFailure = -Double.infinity
@@ -729,7 +748,9 @@ final class PetBehavior {
          breakUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          fortuneUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          rebattleUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
-         orbUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+         orbUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
+         guestUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+        self.guestUnit = guestUnit
         self.breakUnit = breakUnit
         self.fortuneUnit = fortuneUnit
         self.rebattleUnit = rebattleUnit
@@ -940,6 +961,8 @@ final class PetBehavior {
         let hadTea = teaBreak
         teaBreak = state == "round_ended" && previous == "working"
         if teaBreak { chosenBreak = chooseBreak() }
+        if guestAt != nil && !teaBreak { trace("guest_visit", ["guest": "marisa", "end": "break_over"]) }
+        guestAt = teaBreak ? planGuest(now: now) : nil; guestSaid = false
         if state == "needs_input" { waitingSince = now; waitNags = 0 }
         remark(onChangeFrom: previous, to: state, now: now, orbs: orbsCame)
         resetQuiet(now: now)
@@ -1018,6 +1041,44 @@ final class PetBehavior {
         orbsOut = certain || roll < PetBehavior.orbChance
         trace("orbs", ["tier": String(tier), "roll": PetBehavior.seconds(roll), "out": orbsOut ? "true" : "false"])
         return orbsOut
+    }
+
+    /// A break has just begun. Once a day at most, by day or in the evening, Marisa may drop by a few seconds into it.
+    private func planGuest(now: Double) -> Double? {
+        guard guestVisible, let clock = clock?(), PetBehavior.guestHours.contains(clock.hour), let day = today(), day != guestDay else { return nil }
+        let roll = guestUnit(), picked = roll < PetBehavior.guestChance
+        trace("guest", ["guest": "marisa", "hour": String(clock.hour), "roll": PetBehavior.seconds(roll), "picked": picked ? "true" : "false"])
+        return picked ? now + PetBehavior.guestDelay : nil
+    }
+
+    /// The fly-by over the break: the overlay frame, Reimu's word once Marisa is beside her, and the end of the visit.
+    /// It needs motion; under reduced motion or without the drawings the planned visit is dropped and the day is not used up.
+    private func addGuest(to shown: inout PetPresentation, now: Double, motionAllowed: Bool) {
+        guard let at = guestAt, now >= at else { return }
+        guard motionAllowed, guestVisible else {
+            guestAt = nil; trace("guest_visit", ["guest": "marisa", "end": motionAllowed ? "unavailable" : "reduced_motion"]); return
+        }
+        let frame = 1 + Int((now - at) * 10 + 0.000_001)
+        if frame > PetBehavior.guestVisitFrames {
+            guestAt = nil; trace("guest_visit", ["guest": "marisa", "end": "completed"]); return
+        }
+        let breakArt: Set<PetArtwork> = [.teaBreak, .kotatsu, .breakDango, .breakIce, .breakPotato, .breakSake]
+        guard breakArt.contains(shown.artwork), !shown.usesAnnoyedArt else { return }
+        // The first frame really drawn uses up the day.
+        if let day = today(), day != guestDay {
+            guestDay = day; onGuest?(day)
+            trace("guest_visit", ["guest": "marisa", "start": "true"])
+        }
+        // She is beside the table after a second: Reimu notices.
+        if !guestSaid, now - at >= 1.0 {
+            guestSaid = true
+            if remarksEnabled {
+                let line = PetLines.guest[nextTurn("guest") % PetLines.guest.count]
+                remark = (line, now, now + 3.2, nil); lastRemark = now
+                trace("remark", ["event": "guest", "line": line])
+            }
+        }
+        shown.guestFrame = frame
     }
 
     /// Work has just restarted. Soon after a failure she draws her talismans instead of sitting
@@ -1278,8 +1339,9 @@ final class PetBehavior {
                       stretchAllowed: Bool = false, kotatsuAllowed: Bool = false,
                       delightAllowed: Bool = false, seasonalAllowed: Set<SeasonalBreak> = [],
                       omikujiAllowed: Bool = false, rebattleAllowed: Bool = false,
-                      orbsAllowed: Bool = false) -> PetPresentation {
+                      orbsAllowed: Bool = false, guestAllowed: Bool = false) -> PetPresentation {
         orbsVisible = orbsAllowed
+        guestVisible = guestAllowed
         if !orbsAllowed { orbsOut = false }
         var shown = body(now: now, motionAllowed: motionAllowed, mealsAllowed: mealsAllowed, slouchAllowed: slouchAllowed,
                          availableWorkTiers: availableWorkTiers, teaAllowed: teaAllowed, yawnAllowed: yawnAllowed,
@@ -1287,6 +1349,7 @@ final class PetBehavior {
                          goheiAllowed: goheiAllowed, floatAllowed: floatAllowed, sweepAllowed: sweepAllowed,
                          stretchAllowed: stretchAllowed, kotatsuAllowed: kotatsuAllowed, delightAllowed: delightAllowed,
                          seasonalAllowed: seasonalAllowed, omikujiAllowed: omikujiAllowed, rebattleAllowed: rebattleAllowed)
+        addGuest(to: &shown, now: now, motionAllowed: motionAllowed)
         // The orbs float over the two busiest tables only; they wait out anything else she is shown doing.
         guard orbsOut, shown.artwork == .workEatingTier4 || shown.artwork == .workEatingTier5, !shown.usesAnnoyedArt else {
             orbsShownSince = nil; return shown
@@ -1470,6 +1533,8 @@ struct PetPresentation {
     /// when they are not out, and how far they have faded in (0 to 1).
     var orbFrame: Int? = nil
     var orbAlpha: Double = 1
+    /// Marisa flying past the break: the frame of her visit (1 to 41 of the guest overlay), or nil.
+    var guestFrame: Int? = nil
     /// The manga balloon her words are drawn in.
     var balloon: BalloonStyle { BalloonStyle.pick(text: caption, node: node) }
 }

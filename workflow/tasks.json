@@ -2493,6 +2493,63 @@
           "note": "The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide (\"\u662f\u5426\u5b89\u88c5\u662f\u5426\u63a8\u9001\u63d0\u4ea4\u90fd\u7531\u4f60\u51b3\u5b9a\")."
         }
       }
+    },
+    "REIMU-GUEST-MARISA-001": {
+      "title": "The first guest: Marisa flies past the break after work",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-YINYANG-ORBS-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-marisa.md"
+          ],
+          "note": "Seventh item of the list (guests, Marisa first). When she comes (a quarter of breaks, 9-22 h, once a day), how the visit plays over the break, Reimu's lines and the limits are written down."
+        },
+        "implementation": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-marisa.md"
+          ],
+          "note": "marisa_flyby-v1, the visit rule and the overlay are in the working tree."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-marisa.md"
+          ],
+          "note": "Harness 0.8.0 validation and pixel gates (Marisa never covers Reimu's face while hovering), 458 behavior checks, 64 native checks, 25 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.40/build 42 bundle."
+        },
+        "visual": {
+          "status": "in_review",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-marisa.md"
+          ],
+          "note": "Review GIFs are in build/reimu-guest-marisa-v1/review. The maintainer was asleep and left install and publication to the designer for the night; the look itself is not yet reviewed."
+        },
+        "consumer": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-marisa.md"
+          ],
+          "note": "Installed as 1.40/build 42 at 04:22 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: a visit on screen (a quarter of breaks between 9 and 22 h)."
+        },
+        "publication": {
+          "status": "unpublished",
+          "evidence": [],
+          "note": "Not committed yet."
+        }
+      }
     }
   }
 }

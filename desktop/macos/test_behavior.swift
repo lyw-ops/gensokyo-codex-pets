@@ -1686,5 +1686,59 @@ check("a flight is treated like a carry by the display bridge and gets an ordina
     return DisplayBridge.interrupts(p) && !DisplayBridge.covers(from:p,to:PetPresentation(node:"tea_break",frame:0,caption:"",wantsAnimation:true,artwork:.teaBreak))
         && p.balloon == .speech
 }
+// The first guest: Marisa flies past the break after work, by chance, once a day.
+func gsBreak(roll: Double = 0.1, hour: Int = 15, day: Int = 12, remarks: Bool = true, guest: Bool = true) -> PetBehavior {
+    let m=PetBehavior(now:0, breakUnit: { 0.99 }, guestUnit: { roll }); m.idleAutonomy=false; m.remarksEnabled=remarks
+    m.clock = { PetClock(hour:hour,month:11,day:day) }
+    m.setBase("idle",now:0); _ = gsShow(m,1,guest:guest); m.setWorkStatus("working",activeTaskCount:1,now:10); m.setBase("round_ended",now:100); return m
+}
+func gsShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, guest: Bool = true) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,teaAllowed:true,guestAllowed:guest)
+}
+check("a low roll when the break begins brings Marisa six seconds in; she flies her 41 frames over the tea and is gone") {
+    let m=gsBreak(); let early=gsShow(m,105.9), first=gsShow(m,106.0), hover=gsShow(m,108.0), last=gsShow(m,110.05), after=gsShow(m,110.15)
+    return early.guestFrame == nil && first.guestFrame == 1 && first.artwork == .teaBreak && hover.guestFrame == 21
+        && last.guestFrame == 41 && after.guestFrame == nil && after.artwork == .teaBreak && PetBehavior.guestChance == 0.25
+}
+check("a second in, Reimu says one guest line in a balloon over the tea for about three seconds, once") {
+    let m=gsBreak(); _ = gsShow(m,106.0); _ = gsShow(m,107.05); let said=gsShow(m,107.1), held=gsShow(m,110.0), later=gsShow(m,111)
+    return PetLines.guest.contains(said.caption) && said.caption.count <= 9 && held.caption == said.caption
+        && later.caption.isEmpty && later.guestFrame == nil
+}
+check("a roll at or over the chance, the small hours, a missing drawing or reduced motion mean nobody comes") {
+    let miss=gsBreak(roll:0.25), night=gsBreak(hour:23), early=gsBreak(hour:8), bare=gsBreak(guest:false), still=gsBreak()
+    return gsShow(miss,108).guestFrame == nil && gsShow(night,108).guestFrame == nil && gsShow(early,108).guestFrame == nil
+        && gsShow(bare,108,guest:false).guestFrame == nil && gsShow(still,108,motion:false).guestFrame == nil && gsShow(still,108).guestFrame == nil
+}
+check("a visit that really happened uses up the day; one dropped under reduced motion does not, and the next day she may come again") {
+    var day = 12; var rolls = 0
+    let m=PetBehavior(now:0, breakUnit: { 0.99 }, guestUnit: { rolls += 1; return 0.1 }); m.idleAutonomy=false
+    m.clock = { PetClock(hour:15,month:11,day:day) }; var saved = [Int](); m.onGuest = { saved.append($0) }
+    m.setBase("idle",now:0); _ = gsShow(m,1); m.setWorkStatus("working",activeTaskCount:1,now:10); m.setBase("round_ended",now:100)
+    _ = gsShow(m,107,motion:false)
+    m.setBase("idle",now:200); m.setWorkStatus("working",activeTaskCount:1,now:300); m.setBase("round_ended",now:400)
+    let second=gsShow(m,408)
+    m.setBase("idle",now:500); m.setWorkStatus("working",activeTaskCount:1,now:600); m.setBase("round_ended",now:700)
+    let third=gsShow(m,708)
+    day = 13; m.setBase("idle",now:800); m.setWorkStatus("working",activeTaskCount:1,now:900); m.setBase("round_ended",now:1000)
+    let nextDay=gsShow(m,1008)
+    return second.guestFrame != nil && third.guestFrame == nil && nextDay.guestFrame != nil && saved == [1112, 1113] && rolls == 3
+}
+check("a day restored from the preferences counts; the break ending cuts the visit; clicks answer from the tea with her still there") {
+    let restored=PetBehavior(now:0, breakUnit: { 0.99 }, guestUnit: { 0.1 }); restored.idleAutonomy=false; restored.clock = { PetClock(hour:15,month:11,day:12) }
+    restored.restoreGuest(day:1112); restored.setBase("idle",now:0); _ = gsShow(restored,1)
+    restored.setWorkStatus("working",activeTaskCount:1,now:10); restored.setBase("round_ended",now:100)
+    let cut=gsBreak(); _ = gsShow(cut,107); cut.setBase("idle",now:107.5); let gone=gsShow(cut,107.6)
+    let clicked=gsBreak(); _ = gsShow(clicked,107); clicked.click(now:107.2); let answer=gsShow(clicked,107.3)
+    return gsShow(restored,108).guestFrame == nil && gone.guestFrame == nil && answer.artwork == .teaBreak && answer.guestFrame != nil
+        && PetLines.notice[.tea]!.contains(answer.caption)
+}
+check("every guest roll and visit is traced") {
+    let m=PetBehavior(now:0, breakUnit: { 0.99 }, guestUnit: { 0.2 }); m.idleAutonomy=false; m.clock = { PetClock(hour:15,month:11,day:12) }
+    var seen = [String](); m.onTrace = { kind, detail in if kind.hasPrefix("guest") { seen.append(kind + ":" + (detail["picked"] ?? detail["start"] ?? detail["end"] ?? "")) } }
+    m.setBase("idle",now:0); _ = gsShow(m,1); m.setWorkStatus("working",activeTaskCount:1,now:10); m.setBase("round_ended",now:100)
+    _ = gsShow(m,106); _ = gsShow(m,111)
+    return seen == ["guest:true", "guest_visit:true", "guest_visit:completed"]
+}
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

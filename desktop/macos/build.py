@@ -20,6 +20,7 @@ def main():
     p.add_argument('--break-ice',type=Path,help='Exact 596px ice_break-v1 package: the break after work in summer, chosen by chance over the tea')
     p.add_argument('--break-potato',type=Path,help='Exact 596px potato_break-v1 package: the break after work in autumn, chosen by chance over the tea')
     p.add_argument('--orbs',type=Path,help='Exact 596px yinyang_orbs-v1 overlay: two orbs that float beside her while four or more tasks run')
+    p.add_argument('--guest',type=Path,help='Exact 596px marisa_flyby-v1 overlay: Marisa flies past on her broom during the break after work')
     p.add_argument('--break-sake',type=Path,help='Exact 596px sake_break-v1 package: the evening drink after work from seven until midnight, chosen by chance')
     p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v2 pose table')
     p.add_argument('--droop',type=Path,help='Exact 1254px standing droop-v2 pose table shown once when the observed work fails')
@@ -365,6 +366,21 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(orbs/record['file'])==record['sha256']
         assert obm['frames'][0]['sha256']==obm['base']['sha256']==obm['frames'][-1]['sha256']
+    if a.guest:
+        guest=a.guest.resolve()
+        assert guest not in app.parents and app not in guest.parents
+        assert sha(guest/'source.json')=='89f0ea68f1520d9f1cbfb825bc7dcab304087bdf5073380ddf5784500bda04c0', 'Unpinned guest manifest'
+        gm=json.loads((guest/'source.json').read_text())
+        assert gm['exact_frame_source_version']==1 and gm['character']=='reimu'
+        assert gm['state_set']=='guests' and gm['state']=='marisa_flyby'
+        assert gm['canvas']=={'width':596,'height':596}
+        assert gm['playback']=={'fps':10,'frame_count':43,'loop':True}
+        assert gm['base']['file']=='base.png'
+        assert len(gm['frames'])==43 and sha(guest/'base.png')==gm['base']['sha256']
+        for i,record in enumerate(gm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(guest/record['file'])==record['sha256']
+        assert gm['frames'][0]['sha256']==gm['base']['sha256']==gm['frames'][-1]['sha256']
     if a.break_potato:
         sb_potato=a.break_potato.resolve()
         assert sb_potato not in app.parents and app not in sb_potato.parents
@@ -445,7 +461,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.39','41') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.40','42') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -516,6 +532,9 @@ def main():
     if a.break_potato:
         shutil.copytree(a.break_potato,resources/'BreakPotato',copy_function=shutil.copyfile)
         info.update(PetBreakPotatoBaseSHA256=sha(resources/'BreakPotato/base.png'),PetBreakPotatoManifestSHA256=sha(resources/'BreakPotato/source.json'))
+    if a.guest:
+        shutil.copytree(a.guest,resources/'Guest',copy_function=shutil.copyfile)
+        info.update(PetGuestBaseSHA256=sha(resources/'Guest/base.png'),PetGuestManifestSHA256=sha(resources/'Guest/source.json'))
     if a.orbs:
         shutil.copytree(a.orbs,resources/'Orbs',copy_function=shutil.copyfile)
         info.update(PetOrbsBaseSHA256=sha(resources/'Orbs/base.png'),PetOrbsManifestSHA256=sha(resources/'Orbs/source.json'))
