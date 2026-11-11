@@ -2393,11 +2393,12 @@
           "note": "Fifth item of the list (\"\u6309\u987a\u5e8f\u5168\u505a\u6389\u5427\" on 2026-11-12). The evening hours, how the single roll is shared between the sake, the season's break and the tea, the lines, and why an interrupted round now counts as a setback are written down."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-evening-sake.md"
+            "docs/decisions/2026-11-12-reimu-evening-sake.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/4fd0277de25d07adff4b8cdf5d419a4c62098fb0"
           ],
-          "note": "sake_break-v1 (with the approval record), the evening roll and the interruption rule are in the working tree, to be committed with this release."
+          "note": "sake_break-v1 (with the approval record), the evening roll and the interruption rule are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2416,14 +2417,18 @@
         "consumer": {
           "status": "in_progress",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-evening-sake.md"
+            "docs/decisions/2026-11-12-reimu-evening-sake.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/4fd0277de25d07adff4b8cdf5d419a4c62098fb0"
           ],
           "note": "Installed as 1.38/build 40, identical to the build; every asset reason is none and the launch is logged. Still to be seen: the sake on screen, which can only happen when a round ends after 19:00."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-evening-sake.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/4fd0277de25d07adff4b8cdf5d419a4c62098fb0"
+          ],
+          "note": "The commit is on origin/main. The maintainer said on 2026-11-12 that commits and pushes after an approved install need no asking."
         }
       }
     }

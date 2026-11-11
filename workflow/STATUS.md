@@ -13,7 +13,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-DIALOGUE-ACTIONS-001` · Event remarks, a deeper click ladder and eyelid beats from Reimu's persona | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SCENE-REACTIONS-001` |
 | `REIMU-EATING-KEYFRAMES-INTAKE-001` · Author hand and mouth eating keyframes for the work tiers | animation-delivery | **complete** | specification, implementation, technical, visual | `REIMU-TIER-FACE-LOOPS-RUNTIME-001` |
 | `REIMU-EATING-KEYFRAMES-RUNTIME-001` · Play the eating keyframe loops in the native pet (all five work tiers) | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-EATING-KEYFRAMES-INTAKE-001`, `REIMU-TIER-FACE-LOOPS-RUNTIME-001` |
-| `REIMU-EVENING-SAKE-001` · An evening drink of sake as a break after work, and interruptions counted as setbacks for the talismans | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-REBATTLE-FLIGHT-001` |
+| `REIMU-EVENING-SAKE-001` · An evening drink of sake as a break after work, and interruptions counted as setbacks for the talismans | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-REBATTLE-FLIGHT-001` |
 | `REIMU-FAILURE-DROOP-001` · Hanging her head and sighing once when the observed work fails | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STANDING-YAWN-001` |
 | `REIMU-GOHEI-FLOAT-SWEEP-001` · Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-FAILURE-DROOP-001`, `REIMU-NIGHT-SLEEP-001` |
 | `REIMU-INBETWEENS-BREATH-001` · In-between poses for four actions, a breathing pose for sleep, and README media | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001`, `REIMU-NIGHT-SLEEP-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
@@ -121,16 +121,16 @@ Derived stage: **complete**.
 <a id="reimu-evening-sake-001"></a>
 ## `REIMU-EVENING-SAKE-001` · An evening drink of sake as a break after work, and interruptions counted as setbacks for the talismans
 
-Derived stage: **implementation**.
+Derived stage: **consumer integration**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
 | specification | yes | `ready` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | Fifth item of the list ("按顺序全做掉吧" on 2026-11-12). The evening hours, how the single roll is shared between the sake, the season's break and the tea, the lines, and why an interrupted round now counts as a setback are written down. |
-| implementation | yes | `in_progress` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | sake_break-v1 (with the approval record), the evening roll and the interruption rule are in the working tree, to be committed with this release. |
+| implementation | yes | `ready` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/4fd0277de25d07adff4b8cdf5d419a4c62098fb0) | sake_break-v1 (with the approval record), the evening roll and the interruption rule are in the published commit. |
 | technical | yes | `passed` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | Harness 0.8.0 validation and pixel gates for the three poses, 444 behavior checks, 61 native checks, 23 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.38/build 40 bundle. |
 | visual | yes | `approved` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | With three review images delivered and told the known limits, the maintainer replied "可以，安装" on 2026-11-12. The images were offline composites. |
-| consumer | yes | `in_progress` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | Installed as 1.38/build 40, identical to the build; every asset reason is none and the launch is logged. Still to be seen: the sake on screen, which can only happen when a round ends after 19:00. |
-| publication | yes | `unpublished` | — | Not committed. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/4fd0277de25d07adff4b8cdf5d419a4c62098fb0) | Installed as 1.38/build 40, identical to the build; every asset reason is none and the launch is logged. Still to be seen: the sake on screen, which can only happen when a round ends after 19:00. |
+| publication | yes | `published` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/4fd0277de25d07adff4b8cdf5d419a4c62098fb0) | The commit is on origin/main. The maintainer said on 2026-11-12 that commits and pushes after an approved install need no asking. |
 
 <a id="reimu-failure-droop-001"></a>
 ## `REIMU-FAILURE-DROOP-001` · Hanging her head and sighing once when the observed work fails

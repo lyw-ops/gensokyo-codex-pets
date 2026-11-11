@@ -64,3 +64,4 @@
 `break` 掷了两次（0.265、0.205，都是烤红薯），计数到 7，伸懒腰一次，03:21 再次 `night_sleep`，03:31 被开工叫醒。
 没有 `rebattle`（没有失败也没有打断）、没有 `flight`（没人选「回到右下角」）、没有 `fortune`（没人点她）——这三样在真实应用里都还没出现过。
 
+发布：安装后直接提交。提交 [4fd0277de25d07adff4b8cdf5d419a4c62098fb0](https://github.com/lyw-ops/gensokyo-codex-pets/commit/4fd0277de25d07adff4b8cdf5d419a4c62098fb0) 已推送到 origin/main；没有打标签。
