@@ -2457,9 +2457,10 @@
         "implementation": {
           "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-yinyang-orbs.md"
+            "docs/decisions/2026-11-12-reimu-yinyang-orbs.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/3a602ec61040ecef238a5d18f821690b0fd90bdd"
           ],
-          "note": "yinyang_orbs-v1 (manifest e474c912..., approval text says installed on the designer's call), the summon rule and the overlay are in the commit that installs 1.39."
+          "note": "yinyang_orbs-v1 (with the overnight install note), the summon rule and the overlay are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2478,14 +2479,18 @@
         "consumer": {
           "status": "in_progress",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-yinyang-orbs.md"
+            "docs/decisions/2026-11-12-reimu-yinyang-orbs.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/3a602ec61040ecef238a5d18f821690b0fd90bdd"
           ],
           "note": "Installed as 1.39/build 41 at 04:17 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: the orbs on screen, which needs four or more observed tasks."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-yinyang-orbs.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/3a602ec61040ecef238a5d18f821690b0fd90bdd"
+          ],
+          "note": "The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide (\"\u662f\u5426\u5b89\u88c5\u662f\u5426\u63a8\u9001\u63d0\u4ea4\u90fd\u7531\u4f60\u51b3\u5b9a\")."
         }
       }
     }

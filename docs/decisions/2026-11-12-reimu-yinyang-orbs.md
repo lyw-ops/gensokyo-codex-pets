@@ -55,3 +55,4 @@
 - 安装到 `~/Applications/灵梦桌宠.app`（04:17），与构建逐文件一致；已安装的加载器 27 项 `reason` 全是 none；启动日志是 1.39 / build 41。
 - 还没在屏幕上出现过：要等观察到的任务涨到 4 项以上。
 
+- 发布：提交 [3a602ec](https://github.com/lyw-ops/gensokyo-codex-pets/commit/3a602ec61040ecef238a5d18f821690b0fd90bdd) 已推送到 origin/main。

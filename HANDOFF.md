@@ -12,7 +12,7 @@
 - **视觉待用户确认**；屏幕上还没出现过（要 4 项以上任务）。
 - **清单余下的顺序**：来客（魔理沙）→ 统一的随机触发逻辑。
 
-记录见 `docs/decisions/2026-11-12-reimu-yinyang-orbs.md`。
+已发布 `3a602ec`。记录见 `docs/decisions/2026-11-12-reimu-yinyang-orbs.md`。
 
 
 ## 2026-11-12 1.38 / build 40：晚酌，被打断也算受挫
