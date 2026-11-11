@@ -2146,11 +2146,12 @@
           "note": "Found on 2026-11-11 while checking the 1.33 install against the behavior log: a Codex session stuck in 'working' turned every finished round into 'unknown'. The cause, the three rule changes and what they give up are written down."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md"
+            "docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/1247e04bf33bf9f4a39584529b4e719625667515"
           ],
-          "note": "The merge rule in WorkStatus.swift and observer.py and the behavior model's handling of 'unknown' after the break are in the working tree, not committed."
+          "note": "The merge rule in WorkStatus.swift and observer.py and the behavior model's handling of 'unknown' after the break are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2167,14 +2168,18 @@
         "consumer": {
           "status": "verified",
           "evidence": [
-            "docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md"
+            "docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/1247e04bf33bf9f4a39584529b4e719625667515"
           ],
           "note": "Installed as 1.34/build 36. The next round ended as working -> round_ended with unknown 0, followed by the tea break, the tally and the delight in the behavior log; the maintainer answered \"\u51fa\u73b0\u4e86\" on 2026-11-11."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-silent-session-masks-round-end.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/1247e04bf33bf9f4a39584529b4e719625667515"
+          ],
+          "note": "The commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag was asked for; the last tag is v1.30."
         }
       }
     }
