@@ -75,6 +75,7 @@ enum PetAction: String, CaseIterable {
     case tableSlouch = "idle_table_slouch"
     case sleepPreview = "sleep_table_preview"
     case sleepChainPreview = "sleep_chain_preview"
+    case nightSleep = "night_sleep", nightWake = "night_wake"
 
     /// Frame numbers index the packaged clip that the action's artwork names.
     /// Standing 96-100 are the approved eyelid poses; eating 4-7 are the chew pulse and
@@ -83,7 +84,20 @@ enum PetAction: String, CaseIterable {
     static let sleepPreviewFrames = Array(repeating:1,count:5) + Array(repeating:2,count:5)
         + Array(repeating:3,count:5) + Array(repeating:0,count:5) + Array(repeating:3,count:3)
         + Array(repeating:0,count:22) + Array(repeating:3,count:5) + Array(repeating:1,count:10)
+    /// Seconds the falling-asleep poses take before the sleep drawing is simply held.
+    static let sleepSettles = 4.8
     static let production: [PetAction: ActionSpec] = [
+        // Night sleep at the low table. Frames index the sleep clip's pose table (0 asleep,
+        // 1 awake, 2 yawning, 3 drowsy). She sits down awake, yawns, droops, nods off once and
+        // then sleeps until something wakes her; the last table entry is held for as long as it takes.
+        .nightSleep: ActionSpec(duration: nil, priority: 20, artwork: .sleeping,
+                                frames: .table(Array(repeating: 1, count: 5) + Array(repeating: 2, count: 6)
+                                               + Array(repeating: 3, count: 6) + [0, 0, 0, 3, 3, 3, 3, 0], fps: 5)),
+        // Waking: drowsy, a yawn, eyes open — then the base takes over and she stands up.
+        // It outranks every click reaction, so a second click cannot cut it short.
+        .nightWake: ActionSpec(duration: 2.4, priority: 75, artwork: .sleeping,
+                               frames: .table(Array(repeating: 3, count: 3) + Array(repeating: 2, count: 5)
+                                              + Array(repeating: 1, count: 4), fps: 5)),
         .sleepChainPreview: ActionSpec(duration: 12, priority: 20, artwork: .sleeping,
                                        frames: .table(sleepPreviewFrames,fps:5)),
         .sleepPreview: ActionSpec(duration: 60, priority: 20, artwork: .sleeping, frames: .still(0)),
@@ -213,6 +227,11 @@ enum PetLines {
     static let feed = ["供品我收下了", "多谢款待", "下次带点茶来", "香火钱也欢迎"]
     /// Clicked after standing undisturbed for a long while: she had dozed off on her feet.
     static let yawn = ["哈啊…嗯？", "呼啊…有事？", "嗯…睡着了"]
+    /// Said as she settles at the table for the night, when a click wakes her, and at daybreak.
+    static let nightDoze = ["困了…睡会儿", "夜深了…呼啊", "今天就到这…"]
+    static let nightWake = ["嗯…谁啊", "唔…赛钱呢？", "…再睡五分钟"]
+    static let morningWake = ["呼啊…天亮了"]
+    static let asleep = "Zzz…"
 
     /// What she says when the observed work really changes. A finished round is never
     /// called a success: the observer only knows that it ended.
@@ -262,7 +281,7 @@ enum PetLines {
         let clocks = (0..<24).map { PetClock(hour: $0, month: 1 + $0 % 12, day: 15) }
             + [PetClock(hour: 9, month: 1, day: 1)]
         return [notice, poke, stare, annoyed].flatMap { $0.values.joined() } + annoyedEating
-            + drag + landing + feed + yawn + events.values.joined()
+            + drag + landing + feed + yawn + nightDoze + nightWake + morningWake + [asleep] + events.values.joined()
             + clocks.flatMap { [hourLine($0), seasonLine($0), greeting($0)] }
     }
 
@@ -369,6 +388,13 @@ final class PetBehavior {
     private var yawnVisible = false
     /// Undisturbed standing time after which a click finds her dozing.
     static let dozeAfter = 1200.0
+    /// Late at night, with nothing to do and nobody touching her for this long, she goes to sleep.
+    static let sleepAfter = 1200.0
+    /// Observed states in which nothing is happening, so sleeping is fair.
+    static let quietStates: Set<String> = ["idle", "round_ended", "disconnected"]
+    private var sleepLine: String?
+    /// True while she is falling asleep, asleep, or waking up at the low table.
+    var isSleeping: Bool { action == .nightSleep || action == .nightWake }
     /// When the observed work fails she hangs her head and sighs once, then stands again.
     /// Frames index the droop clip's pose table (0 standing, 1 head sinking, 2 head down with a sigh).
     static let droopPlan = FramePlan.table([0, 1, 1, 1] + Array(repeating: 2, count: 16) + [1, 1, 1, 1, 0], fps: 10)
@@ -555,6 +581,8 @@ final class PetBehavior {
         if state == "failed" || (autonomousEpisodeActive && state != "idle") {
             finishAction(now: now, reason: state == "failed" ? "failed" : "left_idle")
         }
+        // Real work wakes her at once; no waking animation stands between the user and the state.
+        if isSleeping && !PetBehavior.quietStates.contains(state) { finishAction(now: now, reason: "work_woke") }
         pendingFoodTier = nil
         pendingTierBoundary = .infinity
         if state == "working" {
@@ -625,6 +653,26 @@ final class PetBehavior {
         return true
     }
 
+    private func wake(now: Double, line: String?) {
+        if start(.nightWake, now: now) { reactionLine = line; remark = nil }
+    }
+
+    /// Falling asleep, daybreak, and the switch being turned off. Called once per presentation.
+    private func updateNightSleep(now: Double, allowed: Bool) {
+        if isSleeping {
+            if !allowed { finishAction(now: now, reason: "sleep_unavailable"); return }
+            if action == .nightSleep, let clock = clock?(), !clock.isSleepy {
+                wake(now: now, line: remarksEnabled ? PetLines.morningWake[nextTurn("morning_wake") % PetLines.morningWake.count] : nil)
+            }
+            return
+        }
+        guard allowed, action == nil, !dragging, PetBehavior.quietStates.contains(base),
+              now - quietStarted >= PetBehavior.sleepAfter, let clock = clock?(), clock.isSleepy,
+              start(.nightSleep, now: now) else { return }
+        sleepLine = PetLines.nightDoze[nextTurn("night_doze") % PetLines.nightDoze.count]
+        trace("night_sleep", ["hour": String(clock.hour), "base": base])
+    }
+
     func previewSleepChain(now: Double) {
         resetQuiet(now: now)
         _ = start(.sleepChainPreview, now: now)
@@ -646,6 +694,12 @@ final class PetBehavior {
         resetQuiet(now: now)
         guard !dragging, base != "failed", now >= clickBlockedUntil else { return }
         if let current = action, spec(current).locked { return }
+        if isSleeping {
+            // A click wakes her; while she is already getting up it changes nothing.
+            clickCount = 0
+            if action == .nightSleep { wake(now: now, line: PetLines.nightWake[nextTurn("night_wake") % PetLines.nightWake.count]) }
+            return
+        }
         clickCount = now - lastClick <= 0.5 ? min(4, clickCount + 1) : 1
         lastClick = now
         let next: PetAction = clickCount >= 4 ? .annoyed : clickCount == 3 ? .stare
@@ -753,7 +807,8 @@ final class PetBehavior {
     func presentation(now: Double, motionAllowed: Bool = true, mealsAllowed: Bool = true,
                       slouchAllowed: Bool = true, availableWorkTiers: Set<Int> = [2],
                       teaAllowed: Bool = false, yawnAllowed: Bool = false,
-                      waitSlouchAllowed: Bool = false, droopAllowed: Bool = false) -> PetPresentation {
+                      waitSlouchAllowed: Bool = false, droopAllowed: Bool = false,
+                      nightSleepAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
         visibleWorkTiers = availableWorkTiers
         teaVisible = teaAllowed
@@ -775,6 +830,7 @@ final class PetBehavior {
             finishAction(now: now, reason: "slouch_unavailable")
         }
         commitPendingWorkTierIfReady(now: now)
+        updateNightSleep(now: now, allowed: nightSleepAllowed)
         // Only observed idle is eligible. No catch-up attempts after a delayed tick.
         if enabled && idleAutonomy && base == "idle" && action == nil && !dragging && now >= nextMealAttempt {
             attemptAutonomy(now: now, slouchAllowed: slouchAllowed)
@@ -795,6 +851,21 @@ final class PetBehavior {
         if let current = action {
             let plan = spec(current)
             let caption = reactionLine ?? (plan.caption.isEmpty ? words : plan.caption)
+            // Night sleep keeps the low table on screen even under reduced motion: the pose is a
+            // state, not an animation. Only the falling-asleep and waking poses are skipped then.
+            if current == .nightSleep || current == .nightWake {
+                let elapsed = max(0, now - actionStarted), asleep = current == .nightSleep
+                var text = reactionLine ?? ""
+                if asleep {
+                    let settled = PetAction.sleepSettles
+                    text = !remarksEnabled ? "" : (elapsed < 2.2 ? (sleepLine ?? "")
+                        : (elapsed >= settled && elapsed < settled + 4 ? PetLines.asleep : ""))
+                }
+                return PetPresentation(node: current.rawValue,
+                                       frame: motionAllowed ? plan.frames.index(at: elapsed) : (asleep ? 0 : 1),
+                                       caption: text, wantsAnimation: !asleep || (motionAllowed && elapsed < PetAction.sleepSettles + 4.2),
+                                       artwork: .sleeping)
+            }
             // A light reaction while she is eating at work keeps the bowl on screen: the words
             // answer the click, and her meal loop simply carries on underneath them.
             if [.notice, .poke, .stare].contains(current), base == "working", let held = reactionScene.heldArtwork,

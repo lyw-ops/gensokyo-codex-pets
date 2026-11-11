@@ -1,0 +1,62 @@
+{
+  "approval": {
+    "motion": "approved by the maintainer on 2026-11-11 (\"可以，安装\") from a review GIF composited offline on the native placement and timing, with the rules and the two designer choices (on by default, sleeps under reduced motion) listed; not yet seen running in the app at approval time",
+    "sleep_pose": "selected by the maintainer and its native size and placement confirmed on 2026-09-17 (\"合适，接着做\")",
+    "transition_poses": "awake, yawn and drowsy were made on 2026-09-17; first shown to the maintainer in the 2026-11-11 review GIF, which was approved as a whole"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "b05094adf0232c544f741408b7d6e969e49a6ea2c98fd60afa49244e96ecdb5a"
+  },
+  "canvas": {
+    "height": 1254,
+    "width": 1254
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 200,
+      "file": "base.png",
+      "sha256": "b05094adf0232c544f741408b7d6e969e49a6ea2c98fd60afa49244e96ecdb5a"
+    },
+    {
+      "duration_ms": 200,
+      "file": "poses/awake.png",
+      "sha256": "cab84ed0273585e87ed1034f323e006db34166474c12c5015d82e3baceb4b690"
+    },
+    {
+      "duration_ms": 200,
+      "file": "poses/yawn.png",
+      "sha256": "3ee57b4092ed858d70c63ce1eaa59b6e05e18af480a72a91bc0786438f49cc52"
+    },
+    {
+      "duration_ms": 200,
+      "file": "poses/drowsy.png",
+      "sha256": "73e30a78b41bb75c98e14d6f3aefbf1ce276de239bb9d3df4bed14c02860992e"
+    },
+    {
+      "duration_ms": 200,
+      "file": "base.png",
+      "sha256": "b05094adf0232c544f741408b7d6e969e49a6ea2c98fd60afa49244e96ecdb5a"
+    }
+  ],
+  "motion": {
+    "description": "a pose table at the low table: 0 asleep on her arms, 1 awake, 2 yawning, 3 drowsy, 4 asleep; the runtime picks poses by index to fall asleep (awake, yawn, drowsy, a nod, asleep) and to wake (drowsy, yawn, awake)",
+    "static": [
+      "from y 720 down every pose is the selected sleep drawing, so the table and the tatami do not move; y 690-719 is a 30 px blend"
+    ]
+  },
+  "playback": {
+    "fps": 5,
+    "frame_count": 5,
+    "loop": true
+  },
+  "provenance": {
+    "drawing_origin": "the selected sleep drawing, and three image-model keyframes made from it with the built-in image generator on 2026-09-17",
+    "harness_build": "build/sleep-chain-stable-v2 (2026-09-17), repackaged by build/reimu-night-sleep-v1",
+    "pixel_policy": "no pixel was changed for this package; the files are byte-identical to the September native preview package"
+  },
+  "state": "relay",
+  "state_set": "night_sleep"
+}

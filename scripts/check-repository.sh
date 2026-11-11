@@ -115,6 +115,13 @@ required_files=(
   desktop/macos/test_yawn.py
   desktop/macos/test_poof.py
   desktop/macos/test_droop.py
+  desktop/macos/test_night_sleep.py
+  pets/reimu/animations/sleep/sources/night_sleep-v1/source.json
+  pets/reimu/animations/sleep/sources/night_sleep-v1/README.md
+  pets/reimu/animations/sleep/sources/night_sleep-v1/base.png
+  pets/reimu/animations/sleep/sources/night_sleep-v1/poses/awake.png
+  pets/reimu/animations/sleep/sources/night_sleep-v1/poses/yawn.png
+  pets/reimu/animations/sleep/sources/night_sleep-v1/poses/drowsy.png
   pets/reimu/animations/standing/sources/droop-v1/source.json
   pets/reimu/animations/standing/sources/droop-v1/README.md
   pets/reimu/animations/standing/sources/droop-v1/base.png
@@ -428,6 +435,26 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"droop frame {index} digest mismatch")
 if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 3:
     raise SystemExit("droop does not start and end on the approved standing still with two distinct poses between")
+
+# The night sleep: the selected sleep drawing and its three transition poses, as five pose slots.
+root = Path("pets/reimu/animations/sleep/sources/night_sleep-v1")
+manifest = json.loads((root / "source.json").read_text())
+selected = "b05094adf0232c544f741408b7d6e969e49a6ea2c98fd60afa49244e96ecdb5a"
+if manifest.get("state_set") != "night_sleep" or manifest.get("state") != "relay":
+    raise SystemExit("night sleep identity mismatch")
+if manifest.get("playback") != {"fps": 5, "frame_count": 5, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
+    raise SystemExit("night sleep playback or canvas mismatch")
+if manifest["base"] != {"file": "base.png", "sha256": selected} or sha(root / "base.png") != selected:
+    raise SystemExit("night sleep base is not the selected sleep drawing")
+slots = ["base.png", "poses/awake.png", "poses/yawn.png", "poses/drowsy.png", "base.png"]
+frames = manifest.get("frames", [])
+if [frame["file"] for frame in frames] != slots or any(frame["duration_ms"] != 200 for frame in frames):
+    raise SystemExit("night sleep pose slots mismatch")
+for frame in frames:
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"night sleep {frame['file']} digest mismatch")
+if len({frame["sha256"] for frame in frames}) != 4:
+    raise SystemExit("night sleep needs four distinct drawings")
 
 # The display-bridge smoke: four digest-pinned drawings, labelled as a display bridge.
 root = Path("pets/reimu/effects/poof-v1")

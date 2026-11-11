@@ -1,5 +1,18 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 1.26 / build 28：夜里伏桌睡
+
+用户说「做」，看过对照动图后回复「可以，安装」。随 1.26 / build 28 安装。
+
+- 资源包 `pets/reimu/animations/sleep/sources/night_sleep-v1/`：9 月选定的睡姿 `base.png` 和三张过渡姿态 `poses/{awake,yawn,drowsy}.png`，与 9 月的预览包逐字节相同；五个姿态槽（睡、睁眼、哈欠、困倦、睡）。
+- `PetAction.nightSleep`（不限时）和 `nightWake`（2.4 秒）；`presentation(nightSleepAllowed:)`。入睡：23–7 点，状态为 `idle` / `round_ended` / `disconnected`，安静满 20 分钟。
+  醒来：点击和天亮走醒来姿态；开工、等确认、出错、拖动、喂食、暂停、关掉开关都是立刻离开。减弱动态下照样入睡，只是不播中间姿态。
+- 宿主：`PetNightSleep` 构建标记、菜单「深夜没人理就趴桌睡」（偏好键 `noNightSleep`，默认开）、`build.py --night-sleep`（替代只能预览的 `--sleep`）、`test_night_sleep.py`、仓库门禁。
+- `build.py` 钉的是带确认记录的清单（`6547c4b4…`）。`--night-sleep` 可选，缺失时行为与 1.25 相同。
+- 行为 334 项、原生 46 项、夜间睡眠 4 项及其余检查、仓库门禁在安装的这份构建上通过。回退包：Harness `build/reimu-1.26-install-20261111/rollback-1.25-build27.zip`。
+记录见 Harness `docs/decisions/2026-11-11-reimu-night-sleep.md`。
+
+
 ## 2026-11-11 1.25 / build 27：出错时垂头叹气
 
 用户说「画」，看过对照动图后回复「可以，安装」。随 1.25 / build 27 安装；用户随后回复「提交并推送」，代码和资源包在提交 `46e5799`。

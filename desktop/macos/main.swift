@@ -3,6 +3,9 @@ import CryptoKit
 
 let appID = Bundle.main.bundleIdentifier ?? "local.reimu.onigiri.desktop"
 let sleepChainPreview = Bundle.main.object(forInfoDictionaryKey:"PetSleepChainPreview") as? Bool ?? false
+/// The production night sleep: the same five pose slots as the chain preview, picked by the behavior model.
+let nightSleepBuild = Bundle.main.object(forInfoDictionaryKey:"PetNightSleep") as? Bool ?? false
+let sleepPoseTable = sleepChainPreview || nightSleepBuild
 let previewBuild = Bundle.main.object(forInfoDictionaryKey: "PetPreviewBuild") as? Bool ?? false
 
 struct FrameRecord: Decodable { let file: String; let duration_ms: Int; let sha256: String }
@@ -259,12 +262,12 @@ struct ClipSpec {
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetSleepManifestSHA256") == nil ? [] : [
         ClipSpec(artwork:.sleeping,directory:"Sleep",option:"--sleep-root",
-                 side:1254,frameCount:sleepChainPreview ? 5 : 1,fps:sleepChainPreview ? 5 : 1,
-                 stateSet:sleepChainPreview ? "sleep_chain_panel_v2" : "sleep_table_selected_v1",
-                 state:sleepChainPreview ? "timing_preview" : "static_preview",
+                 side:1254,frameCount:sleepPoseTable ? 5 : 1,fps:sleepPoseTable ? 5 : 1,
+                 stateSet:nightSleepBuild ? "night_sleep" : (sleepChainPreview ? "sleep_chain_panel_v2" : "sleep_table_selected_v1"),
+                 state:nightSleepBuild ? "relay" : (sleepChainPreview ? "timing_preview" : "static_preview"),
                  baseKey:"PetSleepBaseSHA256",manifestKey:"PetSleepManifestSHA256",
                  placement:.supportAligned(scale:0.8482811774958408,xFraction:0.0751829509829442),
-                 supportEdge:1207.0/1254,frameFile:{i in sleepChainPreview ? ["base.png","poses/awake.png","poses/yawn.png","poses/drowsy.png","base.png"][i] : "base.png"})
+                 supportEdge:1207.0/1254,frameFile:{i in sleepPoseTable ? ["base.png","poses/awake.png","poses/yawn.png","poses/drowsy.png","base.png"][i] : "base.png"})
     ])
 
 
@@ -481,6 +484,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var teaAvailable: Bool { clips.contains(.teaBreak) && clips.isVerified(.teaBreak) }
     /// Without the yawn drawings a sleepy click is answered with the ordinary blink.
     var yawnAvailable: Bool { clips.contains(.yawn) && clips.isVerified(.yawn) }
+    /// Night sleep needs its packaged poses; the menu switch and a pause both keep her standing.
+    var nightSleepAvailable: Bool { nightSleepBuild && clips.contains(.sleeping) && clips.isVerified(.sleeping) }
+    var nightSleepEnabled: Bool { !preferences.bool(forKey: "noNightSleep") }
+    var nightSleepAllowed: Bool { nightSleepAvailable && nightSleepEnabled && !paused && !suspended }
     /// Without the droop drawings a failure keeps the eyelid wince on the standing pose.
     var droopAvailable: Bool { clips.contains(.droop) && clips.isVerified(.droop) }
     /// The approved slouch loop, also shown while the observed work waits for the user.
@@ -701,7 +708,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -728,7 +735,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             } else { bridgeStarted = nil; bridgeFrom = nil }
         }
         view.image = shown; view.overlay = puff
-        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? "伏桌睡姿预览" : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : "吃饭坐姿"))))))))))
+        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : "吃饭坐姿"))))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
         if playing && !output.wantsAnimation && bridgeStarted == nil {
             playing = false; timer?.invalidate(); timer = nil
@@ -757,7 +764,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -770,7 +777,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func makeMenu() -> NSMenu {
         let menu = NSMenu(); menu.delegate = self; menu.autoenablesItems = false
-        let headingText = displayedArtwork == .workEatingTier1 ? "灵梦 · 1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "灵梦 · 2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "灵梦 · 3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "灵梦 · 4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "灵梦 · 5项以上任务吃饭" : (displayedArtwork == .teaBreak ? "灵梦 · 收工喝茶" : (displayedArtwork == .slouch ? "灵梦 · 双手托腮" : "灵梦 · 常态站姿"))))))
+        let headingText = displayedArtwork == .workEatingTier1 ? "灵梦 · 1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "灵梦 · 2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "灵梦 · 3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "灵梦 · 4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "灵梦 · 5项以上任务吃饭" : (displayedArtwork == .teaBreak ? "灵梦 · 收工喝茶" : (displayedArtwork == .slouch ? "灵梦 · 双手托腮" : (displayedArtwork == .sleeping ? "灵梦 · 伏桌睡觉" : "灵梦 · 常态站姿")))))))
         let heading = item(headingText, nil); heading.isEnabled = false; menu.addItem(heading)
         if !qa {
             let current = item(workStatus.label,nil); current.isEnabled = false; menu.addItem(current)
@@ -856,6 +863,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
         }
         let idle = item("待机时偶尔吃饭和托腮", #selector(toggleIdleActivities)); idle.state = behavior.idleAutonomy ? .on : .off; menu.addItem(idle)
+        if nightSleepBuild {
+            let night = item("深夜没人理就趴桌睡", #selector(toggleNightSleep)); night.state = nightSleepEnabled && nightSleepAvailable ? .on : .off
+            night.isEnabled = nightSleepAvailable; night.toolTip = clips.contains(.sleeping) ? clips[.sleeping].fallback : nil; menu.addItem(night)
+        }
         let smoke = item("换姿势时冒一团烟", #selector(toggleBridge)); smoke.state = bridgeEnabled && bridgeAvailable ? .on : .off
         smoke.isEnabled = bridgeAvailable; menu.addItem(smoke)
         let remarks = item("工作状态变化时说一句", #selector(toggleRemarks)); remarks.state = behavior.remarksEnabled ? .on : .off; menu.addItem(remarks)
@@ -884,6 +895,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         behavior.idleAutonomy.toggle(); preferences.set(behavior.idleAutonomy, forKey: "idleActivities")
         log("gate",["gate":"idle_activities","value":behavior.idleAutonomy ? "true" : "false"])
         behavior.cancelTransient(now:now); syncPlayback()
+    }
+    @objc func toggleNightSleep() {
+        preferences.set(nightSleepEnabled, forKey: "noNightSleep")
+        log("gate",["gate":"night_sleep","value":nightSleepEnabled ? "true" : "false"])
+        syncPlayback()
     }
     @objc func toggleBridge() {
         preferences.set(bridgeEnabled, forKey: "noBridge")
@@ -1175,7 +1191,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
 
             if ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) {
                 let sleep=clips[.sleeping]
-                try require(sleep.fallback == nil && sleep.images.count == (sleepChainPreview ? 5 : 1),"睡姿素材失败")
+                try require(sleep.fallback == nil && sleep.images.count == (sleepPoseTable ? 5 : 1),"睡姿素材失败")
                 let m=PetBehavior(now:0); m.setBase("idle",now:0); m.previewSleep(now:1)
                 try require(image(for:m.presentation(now:2)) === sleep.images[0],"睡姿选帧失败")
                 try require(image(for:m.presentation(now:3,motionAllowed:false)) === sleep.images[0],"睡姿减弱动态失败")
@@ -1202,6 +1218,22 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                     checks.append("sleep preview chain native phase mapping, return and reduced motion")
                 }
                 checks.append("selected static sleep pose, reduced motion, expiry, hit mask and five-size support alignment")
+                if nightSleepBuild {
+                    let night=PetBehavior(now:0); night.clock = { PetClock(hour:1,month:11,day:11) }; night.idleAutonomy = false; night.setBase("idle",now:0)
+                    _ = night.presentation(now:0.1,nightSleepAllowed:true)
+                    let shown={ (t:Double,motion:Bool) in self.image(for:night.presentation(now:t,motionAllowed:motion,nightSleepAllowed:true)) }
+                    try require(shown(1199,true) === standing.images[0],"不到二十分钟就睡了")
+                    try require(shown(1200,true) === sleep.images[1] && shown(1201.5,true) === sleep.images[2] && shown(1202.6,true) === sleep.images[3],"入睡姿态顺序失败")
+                    try require(shown(1210,true) === sleep.images[0] && shown(5000,true) === sleep.images[0],"没有保持睡姿")
+                    night.click(now:5001)
+                    try require(shown(5001.2,true) === sleep.images[3] && shown(5002.9,true) === sleep.images[1],"点击没有叫醒她")
+                    try require(shown(5003.5,true) === standing.images[0],"醒来后没有站起来")
+                    _ = shown(5010,false)
+                    try require(shown(6211,false) === sleep.images[0],"减弱动态下没有直接显示睡姿")
+                    night.setBase("working",now:6300)
+                    try require(night.presentation(now:6300.1,nightSleepAllowed:true).artwork != .sleeping,"开工没有叫醒她")
+                    checks.append("night sleep native pose order, hold, click wake, reduced motion and work wake")
+                }
             }
             let autonomous=PetBehavior(now:0,randomUnit:{0}); autonomous.setBase("idle",now:0)
             try require(image(for:autonomous.presentation(now:60)) === clip.images[0] &&
@@ -1432,7 +1464,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .yawn || spec.artwork == .droop {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .yawn || spec.artwork == .droop || (nightSleepBuild && spec.artwork == .sleeping) {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)

@@ -22,6 +22,7 @@ def main():
     p.add_argument('--slouch',type=Path,help='Reviewed optional double-cheek package')
     p.add_argument('--sleep',type=Path,help='Selected static sleep package, preview only')
     p.add_argument('--sleep-chain',action='store_true',help='Use five-pose compressed preview with --sleep; never production')
+    p.add_argument('--night-sleep',type=Path,help='night_sleep-v1 pose table: she sleeps at the low table late at night')
     p.add_argument('--preview',action='store_true',help='Separate preview app identity and preferences; never replaces the installed app')
     a=p.parse_args();source=a.source.resolve();app=a.out.resolve()
     assert not app.exists(), 'Refuse to overwrite a built app'
@@ -181,6 +182,21 @@ def main():
             assert record['duration_ms']==50 and sha(a.slouch/record['file'])==record['sha256']
         assert sm['base']['file']=='base.png' and sha(a.slouch/'base.png')==sm['base']['sha256']
     assert not a.sleep_chain or a.sleep, '--sleep-chain requires --sleep'
+    assert not (a.sleep and a.night_sleep), '--night-sleep replaces the preview-only --sleep'
+    if a.night_sleep:
+        night=a.night_sleep.resolve()
+        assert night not in app.parents and app not in night.parents
+        assert sha(night/'source.json')=='6547c4b4f307dfe565749c0164e03da7eb46c57c4968e79d59c22b3be9a175ca', 'Unpinned night-sleep manifest'
+        sleep_sha='b05094adf0232c544f741408b7d6e969e49a6ea2c98fd60afa49244e96ecdb5a'
+        assert sha(night/'base.png')==sleep_sha, 'Not the user-selected sleep pose'
+        nm=json.loads((night/'source.json').read_text())
+        assert nm['exact_frame_source_version']==1 and nm['character']=='reimu'
+        assert nm['state_set']=='night_sleep' and nm['state']=='relay'
+        assert nm['canvas']=={'width':1254,'height':1254}
+        assert nm['playback']=={'fps':5,'frame_count':5,'loop':True}
+        assert nm['base']=={'file':'base.png','sha256':sleep_sha}
+        paths=['base.png','poses/awake.png','poses/yawn.png','poses/drowsy.png','base.png']
+        assert nm['frames']==[{'duration_ms':200,'file':f,'sha256':sha(night/f)} for f in paths]
     if a.sleep:
         assert a.preview, 'Sleep pose needs native visual review before production'
         assert a.sleep.resolve() not in app.parents and app not in a.sleep.resolve().parents
@@ -205,7 +221,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.25','27') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.26','28') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -250,6 +266,9 @@ def main():
     if a.slouch:
         shutil.copytree(a.slouch,resources/'Slouch',copy_function=shutil.copyfile)
         info.update(PetSlouchBaseSHA256=sha(resources/'Slouch/base.png'),PetSlouchManifestSHA256=sha(resources/'Slouch/source.json'))
+    if a.night_sleep:
+        shutil.copytree(a.night_sleep,resources/'Sleep',copy_function=shutil.copyfile)
+        info.update(PetNightSleep=True,PetSleepBaseSHA256=sha(resources/'Sleep/base.png'),PetSleepManifestSHA256=sha(resources/'Sleep/source.json'))
     if a.sleep:
         shutil.copytree(a.sleep,resources/'Sleep',copy_function=shutil.copyfile)
         info.update(PetSleepChainPreview=a.sleep_chain,PetSleepBaseSHA256=sha(resources/'Sleep/base.png'),PetSleepManifestSHA256=sha(resources/'Sleep/source.json'))

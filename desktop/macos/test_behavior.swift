@@ -934,5 +934,85 @@ check("a muted pet still droops") {
 check("the droop belongs to the standing family and never draws smoke") {
     PoseFamily(.droop) == .standing && !DisplayBridge.covers(from:shown("work_eating_task_2",.workEatingTier2),to:shown("failed",.droop))
 }
-print("Dialogue, remark, balloon, tea, yawn, bridge, waiting and droop checks passed; total \(checks.count)")
+// Night sleep: late at night, nothing to do and nobody touching her for twenty minutes.
+func nightModel(hour: Int = 1, _ trace: Trace? = nil) -> (PetBehavior, () -> Void) {
+    var h = hour
+    let m = PetBehavior(now:0); m.remarksEnabled = true; m.clock = { PetClock(hour:h,month:11,day:11) }; trace?.attach(m)
+    m.idleAutonomy = false   // the shipped default: idle is plain standing
+    m.setBase("idle",now:0); _ = m.presentation(now:0.1,nightSleepAllowed:true)
+    return (m, { h = 9 })
+}
+func nightShow(_ m: PetBehavior, _ t: Double, motion: Bool = true, allowed: Bool = true) -> PetPresentation {
+    m.presentation(now:t,motionAllowed:motion,nightSleepAllowed:allowed)
+}
+let (nsDozer, nsDawn) = nightModel()
+check("she stays standing until twenty quiet minutes have passed") { let p=nightShow(nsDozer,1199); return p.artwork == .standing && p.node == "idle_relaxed" }
+check("then she sits down awake, says she is sleepy, yawns and droops") {
+    let a=nightShow(nsDozer,1200), b=nightShow(nsDozer,1201.5), c=nightShow(nsDozer,1202.5)
+    return a.node == "night_sleep" && a.artwork == .sleeping && a.frame == 1 && a.caption == "困了…睡会儿" && a.wantsAnimation
+        && b.frame == 2 && c.frame == 3 && c.caption.isEmpty
+}
+check("she nods off once before she sleeps") { nightShow(nsDozer,1203.5).frame == 0 && nightShow(nsDozer,1204.1).frame == 3 && nightShow(nsDozer,1204.9).frame == 0 }
+check("asleep she shows Zzz for a few seconds, then nothing, and stops animating") {
+    let a=nightShow(nsDozer,1206), b=nightShow(nsDozer,1210)
+    return a.caption == "Zzz…" && a.balloon == .thought && a.wantsAnimation && b.frame == 0 && b.caption.isEmpty && !b.wantsAnimation
+}
+check("she sleeps for hours without a timer") { let p=nightShow(nsDozer,9000); return p.node == "night_sleep" && p.artwork == .sleeping && p.frame == 0 }
+nsDozer.click(now:9001)
+check("a click wakes her: drowsy, a yawn, eyes open, with a sleepy line") {
+    let a=nightShow(nsDozer,9001.1), b=nightShow(nsDozer,9002), c=nightShow(nsDozer,9003)
+    return a.node == "night_wake" && a.artwork == .sleeping && a.frame == 3 && a.caption == "嗯…谁啊" && b.frame == 2 && c.frame == 1
+}
+check("a second click while she is getting up changes nothing") { nsDozer.click(now:9002.2); return nightShow(nsDozer,9002.3).node == "night_wake" }
+check("then she stands, and the quiet time starts over") {
+    let p=nightShow(nsDozer,9003.5); return p.artwork == .standing && p.node == "idle_relaxed" && nightShow(nsDozer,9003.5+1199).artwork == .standing
+        && nightShow(nsDozer,9003.5+1201).artwork == .sleeping
+}
+check("daybreak wakes her with a morning line") {
+    nsDawn(); let p=nightShow(nsDozer,12000); return p.node == "night_wake" && p.caption == "呼啊…天亮了" && nightShow(nsDozer,12003).artwork == .standing
+}
+check("by day she nsNever goes to sleep") { nightShow(nsDozer,20000).artwork == .standing }
+let (nsWorker, _) = nightModel()
+_ = nightShow(nsWorker,1300)
+check("real work wakes her at once, straight to the work table") {
+    nsWorker.setWorkStatus("working",activeTaskCount:2,now:1400); let p=nightShow(nsWorker,1400.1); return p.artwork == .workEatingTier2 || p.node.hasPrefix("work_")
+}
+let (nsAsker, _) = nightModel(); _ = nightShow(nsAsker,1300); nsAsker.setBase("needs_input",now:1400)
+check("a question for the user wakes her too") { !nsAsker.isSleeping && nightShow(nsAsker,1400.1).node == "needs_input" }
+let (nsBroken, _) = nightModel(); _ = nightShow(nsBroken,1300); nsBroken.setBase("failed",now:1400)
+check("a failure wakes her") { !nsBroken.isSleeping && nightShow(nsBroken,1400.1).node == "failed" }
+let (nsSettled, _) = nightModel(); _ = nightShow(nsSettled,1300); nsSettled.setBase("disconnected",now:1400)
+check("Codex closing for the night does not wake her") { nsSettled.isSleeping && nightShow(nsSettled,1500).artwork == .sleeping }
+let (nsDragged, _) = nightModel(); _ = nightShow(nsDragged,1300); nsDragged.beginDrag(now:1400)
+check("dragging lifts her out of sleep at once") { !nsDragged.isSleeping && nightShow(nsDragged,1400.1).node == "drag_float" }
+let (nsFed, _) = nightModel(); _ = nightShow(nsFed,1300); nsFed.feed(now:1400)
+check("an offering wakes her to eat") { let p=nightShow(nsFed,1400.5); return !nsFed.isSleeping && p.artwork == .eating }
+let (nsOff, _) = nightModel(); _ = nightShow(nsOff,1300)
+check("turning the switch nsOff, or pausing, stands her up; without the switch she nsNever sleeps") {
+    let p=nightShow(nsOff,1400,allowed:false); let (nsNever, _) = nightModel()
+    return p.artwork == .standing && !nsOff.isSleeping && nsNever.presentation(now:5000).artwork == .standing
+}
+let (nsStill, _) = nightModel()
+check("reduced motion goes straight to the sleep pose and wakes without the poses in between") {
+    _ = nightShow(nsStill,5,motion:false)   // the switch to reduced motion itself restarts the quiet time
+    let a=nightShow(nsStill,1206,motion:false); nsStill.click(now:1300); let b=nightShow(nsStill,1300.5,motion:false)
+    return a.artwork == .sleeping && a.frame == 0 && !a.wantsAnimation && b.node == "night_wake" && b.frame == 1 && b.caption == "嗯…谁啊"
+}
+let (nsBusy, _) = nightModel(); nsBusy.setBase("working",now:10)
+check("she does not fall asleep while work is going on or waiting for an answer") {
+    let a=nightShow(nsBusy,5000).artwork; nsBusy.setBase("needs_input",now:5001); return a != .sleeping && nightShow(nsBusy,9000).artwork != .sleeping
+}
+let (nsPoked, _) = nightModel(); nsPoked.click(now:1000); _ = nightShow(nsPoked,1001)
+check("a click restarts the twenty minutes") { nightShow(nsPoked,1300).artwork == .standing && nightShow(nsPoked,2201).artwork == .sleeping }
+let (nsMute, _) = nightModel(); nsMute.remarksEnabled = false
+check("a muted pet sleeps without words") { nightShow(nsMute,1200).caption.isEmpty && nightShow(nsMute,1206).caption.isEmpty && nightShow(nsMute,1206).artwork == .sleeping }
+check("smoke covers standing to the sleep table and back, and nsNever a click reaction") {
+    DisplayBridge.covers(from:shown("idle_relaxed",.standing),to:shown("night_sleep",.sleeping)) &&
+    DisplayBridge.covers(from:shown("night_wake",.sleeping),to:shown("idle_relaxed",.standing)) &&
+    !DisplayBridge.covers(from:shown("night_sleep",.sleeping),to:shown("night_wake",.sleeping)) &&
+    !DisplayBridge.covers(from:shown("night_sleep",.sleeping),to:shown("work_eating_task_2",.workEatingTier2))
+}
+let nsSleepLog=Trace(); let (nsLogged2, _) = nightModel(hour:1, nsSleepLog); _ = nightShow(nsLogged2,1300)
+check("falling asleep is traced with the hour") { nsSleepLog.first("night_sleep")?["hour"] == "1" }
+print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop and night sleep checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)
