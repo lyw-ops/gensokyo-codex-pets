@@ -2021,11 +2021,12 @@
           "note": "Second batch of the plan shown to the maintainer; answered \"\u505a\u88ab\u7089\" on 2026-11-11. The winter months, the loop, the lines and the fallbacks are written down."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-11-reimu-winter-kotatsu.md"
+            "docs/decisions/2026-11-11-reimu-winter-kotatsu.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/42472516c416d4212de82dd00d234458eadf5a1a"
           ],
-          "note": "kotatsu_break-v1 (with the approval record), the winter switch and its lines are in the working tree, not committed."
+          "note": "kotatsu_break-v1 (with the approval record), the winter switch and its lines are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2044,14 +2045,18 @@
         "consumer": {
           "status": "verified",
           "evidence": [
-            "docs/decisions/2026-11-11-reimu-winter-kotatsu.md"
+            "docs/decisions/2026-11-11-reimu-winter-kotatsu.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/42472516c416d4212de82dd00d234458eadf5a1a"
           ],
-          "note": "Installed as 1.32/build 34, identical to the build; every asset reason is none and the kotatsu loop has 48 frames. Built from the working tree, which is not committed yet."
+          "note": "Installed as 1.32/build 34, built from the sources later published unchanged; every asset reason is none and the kotatsu loop has 48 frames."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-winter-kotatsu.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/42472516c416d4212de82dd00d234458eadf5a1a"
+          ],
+          "note": "The commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u63a8\u9001\" on 2026-11-11. No tag was asked for; the last tag is v1.30."
         }
       }
     }
