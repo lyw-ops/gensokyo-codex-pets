@@ -11,7 +11,7 @@
 - 构建命令现在还要带 `--guest "$C/pets/reimu/animations/guests/sources/marisa_flyby-v1"`（或已安装资源里的 `Guest`）。
 - **清单余下**：统一的随机触发逻辑。
 
-记录见 `docs/decisions/2026-11-12-reimu-guest-marisa.md`。
+已发布 `ab82031`。记录见 `docs/decisions/2026-11-12-reimu-guest-marisa.md`。
 
 
 ## 2026-11-12 1.39 / build 41：阴阳玉（夜里由我决定安装）

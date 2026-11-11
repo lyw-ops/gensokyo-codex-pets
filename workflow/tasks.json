@@ -2517,11 +2517,12 @@
           "note": "Seventh item of the list (guests, Marisa first). When she comes (a quarter of breaks, 9-22 h, once a day), how the visit plays over the break, Reimu's lines and the limits are written down."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-guest-marisa.md"
+            "docs/decisions/2026-11-12-reimu-guest-marisa.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/ab820311978b85b4b6d17d7ddcdfda34dc35c8bf"
           ],
-          "note": "marisa_flyby-v1, the visit rule and the overlay are in the working tree."
+          "note": "marisa_flyby-v1, the visit rule and the overlay are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2540,14 +2541,18 @@
         "consumer": {
           "status": "in_progress",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-guest-marisa.md"
+            "docs/decisions/2026-11-12-reimu-guest-marisa.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/ab820311978b85b4b6d17d7ddcdfda34dc35c8bf"
           ],
           "note": "Installed as 1.40/build 42 at 04:22 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: a visit on screen (a quarter of breaks between 9 and 22 h)."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed yet."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-marisa.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/ab820311978b85b4b6d17d7ddcdfda34dc35c8bf"
+          ],
+          "note": "The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide (\"\u662f\u5426\u5b89\u88c5\u662f\u5426\u63a8\u9001\u63d0\u4ea4\u90fd\u7531\u4f60\u51b3\u5b9a\")."
         }
       }
     }

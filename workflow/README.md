@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **4 consumer integration** · **3 implementation** · **2 visual review**
+**2 blocked** · **30 complete** · **4 consumer integration** · **2 implementation** · **3 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -36,7 +36,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-EVENING-SAKE-001`](STATUS.md#reimu-evening-sake-001) | **consumer integration** | consumer integration |
 | [`REIMU-FAILURE-DROOP-001`](STATUS.md#reimu-failure-droop-001) | **complete** | — |
 | [`REIMU-GOHEI-FLOAT-SWEEP-001`](STATUS.md#reimu-gohei-float-sweep-001) | **complete** | — |
-| [`REIMU-GUEST-MARISA-001`](STATUS.md#reimu-guest-marisa-001) | **implementation** | implementation |
+| [`REIMU-GUEST-MARISA-001`](STATUS.md#reimu-guest-marisa-001) | **visual review** | visual review |
 | [`REIMU-INBETWEENS-BREATH-001`](STATUS.md#reimu-inbetweens-breath-001) | **complete** | — |
 | [`REIMU-KOTATSU-001`](STATUS.md#reimu-kotatsu-001) | **complete** | — |
 | [`REIMU-MANGA-BALLOONS-001`](STATUS.md#reimu-manga-balloons-001) | **complete** | — |
@@ -87,7 +87,7 @@ flowchart LR
     N_REIMU_EVENING_SAKE_001["◐ REIMU-EVENING-SAKE-001<br/>An evening drink of sake as a break after work, and interruptions counted as setbacks for the talismans<br/>stage: consumer integration"]
     N_REIMU_FAILURE_DROOP_001["✓ REIMU-FAILURE-DROOP-001<br/>Hanging her head and sighing once when the observed work fails<br/>stage: complete"]
     N_REIMU_GOHEI_FLOAT_SWEEP_001["✓ REIMU-GOHEI-FLOAT-SWEEP-001<br/>Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line<br/>stage: complete"]
-    N_REIMU_GUEST_MARISA_001["◐ REIMU-GUEST-MARISA-001<br/>The first guest: Marisa flies past the break after work<br/>stage: implementation"]
+    N_REIMU_GUEST_MARISA_001["◐ REIMU-GUEST-MARISA-001<br/>The first guest: Marisa flies past the break after work<br/>stage: visual review"]
     N_REIMU_INBETWEENS_BREATH_001["✓ REIMU-INBETWEENS-BREATH-001<br/>In-between poses for four actions, a breathing pose for sleep, and README media<br/>stage: complete"]
     N_REIMU_KOTATSU_001["✓ REIMU-KOTATSU-001<br/>The winter kotatsu and mandarin orange in place of the tea break<br/>stage: complete"]
     N_REIMU_MANGA_BALLOONS_001["✓ REIMU-MANGA-BALLOONS-001<br/>Draw Reimu's lines as manga speech balloons<br/>stage: complete"]

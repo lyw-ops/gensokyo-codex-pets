@@ -47,3 +47,4 @@
 - 挥手那张的帽子褶皱在锁定矩形内外略有差别，160 px 下看不出。
 - 四分之一、一天一次、6 秒后到，都是初值。4 句新台词没有送 Codex 审读（计划在 1.42 一起审）。
 - 她只是飞过，不坐下、不说话；灵梦的姿态也不变，只多一句台词。
+- 发布：提交 [ab82031](https://github.com/lyw-ops/gensokyo-codex-pets/commit/ab820311978b85b4b6d17d7ddcdfda34dc35c8bf) 已推送到 origin/main。
