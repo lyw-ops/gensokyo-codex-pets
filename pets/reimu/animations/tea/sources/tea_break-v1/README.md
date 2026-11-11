@@ -9,4 +9,6 @@ rectangle (`motion.take_rectangle_exclusive` in `source.json`) are taken, feathe
 Frames 0 and 47 are byte-identical to `base.png`, so reduced motion shows exactly the rest pose.
 Built with Sprite Harness 0.8.0 from `build/reimu-tea-break-v1`.
 
-The maintainer asked for this action but has not reviewed the drawings or the motion; see `approval` in `source.json`.
+The maintainer asked for this action and approved the shipped look on 2026-11-11 ("都可以", after the side-by-side review GIF
+was delivered and 1.22 was installed). `approval.motion` in `source.json` was written at packaging time, before that reply,
+and is left as it was because `build.py` pins the manifest digest; this README and the Harness record carry the approval.
