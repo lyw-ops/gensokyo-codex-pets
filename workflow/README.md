@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **4 consumer integration** · **3 implementation** · **7 visual review**
+**2 blocked** · **30 complete** · **4 consumer integration** · **2 implementation** · **8 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -38,7 +38,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-FAILURE-DROOP-001`](STATUS.md#reimu-failure-droop-001) | **complete** | — |
 | [`REIMU-GOHEI-FLOAT-SWEEP-001`](STATUS.md#reimu-gohei-float-sweep-001) | **complete** | — |
 | [`REIMU-GUEST-MARISA-001`](STATUS.md#reimu-guest-marisa-001) | **visual review** | visual review |
-| [`REIMU-GUEST-SWITCH-001`](STATUS.md#reimu-guest-switch-001) | **implementation** | implementation |
+| [`REIMU-GUEST-SWITCH-001`](STATUS.md#reimu-guest-switch-001) | **visual review** | visual review |
 | [`REIMU-INBETWEENS-BREATH-001`](STATUS.md#reimu-inbetweens-breath-001) | **complete** | — |
 | [`REIMU-KOTATSU-001`](STATUS.md#reimu-kotatsu-001) | **complete** | — |
 | [`REIMU-LINE-REVIEW-2-001`](STATUS.md#reimu-line-review-2-001) | **visual review** | visual review |
@@ -94,7 +94,7 @@ flowchart LR
     N_REIMU_FAILURE_DROOP_001["✓ REIMU-FAILURE-DROOP-001<br/>Hanging her head and sighing once when the observed work fails<br/>stage: complete"]
     N_REIMU_GOHEI_FLOAT_SWEEP_001["✓ REIMU-GOHEI-FLOAT-SWEEP-001<br/>Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line<br/>stage: complete"]
     N_REIMU_GUEST_MARISA_001["◐ REIMU-GUEST-MARISA-001<br/>The first guest: Marisa flies past the break after work<br/>stage: visual review"]
-    N_REIMU_GUEST_SWITCH_001["◐ REIMU-GUEST-SWITCH-001<br/>A menu switch for guests and a line saying Marisa came today<br/>stage: implementation"]
+    N_REIMU_GUEST_SWITCH_001["◐ REIMU-GUEST-SWITCH-001<br/>A menu switch for guests and a line saying Marisa came today<br/>stage: visual review"]
     N_REIMU_INBETWEENS_BREATH_001["✓ REIMU-INBETWEENS-BREATH-001<br/>In-between poses for four actions, a breathing pose for sleep, and README media<br/>stage: complete"]
     N_REIMU_KOTATSU_001["✓ REIMU-KOTATSU-001<br/>The winter kotatsu and mandarin orange in place of the tea break<br/>stage: complete"]
     N_REIMU_LINE_REVIEW_2_001["◐ REIMU-LINE-REVIEW-2-001<br/>Second line review: the 113 lines written since the 1.27 review, checked by Codex against Reimu's character<br/>stage: visual review"]

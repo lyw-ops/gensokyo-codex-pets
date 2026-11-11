@@ -25,3 +25,4 @@
 
 - 回退包 `build/reimu-1.45-install-20261112/rollback-1.44-build46.zip`（SHA-256 `ec890274…`），解包后与被替换的 1.44 逐文件一致、签名有效。
 - 安装到 `~/Applications/灵梦桌宠.app`，与构建逐文件一致；已安装的加载器 28 项 `reason` 全是 none；启动日志是 1.45 / build 47。
+- 发布：提交 [f14df39](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f14df395b3608b1ac42340239e108572d5c85996) 已推送到 origin/main。

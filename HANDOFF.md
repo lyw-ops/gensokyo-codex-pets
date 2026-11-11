@@ -6,7 +6,7 @@
 - 已在真实应用里见到：`break` 带 `p`/`luck`、`stand_up` 掷点、自己抽签（小吉）、夜里开工句。还没见到：魔理沙（9 点后）、阴阳玉（4 项以上）、深夜打哈欠的那一半。
 - 回退包 `build/reimu-1.45-install-20261112/rollback-1.44-build46.zip`。
 
-记录见 `docs/decisions/2026-11-12-reimu-guest-switch.md`。
+已发布 `f14df39`。记录见 `docs/decisions/2026-11-12-reimu-guest-switch.md`。
 
 
 ## 2026-11-12 1.44 / build 46：开工那句多几种说法，深夜清晨另有一套（夜里由我决定安装）
