@@ -281,6 +281,14 @@ struct ClipSpec {
                  baseKey:"PetSweepBaseSHA256",manifestKey:"PetSweepManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetSitManifestSHA256") == nil ? [] : [
+        // Lowering herself at the standing scale: 0 standing, 1 knees bent, 2 kneeling, 3 standing.
+        // Only the display bridge shows these, before and after its smoke.
+        ClipSpec(artwork:.sit,directory:"Sit",option:"--sit-root",
+                 side:1254,frameCount:4,fps:10,stateSet:"standing_actions",state:"sit",
+                 baseKey:"PetSitBaseSHA256",manifestKey:"PetSitManifestSHA256",
+                 placement:.full,supportEdge:1230.0/1254.0,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetSleepManifestSHA256") == nil ? [] : [
         ClipSpec(artwork:.sleeping,directory:"Sleep",option:"--sleep-root",
                  side:1254,frameCount:sleepPoseTable ? 5 : 1,fps:sleepPoseTable ? 5 : 1,
@@ -456,6 +464,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     /// moments of a display bridge, while the outgoing pose is still under the smoke.
     var drawnArtwork: PetArtwork = .standing
     var bridgeArt: BridgeArt?
+    var bridgePlan = [DisplayBridge.Step]()
     var bridgeStarted: Double?
     var bridgeFrom: (image: NSImage, artwork: PetArtwork)?
     var lastOutput: PetPresentation?
@@ -513,6 +522,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var goheiAvailable: Bool { clips.contains(.gohei) && clips.isVerified(.gohei) }
     var floatAvailable: Bool { clips.contains(.float) && clips.isVerified(.float) }
     var sweepAvailable: Bool { clips.contains(.sweep) && clips.isVerified(.sweep) }
+    /// Without the sit drawings a change of pose family is covered by smoke alone.
+    var sitAvailable: Bool { clips.contains(.sit) && clips.isVerified(.sit) }
     /// Without the droop drawings a failure keeps the eyelid wince on the standing pose.
     var droopAvailable: Bool { clips.contains(.droop) && clips.isVerified(.droop) }
     /// The approved slouch loop, also shown while the observed work waits for the user.
@@ -748,15 +759,24 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         if !qa, bridgeEnabled, bridgeAvailable, !paused, !reduced, !suspended, let previous = lastOutput, let old = lastImage,
            DisplayBridge.covers(from:previous,to:output) {
             bridgeStarted = now; bridgeFrom = (old, previous.artwork)
-            log("bridge",["from":previous.node,"to":output.node])
+            bridgePlan = DisplayBridge.plan(from:PoseFamily(previous.artwork),to:PoseFamily(output.artwork),authored:sitAvailable)
+            log("bridge",["from":previous.node,"to":output.node,"steps":String(bridgePlan.count)])
+        } else if bridgeStarted != nil, DisplayBridge.interrupts(output) {
+            // A click, a drag or a failure takes the body at once, even in the middle of a bridge.
+            bridgeStarted = nil; bridgeFrom = nil
         }
         lastOutput = output; lastImage = current
         var shown = current, puff: NSImage?
         drawnArtwork = output.artwork
         if let started = bridgeStarted {
-            if let step = DisplayBridge.step(at: now - started), let art = bridgeArt, !paused, !reduced, !suspended {
-                puff = art.puffs[step.puff]
-                if step.outgoing, let from = bridgeFrom { shown = from.image; drawnArtwork = from.artwork }
+            if let step = DisplayBridge.step(at: now - started, in: bridgePlan), let art = bridgeArt, !paused, !reduced, !suspended {
+                puff = step.puff.map { art.puffs[$0] }
+                switch step.pose {
+                case .outgoing: if let from = bridgeFrom { shown = from.image; drawnArtwork = from.artwork }
+                case .bend: shown = clips[.sit].images[1]; drawnArtwork = .sit
+                case .kneel: shown = clips[.sit].images[2]; drawnArtwork = .sit
+                case .incoming: break
+                }
             } else { bridgeStarted = nil; bridgeFrom = nil }
         }
         view.image = shown; view.overlay = puff
@@ -1113,7 +1133,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 try require(artworkRect(in:box,artwork:.droop) == artworkRect(in:box,artwork:.standing), "垂头与站姿的位置不一致")
                 checks.append("failure droop native identity, pose selection, reduced motion, return and the standing placement")
             }
-            for (artwork, label) in [(PetArtwork.gohei, "御币"), (.float, "飘浮"), (.sweep, "扫地")] where clips.contains(artwork) {
+            for (artwork, label) in [(PetArtwork.gohei, "御币"), (.float, "飘浮"), (.sweep, "扫地"), (.sit, "坐下")] where clips.contains(artwork) {
                 let table = clips[artwork], box = NSRect(x:0,y:0,width:160,height:160)
                 try require(table.fallback == nil && table.images.count == 4 && table.images[0] === table.images[3]
                             && table.images[1] !== table.images[0] && table.images[2] !== table.images[1], label + "资源无效")
@@ -1144,6 +1164,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                             && image(for:keeper.presentation(now:1.7,sweepAllowed:true)) === clips[.sweep].images[2], "早晨问候没有扫地")
                 try require(image(for:keeper.presentation(now:5,sweepAllowed:true)) === standing.images[0], "扫完没有回到站姿")
                 checks.append("sweep native identity, morning greeting selection, return and the standing placement")
+            }
+            if clips.contains(.sit) {
+                let down = DisplayBridge.plan(from:.standing,to:.table,authored:sitAvailable), up = DisplayBridge.plan(from:.table,to:.standing,authored:sitAvailable)
+                try require(sitAvailable && down.first?.pose == .bend && down.last?.pose == .incoming && up.first?.pose == .outgoing && up.last?.pose == .bend, "坐下和站起的顺序无效")
+                checks.append("sit drawings native identity, the standing placement and the bridge order")
             }
             try require(reaction.image != nil && reaction.failure == nil, "生气表情加载失败")
             let model = PetBehavior(now:0); model.setBase("working",now:0)
@@ -1523,7 +1548,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || (nightSleepBuild && spec.artwork == .sleeping) {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || (nightSleepBuild && spec.artwork == .sleeping) {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -1602,6 +1627,8 @@ do {
             "float_reason":clips.contains(.float) ? (clips[.float].fallback ?? "none") : "not packaged",
             "sweep_frames":clips.contains(.sweep) ? clips[.sweep].images.count : 0,
             "sweep_reason":clips.contains(.sweep) ? (clips[.sweep].fallback ?? "none") : "not packaged",
+            "sit_frames":clips.contains(.sit) ? clips[.sit].images.count : 0,
+            "sit_reason":clips.contains(.sit) ? (clips[.sit].fallback ?? "none") : "not packaged",
             "tea_break_frames":clips.contains(.teaBreak) ? clips[.teaBreak].images.count : 0,
             "tea_break_duration":clips.contains(.teaBreak) ? clips[.teaBreak].total : 0,
             "tea_break_reason":clips.contains(.teaBreak) ? (clips[.teaBreak].fallback ?? "none") : "not packaged",

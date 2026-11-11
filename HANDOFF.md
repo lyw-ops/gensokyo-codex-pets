@@ -1,5 +1,18 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 1.28 / build 30：画出来的坐下和站起
+
+用户说「做」，看过对照动图后回复「可以，安装」。随 1.28 / build 30 安装。
+
+- 资源包 `pets/reimu/animations/standing/sources/sit-v1/`：站姿画布上的 4 帧姿态表（站姿、屈膝、跪坐、站姿），两张新姿态是整张取用的重画图，比例与站姿一致。
+- 只有显示桥用它：`DisplayBridge.plan(from:to:authored:)` 在离开站姿时先画屈膝、跪坐再起烟（0.72 秒），回到站姿时烟散后从跪坐起身（0.64 秒）；
+  `DisplayBridge.interrupts` 让点击反应、拖动、出错立刻撤掉进行中的桥。行为模型不等它。缺素材时退回原来的五步烟雾。
+- 它不是规格里的作者帧路线：坐姿画面比例更大，最后那一下切换仍由烟雾盖住。
+- `build.py --sit`（可选，缺失时行为与 1.27 相同）、`test_sit.py`、仓库门禁；`build.py` 钉的是带确认记录的清单。
+- 行为 362 项、原生 50 项、17 个资源包与状态测试、仓库门禁在安装的这份构建上通过。回退包：Harness `build/reimu-1.28-install-20261111/rollback-1.27-build29.zip`。
+记录见 Harness `docs/decisions/2026-11-11-reimu-sit-down-and-stand-up.md`。
+
+
 ## 2026-11-11 1.27 / build 29：举御币、飘起来、扫地，以及 Codex 审过的台词
 
 用户说「做完，台词你可以让codex去…review」，看过三张对照动图后回复「可以，安装」。随 1.27 / build 29 安装。

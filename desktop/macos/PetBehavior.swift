@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -988,7 +988,7 @@ enum PoseFamily {
     case standing, floor, table
     init(_ artwork: PetArtwork) {
         switch artwork {
-        case .standing, .yawn, .droop, .gohei, .float, .sweep: self = .standing
+        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit: self = .standing
         case .eating: self = .floor
         default: self = .table
         }
@@ -1007,6 +1007,33 @@ enum DisplayBridge {
     static func step(at elapsed: Double) -> (outgoing: Bool, puff: Int)? {
         guard elapsed >= 0, elapsed < duration - 0.000_001 else { return nil }
         return steps[min(steps.count - 1, Int(elapsed / frameSeconds + 0.000_001))]
+    }
+    /// What is drawn under the smoke at one step. `bend` and `kneel` are the two authored drawings of
+    /// her lowering herself at the standing scale (poses 1 and 2 of the sit clip).
+    enum Pose: Equatable { case outgoing, incoming, bend, kneel }
+    typealias Step = (pose: Pose, puff: Int?)
+    /// The steps of one bridge. With the sit drawings, leaving the standing family she bends her
+    /// knees and kneels before the cloud takes her, and arriving in it she is found kneeling and
+    /// gets up. The drawings cannot reach the seated art itself, which is drawn at a larger scale
+    /// with its table, so the smoke still covers that one cut. Without them: smoke only.
+    static func plan(from: PoseFamily, to: PoseFamily, authored: Bool) -> [Step] {
+        if authored, from == .standing, to != .standing {
+            return [(.bend, nil), (.bend, nil), (.kneel, nil), (.kneel, nil), (.kneel, 0), (.kneel, 1),
+                    (.incoming, 1), (.incoming, 2), (.incoming, 3)]
+        }
+        if authored, to == .standing, from != .standing {
+            return [(.outgoing, 0), (.outgoing, 1), (.kneel, 1), (.kneel, 2), (.kneel, 3),
+                    (.kneel, nil), (.bend, nil), (.bend, nil)]
+        }
+        return steps.map { ($0.outgoing ? Pose.outgoing : Pose.incoming, Optional($0.puff)) }
+    }
+    static func step(at elapsed: Double, in plan: [Step]) -> Step? {
+        guard elapsed >= 0, elapsed < frameSeconds * Double(plan.count) - 0.000_001 else { return nil }
+        return plan[min(plan.count - 1, Int(elapsed / frameSeconds + 0.000_001))]
+    }
+    /// A bridge already on screen is dropped the moment the body is needed for something urgent.
+    static func interrupts(_ shown: PetPresentation) -> Bool {
+        shown.node.hasPrefix("react_") || shown.node.hasPrefix("drag_") || shown.node == "failed"
     }
     /// Only a change of family between two settled poses is bridged. Click reactions, dragging
     /// and failure take the body at once and are never delayed behind smoke.

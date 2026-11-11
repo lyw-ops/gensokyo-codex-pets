@@ -1096,5 +1096,33 @@ check("in autumn the sweep's share of the draw doubles") {
         && !(0...400).contains { spring.presentation(now:Double($0),sweepAllowed:true).artwork == .sweep }
 }
 check("the three new poses belong to the standing family") { [PetArtwork.gohei,.float,.sweep].allSatisfy { PoseFamily($0) == .standing } }
-print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float and sweep checks passed; total \(checks.count)")
+// Sitting down and getting up inside the display bridge.
+func poses(_ plan: [DisplayBridge.Step]) -> [DisplayBridge.Pose] { plan.map(\.pose) }
+func puffs(_ plan: [DisplayBridge.Step]) -> [Int?] { plan.map(\.puff) }
+let sitDown=DisplayBridge.plan(from:.standing,to:.table,authored:true), getUp=DisplayBridge.plan(from:.table,to:.standing,authored:true)
+check("leaving the standing pose she bends, kneels, and only then the smoke takes her") {
+    poses(sitDown) == [.bend,.bend,.kneel,.kneel,.kneel,.kneel,.incoming,.incoming,.incoming] && puffs(sitDown) == [nil,nil,nil,nil,0,1,1,2,3]
+}
+check("arriving at the standing pose the smoke clears on her kneeling, and she gets up") {
+    poses(getUp) == [.outgoing,.outgoing,.kneel,.kneel,.kneel,.kneel,.bend,.bend] && puffs(getUp) == [0,1,1,2,3,nil,nil,nil]
+}
+check("the swap to the new drawing still happens under the full cloud") {
+    sitDown[5].puff == 1 && sitDown[6].puff == 1 && sitDown[5].pose != sitDown[6].pose && getUp[1].puff == 1 && getUp[2].puff == 1 && getUp[1].pose != getUp[2].pose
+}
+check("sitting on the floor to eat uses the same drawings") { poses(DisplayBridge.plan(from:.standing,to:.floor,authored:true)) == poses(sitDown) && poses(DisplayBridge.plan(from:.floor,to:.standing,authored:true)) == poses(getUp) }
+check("between the floor and the table there is only smoke") { poses(DisplayBridge.plan(from:.floor,to:.table,authored:true)) == [.outgoing,.outgoing,.incoming,.incoming,.incoming] }
+check("without the sit drawings every bridge is the five smoke steps it was") {
+    let plain=DisplayBridge.plan(from:.standing,to:.table,authored:false)
+    return poses(plain) == [.outgoing,.outgoing,.incoming,.incoming,.incoming] && puffs(plain) == [0,1,1,2,3] && poses(DisplayBridge.plan(from:.table,to:.standing,authored:false)) == poses(plain)
+}
+check("a bridge step is found by time and ends with its plan") {
+    DisplayBridge.step(at:0,in:sitDown)?.pose == .bend && DisplayBridge.step(at:0.33,in:sitDown)?.puff == 0 && DisplayBridge.step(at:0.49,in:sitDown)?.pose == .incoming
+        && DisplayBridge.step(at:0.72,in:sitDown) == nil && DisplayBridge.step(at:0.63,in:getUp)?.pose == .bend && DisplayBridge.step(at:0.64,in:getUp) == nil
+}
+check("a click, a drag or a failure drops a bridge that is on screen; a settled pose does not") {
+    DisplayBridge.interrupts(shown("react_notice",.standing)) && DisplayBridge.interrupts(shown("drag_float",.float)) && DisplayBridge.interrupts(shown("failed",.droop))
+        && !DisplayBridge.interrupts(shown("work_eating_task_2",.workEatingTier2)) && !DisplayBridge.interrupts(shown("idle_relaxed",.standing))
+}
+check("the sit drawings belong to the standing family") { PoseFamily(.sit) == .standing }
+print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep and sitting checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

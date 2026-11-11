@@ -1,0 +1,155 @@
+{
+  "approval": {
+    "motion": "approved by the maintainer on 2026-11-11 (\"可以，安装\") from a side-by-side review GIF composited offline on the runtime steps, told that the scale jump to the seated art stays under the smoke; not yet seen running in the app at approval time",
+    "request": "the maintainer asked for a drawn sit-down and stand-up (\"做\") on 2026-11-11",
+    "source_image": "the approved neutral_standing_v1 still, byte-identical as base.png and as frames 0 and 3"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+  },
+  "canvas": {
+    "height": 1254,
+    "width": 1254
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "9fe2facebe4a7f65210d9421cbfe55761ad822df9a99540cf85d26bd7e93eac3"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "9a7dc2a09210ffd0bca6f154a741a59f5960bcb0788c7d7d007da0924171266c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7"
+    }
+  ],
+  "motion": {
+    "description": "a pose table for lowering herself at the standing scale: 0 standing, 1 knees bent with the body dropped, 2 kneeling on the ground, 3 standing; the display bridge shows 1 then 2 before its smoke when she leaves the standing pose, and 2 then 1 after its smoke when she returns to it",
+    "drawings": {
+      "k1": {
+        "delivered_sha256": "164c49d330bfe00afcc37394c11452bd5733fa78ece6ad2d480194e89051cfe9",
+        "px_changed_at_160px_ge_12": 8324,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "71fa0036911a88ca4e496788dcacd96422296f9e7ec1d58183a34999912f454d",
+        "px_changed_at_160px_ge_12": 9035,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      }
+    },
+    "feather_px": 16,
+    "mask": "inside the rectangle only regions that really differ in colour or alpha are taken (blurred difference >= 30, specks removed, grown and softened); blended on premultiplied pixels",
+    "runtime_action_frames_at_10fps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "static": [
+      "nothing: the whole figure moves down, so poses 1 and 2 are the image-model drawings as delivered; only the canvas, the camera and the head position are kept"
+    ],
+    "take_rectangles_exclusive": [
+      [
+        0,
+        0,
+        1254,
+        1254
+      ]
+    ],
+    "timeline": [
+      "rest",
+      "k1",
+      "k2",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 4,
+    "loop": true
+  },
+  "provenance": {
+    "derived_from_sha256": "4b390982469cedbc3b1a0b3792c49a686e2b87b7dda6e5ab12d7bc73cd3e75e7",
+    "drawing_origin": "image-model edits of the approved standing still, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "alpha_bbox": {
+        "k1": [
+          326,
+          195,
+          933,
+          1228
+        ],
+        "k2": [
+          319,
+          418,
+          934,
+          1237
+        ],
+        "still": [
+          353,
+          39,
+          932,
+          1230
+        ]
+      },
+      "changed_pixels_outside_take_rectangles": 0,
+      "px_changed_at_160px_ge_12": {
+        "k1_vs_k2": 8063,
+        "k1_vs_still": 8324,
+        "k2_vs_still": 9035
+      },
+      "reduced_motion_all_frames_equal_standing_still": true
+    },
+    "harness_animation_id": "reimu_standing_sit_v1",
+    "harness_build": "build/reimu-standing-sit-v1",
+    "harness_plan_digest": "sha256:689d9a9fb6a805ebd948c679d99b9580f63b4385c10ed725e485ac58540f8089",
+    "harness_version": "0.8.0",
+    "pixel_policy": "only changed regions inside the take rectangle come from the image-model drawings, feathered 16 px; every other pixel is the approved standing still"
+  },
+  "state": "sit",
+  "state_set": "standing_actions"
+}

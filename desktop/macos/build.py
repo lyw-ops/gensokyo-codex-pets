@@ -20,6 +20,7 @@ def main():
     p.add_argument('--gohei',type=Path,help='Exact 1254px standing gohei-v1 pose table drawn on the fourth click of her standing pose')
     p.add_argument('--float',type=Path,help='Exact 1254px standing float-v1 pose table shown while she is dragged')
     p.add_argument('--sweep',type=Path,help='Exact 1254px standing sweep-v1 pose table for sweeping the grounds')
+    p.add_argument('--sit',type=Path,help='Exact 1254px standing sit-v1 pose table shown by the display bridge before and after its smoke')
     p.add_argument('--poof',type=Path,help='poof-v1 display-bridge smoke drawings')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--slouch',type=Path,help='Reviewed optional double-cheek package')
@@ -204,6 +205,21 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(sweep/record['file'])==record['sha256']
         assert sm['frames'][0]['sha256']==BASE_SHA==sm['frames'][-1]['sha256']
+    if a.sit:
+        sit=a.sit.resolve()
+        assert sit not in app.parents and app not in sit.parents
+        assert sha(sit/'source.json')=='c77c3ad0a0adb2c7d04b6d0459d5a1628cd007e1a72245e60a4c26d53ad5c0b5', 'Unpinned sit manifest'
+        sm=json.loads((sit/'source.json').read_text())
+        assert sm['exact_frame_source_version']==1 and sm['character']=='reimu'
+        assert sm['state_set']=='standing_actions' and sm['state']=='sit'
+        assert sm['canvas']=={'width':1254,'height':1254}
+        assert sm['playback']=={'fps':10,'frame_count':4,'loop':True}
+        assert sm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(sit/'base.png')==BASE_SHA, 'Sit must start from the approved standing still'
+        assert len(sm['frames'])==4
+        for i,record in enumerate(sm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(sit/record['file'])==record['sha256']
+        assert sm['frames'][0]['sha256']==BASE_SHA==sm['frames'][-1]['sha256']
     if a.tea_break:
         tea=a.tea_break.resolve()
         assert tea not in app.parents and app not in tea.parents
@@ -269,7 +285,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.27','29') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.28','30') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -316,6 +332,9 @@ def main():
     if a.sweep:
         shutil.copytree(a.sweep,resources/'Sweep',copy_function=shutil.copyfile)
         info.update(PetSweepBaseSHA256=sha(resources/'Sweep/base.png'),PetSweepManifestSHA256=sha(resources/'Sweep/source.json'))
+    if a.sit:
+        shutil.copytree(a.sit,resources/'Sit',copy_function=shutil.copyfile)
+        info.update(PetSitBaseSHA256=sha(resources/'Sit/base.png'),PetSitManifestSHA256=sha(resources/'Sit/source.json'))
     if a.tea_break:
         shutil.copytree(a.tea_break,resources/'TeaBreak',copy_function=shutil.copyfile)
         info.update(PetTeaBreakBaseSHA256=sha(resources/'TeaBreak/base.png'),

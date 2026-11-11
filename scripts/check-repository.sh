@@ -129,6 +129,12 @@ required_files=(
   pets/reimu/animations/standing/sources/float-v1/frames/frame_000.png
   pets/reimu/animations/standing/sources/float-v1/frames/frame_003.png
   desktop/macos/test_sweep.py
+  desktop/macos/test_sit.py
+  pets/reimu/animations/standing/sources/sit-v1/source.json
+  pets/reimu/animations/standing/sources/sit-v1/README.md
+  pets/reimu/animations/standing/sources/sit-v1/base.png
+  pets/reimu/animations/standing/sources/sit-v1/frames/frame_000.png
+  pets/reimu/animations/standing/sources/sit-v1/frames/frame_003.png
   pets/reimu/animations/standing/sources/sweep-v1/source.json
   pets/reimu/animations/standing/sources/sweep-v1/README.md
   pets/reimu/animations/standing/sources/sweep-v1/base.png
@@ -507,6 +513,24 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"sweep frame {index} digest mismatch")
 if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 3:
     raise SystemExit("sweep does not start and end on the approved standing still with two distinct poses between")
+
+# The sit poses: the same kind of four-pose table on the approved standing still.
+root = Path("pets/reimu/animations/standing/sources/sit-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "standing_actions" or manifest.get("state") != "sit":
+    raise SystemExit("sit identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 4, "loop": True} or manifest.get("canvas") != {"width": 1254, "height": 1254}:
+    raise SystemExit("sit playback or canvas mismatch")
+frames = manifest.get("frames", [])
+if len(frames) != 4 or manifest["base"] != {"file": "base.png", "sha256": standing} or sha(root / "base.png") != standing:
+    raise SystemExit("sit base is not the approved standing still")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"sit frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"sit frame {index} digest mismatch")
+if frames[0]["sha256"] != standing or frames[-1]["sha256"] != standing or len({f["sha256"] for f in frames}) != 3:
+    raise SystemExit("sit does not start and end on the approved standing still with two distinct poses between")
 
 # The night sleep: the selected sleep drawing and its three transition poses, as five pose slots.
 root = Path("pets/reimu/animations/sleep/sources/night_sleep-v1")
