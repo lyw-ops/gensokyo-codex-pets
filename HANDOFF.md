@@ -6,7 +6,7 @@
 - 当天没抽签时，一轮工作后站起来她自己抽（`idle_self_omikuji`，4 秒）；整数位参拜客的两眼放光优先，之后才是伸懒腰／深夜打哈欠。`fortune` 日志带 `by`。
 - 行为 468 项、原生 65 项、25 个资源包与状态测试、观察器、仓库门禁通过。回退包 `build/reimu-1.43-install-20261112/rollback-1.42-build44.zip`。
 
-记录见 `docs/decisions/2026-11-12-reimu-self-drawn-fortune.md`。
+已发布 `3e71659`。记录见 `docs/decisions/2026-11-12-reimu-self-drawn-fortune.md`。
 
 
 ## 2026-11-12 1.42 / build 44：第二次台词审读（夜里由我决定安装）

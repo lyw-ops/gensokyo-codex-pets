@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **4 consumer integration** · **3 implementation** · **5 visual review**
+**2 blocked** · **30 complete** · **4 consumer integration** · **2 implementation** · **6 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -49,7 +49,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-REBATTLE-FLIGHT-001`](STATUS.md#reimu-rebattle-flight-001) | **consumer integration** | consumer integration |
 | [`REIMU-SCENE-REACTIONS-001`](STATUS.md#reimu-scene-reactions-001) | **complete** | — |
 | [`REIMU-SEASONAL-BREAKS-001`](STATUS.md#reimu-seasonal-breaks-001) | **consumer integration** | consumer integration |
-| [`REIMU-SELF-FORTUNE-001`](STATUS.md#reimu-self-fortune-001) | **implementation** | implementation |
+| [`REIMU-SELF-FORTUNE-001`](STATUS.md#reimu-self-fortune-001) | **visual review** | visual review |
 | [`REIMU-SHORT-MENU-001`](STATUS.md#reimu-short-menu-001) | **complete** | — |
 | [`REIMU-SILENT-SESSION-001`](STATUS.md#reimu-silent-session-001) | **complete** | — |
 | [`REIMU-SIT-BRIDGE-001`](STATUS.md#reimu-sit-bridge-001) | **complete** | — |
@@ -103,7 +103,7 @@ flowchart LR
     N_REIMU_REBATTLE_FLIGHT_001["◐ REIMU-REBATTLE-FLIGHT-001<br/>Talismans out when work restarts after a failure, and flying back to her corner<br/>stage: consumer integration"]
     N_REIMU_SCENE_REACTIONS_001["✓ REIMU-SCENE-REACTIONS-001<br/>Scene-aware click reactions, Reimu-voiced lines, and plain standing idle<br/>stage: complete"]
     N_REIMU_SEASONAL_BREAKS_001["◐ REIMU-SEASONAL-BREAKS-001<br/>A break for each season chosen by chance, and night sleep that survives her own idle actions<br/>stage: consumer integration"]
-    N_REIMU_SELF_FORTUNE_001["◐ REIMU-SELF-FORTUNE-001<br/>With no slip drawn today she draws her own fortune when she stands up after work<br/>stage: implementation"]
+    N_REIMU_SELF_FORTUNE_001["◐ REIMU-SELF-FORTUNE-001<br/>With no slip drawn today she draws her own fortune when she stands up after work<br/>stage: visual review"]
     N_REIMU_SHORT_MENU_001["✓ REIMU-SHORT-MENU-001<br/>Shorter context menu: status line, three actions, three submenus and Quit<br/>stage: complete"]
     N_REIMU_SILENT_SESSION_001["✓ REIMU-SILENT-SESSION-001<br/>A silent session must not mask a finished round<br/>stage: complete"]
     N_REIMU_SIT_BRIDGE_001["✓ REIMU-SIT-BRIDGE-001<br/>Drawn sit-down and stand-up poses inside the display bridge<br/>stage: complete"]

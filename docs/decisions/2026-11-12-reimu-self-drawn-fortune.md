@@ -31,3 +31,4 @@
 
 - 一天里第一次站起来的那一下被抽签占了（和点击抽签占掉第一下点击一样），那一次不伸懒腰。
 - 「今天自己抽一支」没有送 Codex 审读。
+- 发布：提交 [3e71659](https://github.com/lyw-ops/gensokyo-codex-pets/commit/3e71659e25ce87f91612d6b0639ba5f27b0887bd) 已推送到 origin/main。

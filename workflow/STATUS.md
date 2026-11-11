@@ -29,7 +29,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-REBATTLE-FLIGHT-001` · Talismans out when work restarts after a failure, and flying back to her corner | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-OMIKUJI-001` |
 | `REIMU-SCENE-REACTIONS-001` · Scene-aware click reactions, Reimu-voiced lines, and plain standing idle | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER-EMOTE-LOOPS-RUNTIME-001` |
 | `REIMU-SEASONAL-BREAKS-001` · A break for each season chosen by chance, and night sleep that survives her own idle actions | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-KOTATSU-001`, `REIMU-SILENT-SESSION-001` |
-| `REIMU-SELF-FORTUNE-001` · With no slip drawn today she draws her own fortune when she stands up after work | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-CHANCE-TABLE-001` |
+| `REIMU-SELF-FORTUNE-001` · With no slip drawn today she draws her own fortune when she stands up after work | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-CHANCE-TABLE-001` |
 | `REIMU-SHORT-MENU-001` · Shorter context menu: status line, three actions, three submenus and Quit | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001` |
 | `REIMU-SILENT-SESSION-001` · A silent session must not mask a finished round | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TALLY-DELIGHT-001` |
 | `REIMU-SIT-BRIDGE-001` · Drawn sit-down and stand-up poses inside the display bridge | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
@@ -350,16 +350,16 @@ Derived stage: **consumer integration**.
 <a id="reimu-self-fortune-001"></a>
 ## `REIMU-SELF-FORTUNE-001` · With no slip drawn today she draws her own fortune when she stands up after work
 
-Derived stage: **implementation**.
+Derived stage: **visual review**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
 | specification | yes | `ready` | [2026-11-12-reimu-self-drawn-fortune.md](../docs/decisions/2026-11-12-reimu-self-drawn-fortune.md) | Counted first: no fortune was ever drawn in the real app since 1.36, so 1.41's luck almost never applied. Order against the milestone delight and the stretch, the timing and the traces are written down. |
-| implementation | yes | `in_progress` | [2026-11-12-reimu-self-drawn-fortune.md](../docs/decisions/2026-11-12-reimu-self-drawn-fortune.md) | selfOmikuji and drawOwnFortune are in the working tree. |
+| implementation | yes | `ready` | [2026-11-12-reimu-self-drawn-fortune.md](../docs/decisions/2026-11-12-reimu-self-drawn-fortune.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/3e71659e25ce87f91612d6b0639ba5f27b0887bd) | selfOmikuji and drawOwnFortune are in the published commit. |
 | technical | yes | `passed` | [2026-11-12-reimu-self-drawn-fortune.md](../docs/decisions/2026-11-12-reimu-self-drawn-fortune.md) | 468 behavior checks (3 new), 65 native checks, 25 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.43/build 45 bundle. |
 | visual | yes | `in_review` | [2026-11-12-reimu-self-drawn-fortune.md](../docs/decisions/2026-11-12-reimu-self-drawn-fortune.md) | No new drawings: the approved omikuji poses after the usual 0.8 s on the standing still. One new line; the maintainer was asleep. |
-| consumer | yes | `in_progress` | [2026-11-12-reimu-self-drawn-fortune.md](../docs/decisions/2026-11-12-reimu-self-drawn-fortune.md) | Installed as 1.43/build 45 at 04:48 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. |
-| publication | yes | `unpublished` | — | Not committed yet. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-self-drawn-fortune.md](../docs/decisions/2026-11-12-reimu-self-drawn-fortune.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/3e71659e25ce87f91612d6b0639ba5f27b0887bd) | Installed as 1.43/build 45 at 04:48 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: a self-drawn fortune in the log. |
+| publication | yes | `published` | [2026-11-12-reimu-self-drawn-fortune.md](../docs/decisions/2026-11-12-reimu-self-drawn-fortune.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/3e71659e25ce87f91612d6b0639ba5f27b0887bd) | The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide ("是否安装是否推送提交都由你决定"). |
 
 <a id="reimu-short-menu-001"></a>
 ## `REIMU-SHORT-MENU-001` · Shorter context menu: status line, three actions, three submenus and Quit
