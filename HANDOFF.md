@@ -1,5 +1,14 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 1.45 / build 47：来客开关（夜里由我决定安装）
+
+- 「行为」加「收工时偶尔有人来串门」（偏好 `noGuests`，默认开）；「更多」里魔理沙来过的那天显示一行。原生自检 66 项。
+- 已在真实应用里见到：`break` 带 `p`/`luck`、`stand_up` 掷点、自己抽签（小吉）、夜里开工句。还没见到：魔理沙（9 点后）、阴阳玉（4 项以上）、深夜打哈欠的那一半。
+- 回退包 `build/reimu-1.45-install-20261112/rollback-1.44-build46.zip`。
+
+记录见 `docs/decisions/2026-11-12-reimu-guest-switch.md`。
+
+
 ## 2026-11-12 1.44 / build 46：开工那句多几种说法，深夜清晨另有一套（夜里由我决定安装）
 
 - 开工（两天 44 次，最常说）加 2 句；23:00–07:59 开工用 `PetLines.workStartedNight`；任务变多、变少各加 1 句。Codex 审过（`build/reimu-line-review-v3/`）。

@@ -729,6 +729,8 @@ final class PetBehavior {
     static let guestVisitFrames = 41
     var onGuest: ((_ day: Int) -> Void)?
     func restoreGuest(day: Int) { guestDay = day }
+    /// Whether a visit was really drawn today (for the menu).
+    func guestCameToday() -> Bool { today().map { $0 == guestDay } ?? false }
     /// Failures and interruptions in a row since the last round that ended properly, and when the last one happened.
     private var failStreak = 0
     private var lastFailure = -Double.infinity

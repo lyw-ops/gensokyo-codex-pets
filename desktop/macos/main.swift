@@ -631,6 +631,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var orbsAvailable: Bool { clips.contains(.orbs) && clips.isVerified(.orbs) }
     /// Without Marisa's drawings nobody drops by the break.
     var guestAvailable: Bool { clips.contains(.guestMarisa) && clips.isVerified(.guestMarisa) }
+    /// The menu switch for guests; on by default, like night sleep.
+    var guestEnabled: Bool { !preferences.bool(forKey: "noGuests") }
+    var guestAllowed: Bool { guestAvailable && guestEnabled }
     /// Moves her window along the way back to her corner while she flies there.
     var flightTimer: Timer?
     /// Without the sit drawings a change of pose family is covered by smoke alone.
@@ -867,7 +870,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAvailable,guestAllowed:guestAvailable)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAvailable,guestAllowed:guestAllowed)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -938,7 +941,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAvailable,guestAllowed:guestAvailable).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAvailable,guestAllowed:guestAllowed).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -975,6 +978,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 let lean = drawn.map { Chance.luck($0) > 1 ? "，好事多些" : (Chance.luck($0) < 1 ? "，好事少些" : "") } ?? ""
                 let fortune = item("今日运势：" + (drawn?.name ?? "还没抽") + lean,nil); fortune.isEnabled = false
                 fortune.toolTip = "每天第一次点站着的她，会抽一支御神签；没人点的话，她收工站起来时自己抽。吉签的日子当季点心、晚酌和来客多一些，凶签少一些"; details.append(fortune)
+            }
+            if guestAvailable && behavior.guestCameToday() {
+                let came = item("今天魔理沙来过了",nil); came.isEnabled = false; details.append(came)
             }
         } else {
             let current = item(headingText,nil); current.isEnabled = false; menu.addItem(current)
@@ -1088,6 +1094,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             let night = item("深夜没人理就趴桌睡", #selector(toggleNightSleep)); night.state = nightSleepEnabled && nightSleepAvailable ? .on : .off
             night.isEnabled = nightSleepAvailable; night.toolTip = clips.contains(.sleeping) ? clips[.sleeping].fallback : nil; habits.addItem(night)
         }
+        if clips.contains(.guestMarisa) {
+            let guests = item("收工时偶尔有人来串门", #selector(toggleGuests)); guests.state = guestEnabled && guestAvailable ? .on : .off
+            guests.isEnabled = guestAvailable; guests.toolTip = clips[.guestMarisa].fallback ?? "一轮工作结束休息时，四分之一的机会魔理沙骑扫帚飞过；9点到22点，一天最多一次"
+            habits.addItem(guests)
+        }
         let smoke = item("换姿势时冒一团烟", #selector(toggleBridge)); smoke.state = bridgeEnabled && bridgeAvailable ? .on : .off
         smoke.isEnabled = bridgeAvailable; habits.addItem(smoke)
         let remarks = item("工作状态变化时说一句", #selector(toggleRemarks)); remarks.state = behavior.remarksEnabled ? .on : .off; habits.addItem(remarks)
@@ -1142,6 +1153,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     @objc func toggleNightSleep() {
         preferences.set(nightSleepEnabled, forKey: "noNightSleep")
         log("gate",["gate":"night_sleep","value":nightSleepEnabled ? "true" : "false"])
+        syncPlayback()
+    }
+    @objc func toggleGuests() {
+        preferences.set(guestEnabled, forKey: "noGuests")
+        log("gate",["gate":"guests","value":guestEnabled ? "true" : "false"])
         syncPlayback()
     }
     @objc func toggleBridge() {
@@ -1640,6 +1656,12 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                         && folded[1].items.contains { $0.action == #selector(resetPosition) } && folded[1].items.filter { $0.action == #selector(changeSize) }.count == 4
                         && folded[2].items.contains { $0.action == #selector(about) }, "右键子菜单内容不完整")
             checks.append("short context menu: one status line, three actions, three submenus and Quit")
+            if guestAvailable, let index = folded[0].items.firstIndex(where: { $0.action == #selector(toggleGuests) }) {
+                try require(folded[0].items[index].state == .on && guestAllowed, "来客开关默认没有打开")
+                folded[0].performActionForItem(at: index); try require(!guestEnabled && !guestAllowed, "来客开关关不掉")
+                toggleGuests(); try require(guestEnabled && guestAllowed, "来客开关打不开")
+                checks.append("the guest switch under 行为 is on by default and really turns Marisa's visits off and on")
+            } else if guestAvailable { throw NSError(domain:"ReimuPet",code:1,userInfo:[NSLocalizedDescriptionKey:"行为菜单里没有来客开关"]) }
             if !reduced, let index = menu.items.firstIndex(where: {$0.action == #selector(togglePause)}) {
                 menu.performActionForItem(at: index); try require(paused && timer == nil, "暂停菜单失败")
                 togglePause(); try require(!paused && timer != nil, "恢复失败"); checks.append("real menu pause and resume actions")

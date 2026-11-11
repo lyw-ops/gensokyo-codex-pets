@@ -1857,5 +1857,13 @@ check("in the small hours the work-started remark comes from the night set, by d
     return night == PetLines.workStartedNight[0] && day == PetLines.events[.workStarted]![1] && started(7).1 == PetLines.workStartedNight[0]
         && started(8).1 == PetLines.events[.workStarted]![0] && PetLines.workStartedNight.allSatisfy { $0.count <= 9 }
 }
+check("the menu can tell whether Marisa came today; a new day forgets it") {
+    var day = 12
+    let m=PetBehavior(now:0, breakUnit: { 0.99 }, guestUnit: { 0.1 }); m.idleAutonomy=false; m.clock = { PetClock(hour:15,month:11,day:day) }
+    m.setBase("idle",now:0); _ = gsShow(m,1); let before = m.guestCameToday()
+    m.setWorkStatus("working",activeTaskCount:1,now:10); m.setBase("round_ended",now:100); _ = gsShow(m,106.5)
+    let after = m.guestCameToday(); day = 13
+    return !before && after && !m.guestCameToday()
+}
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)
