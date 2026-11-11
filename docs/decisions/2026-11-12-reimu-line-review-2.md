@@ -48,3 +48,4 @@
 
 - 用户没有逐句看过；这是 Codex 的意见加我的取舍。
 - 第一次审读之后的句子现在都审过了；以后新写的句子还要再送。
+- 发布：提交 [f49eef7](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f49eef7b508c0e99f7724b1ba59c4e8abee2d7c7) 已推送到 origin/main。

@@ -6,7 +6,7 @@
 - 新增原生自检：宿主按 160 px 把魔理沙画在收工茶上，变化像素全在她自己的框里。
 - 行为 465 项、原生 65 项、25 个资源包与状态测试、观察器、仓库门禁通过。回退包 `build/reimu-1.42-install-20261112/rollback-1.41-build43.zip`。
 
-记录见 `docs/decisions/2026-11-12-reimu-line-review-2.md`。
+已发布 `f49eef7`。记录见 `docs/decisions/2026-11-12-reimu-line-review-2.md`。
 
 
 ## 2026-11-12 1.41 / build 43：一张机会表，运势影响好事，深夜起身有时打哈欠（夜里由我决定安装）

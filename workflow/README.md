@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **4 consumer integration** · **3 implementation** · **4 visual review**
+**2 blocked** · **30 complete** · **4 consumer integration** · **2 implementation** · **5 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -40,7 +40,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-GUEST-MARISA-001`](STATUS.md#reimu-guest-marisa-001) | **visual review** | visual review |
 | [`REIMU-INBETWEENS-BREATH-001`](STATUS.md#reimu-inbetweens-breath-001) | **complete** | — |
 | [`REIMU-KOTATSU-001`](STATUS.md#reimu-kotatsu-001) | **complete** | — |
-| [`REIMU-LINE-REVIEW-2-001`](STATUS.md#reimu-line-review-2-001) | **implementation** | implementation |
+| [`REIMU-LINE-REVIEW-2-001`](STATUS.md#reimu-line-review-2-001) | **visual review** | visual review |
 | [`REIMU-MANGA-BALLOONS-001`](STATUS.md#reimu-manga-balloons-001) | **complete** | — |
 | [`REIMU-NIGHT-SLEEP-001`](STATUS.md#reimu-night-sleep-001) | **complete** | — |
 | [`REIMU-OMIKUJI-001`](STATUS.md#reimu-omikuji-001) | **consumer integration** | consumer integration |
@@ -93,7 +93,7 @@ flowchart LR
     N_REIMU_GUEST_MARISA_001["◐ REIMU-GUEST-MARISA-001<br/>The first guest: Marisa flies past the break after work<br/>stage: visual review"]
     N_REIMU_INBETWEENS_BREATH_001["✓ REIMU-INBETWEENS-BREATH-001<br/>In-between poses for four actions, a breathing pose for sleep, and README media<br/>stage: complete"]
     N_REIMU_KOTATSU_001["✓ REIMU-KOTATSU-001<br/>The winter kotatsu and mandarin orange in place of the tea break<br/>stage: complete"]
-    N_REIMU_LINE_REVIEW_2_001["◐ REIMU-LINE-REVIEW-2-001<br/>Second line review: the 113 lines written since the 1.27 review, checked by Codex against Reimu's character<br/>stage: implementation"]
+    N_REIMU_LINE_REVIEW_2_001["◐ REIMU-LINE-REVIEW-2-001<br/>Second line review: the 113 lines written since the 1.27 review, checked by Codex against Reimu's character<br/>stage: visual review"]
     N_REIMU_MANGA_BALLOONS_001["✓ REIMU-MANGA-BALLOONS-001<br/>Draw Reimu's lines as manga speech balloons<br/>stage: complete"]
     N_REIMU_NIGHT_SLEEP_001["✓ REIMU-NIGHT-SLEEP-001<br/>Sleeping at the low table late at night, with rules for falling asleep and waking<br/>stage: complete"]
     N_REIMU_OMIKUJI_001["◐ REIMU-OMIKUJI-001<br/>The day's paper fortune, drawn by the first click of the day<br/>stage: consumer integration"]

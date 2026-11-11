@@ -20,7 +20,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-GUEST-MARISA-001` · The first guest: Marisa flies past the break after work | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-YINYANG-ORBS-001` |
 | `REIMU-INBETWEENS-BREATH-001` · In-between poses for four actions, a breathing pose for sleep, and README media | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001`, `REIMU-NIGHT-SLEEP-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
 | `REIMU-KOTATSU-001` · The winter kotatsu and mandarin orange in place of the tea break | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STRETCH-NAG-OCCASIONS-001` |
-| `REIMU-LINE-REVIEW-2-001` · Second line review: the 113 lines written since the 1.27 review, checked by Codex against Reimu's character | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-CHANCE-TABLE-001` |
+| `REIMU-LINE-REVIEW-2-001` · Second line review: the 113 lines written since the 1.27 review, checked by Codex against Reimu's character | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-CHANCE-TABLE-001` |
 | `REIMU-MANGA-BALLOONS-001` · Draw Reimu's lines as manga speech balloons | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
 | `REIMU-NIGHT-SLEEP-001` · Sleeping at the low table late at night, with rules for falling asleep and waking | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-STANDING-YAWN-001` |
 | `REIMU-OMIKUJI-001` · The day's paper fortune, drawn by the first click of the day | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-SEASONAL-BREAKS-001` |
@@ -223,16 +223,16 @@ Derived stage: **complete**.
 <a id="reimu-line-review-2-001"></a>
 ## `REIMU-LINE-REVIEW-2-001` · Second line review: the 113 lines written since the 1.27 review, checked by Codex against Reimu's character
 
-Derived stage: **implementation**.
+Derived stage: **visual review**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
 | specification | yes | `ready` | [2026-11-12-reimu-line-review-2.md](../docs/decisions/2026-11-12-reimu-line-review-2.md) | Which lines were new, the review rules and every adopted change with its reason are written down. |
-| implementation | yes | `in_progress` | [2026-11-12-reimu-line-review-2.md](../docs/decisions/2026-11-12-reimu-line-review-2.md) | 16 revised lines and one added guest line are in the working tree. |
+| implementation | yes | `ready` | [2026-11-12-reimu-line-review-2.md](../docs/decisions/2026-11-12-reimu-line-review-2.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f49eef7b508c0e99f7724b1ba59c4e8abee2d7c7) | The revised and added lines are in the published commit. |
 | technical | yes | `passed` | [2026-11-12-reimu-line-review-2.md](../docs/decisions/2026-11-12-reimu-line-review-2.md) | 465 behavior checks, 65 native checks (one new: Marisa really drawn over the tea break at 160 px), 25 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.42/build 44 bundle. |
 | visual | yes | `in_review` | [2026-11-12-reimu-line-review-2.md](../docs/decisions/2026-11-12-reimu-line-review-2.md) | The lines are Codex's review plus the designer's choices; the maintainer has not read them. |
-| consumer | yes | `in_progress` | [2026-11-12-reimu-line-review-2.md](../docs/decisions/2026-11-12-reimu-line-review-2.md) | Installed as 1.42/build 44 at 04:38 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. |
-| publication | yes | `unpublished` | — | Not committed yet. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-line-review-2.md](../docs/decisions/2026-11-12-reimu-line-review-2.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f49eef7b508c0e99f7724b1ba59c4e8abee2d7c7) | Installed as 1.42/build 44 at 04:38 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. |
+| publication | yes | `published` | [2026-11-12-reimu-line-review-2.md](../docs/decisions/2026-11-12-reimu-line-review-2.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f49eef7b508c0e99f7724b1ba59c4e8abee2d7c7) | The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide ("是否安装是否推送提交都由你决定"). |
 
 <a id="reimu-manga-balloons-001"></a>
 ## `REIMU-MANGA-BALLOONS-001` · Draw Reimu's lines as manga speech balloons
