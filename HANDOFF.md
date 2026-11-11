@@ -11,6 +11,9 @@
 
 下面各条和旧记录里写的「Harness `docs/decisions/…`」现在指本仓库的 `docs/decisions/…`；「Harness `build/…`」指本仓库不进 Git 的 `build/`（本地工具包和回退包也搬过来了）。
 构建和素材校验仍然要用 Sprite Harness 的 Python 环境（Pillow 和 `sprite-harness` 命令），这层依赖没有变。
+本地的 101 个工具包、对照图和回退包目录已经从 Harness 的 `build/` 移到本仓库的 `build/`（清单 `build/MOVED-FROM-HARNESS.txt`）；
+本仓库根目录有一个不进 Git 的符号链接 `.venv → ../Spirite harness/.venv`，工具包脚本靠它找到 Harness 的环境。
+构建命令里的 `PY` 现在可以写成本仓库的 `.venv/bin/python`。完整经过见 `docs/decisions/2026-11-11-records-and-kits-separated-from-harness.md`。
 
 
 ## 2026-11-11 1.29 / build 31：右键菜单精简
