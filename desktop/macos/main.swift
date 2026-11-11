@@ -244,6 +244,14 @@ struct ClipSpec {
                  baseKey:"PetTeaBreakBaseSHA256",manifestKey:"PetTeaBreakManifestSHA256",
                  placement:.full,supportEdge:585.0/596,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetKotatsuManifestSHA256") == nil ? [] : [
+        // The winter break: the tea scene with the table turned into a kotatsu and a mandarin
+        // orange in her hands, so it shares the tea break's canvas, scale and support edge.
+        ClipSpec(artwork:.kotatsu,directory:"Kotatsu",option:"--kotatsu-root",
+                 side:596,frameCount:48,fps:10,stateSet:"tea",state:"kotatsu_break",
+                 baseKey:"PetKotatsuBaseSHA256",manifestKey:"PetKotatsuManifestSHA256",
+                 placement:.full,supportEdge:585.0/596,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetYawnManifestSHA256") == nil ? [] : [
         // A pose table on the standing canvas (0 standing, 1 hand rising, 2 hand over mouth,
         // 3 standing), so the yawn shares the standing figure's scale and shoe line exactly.
@@ -520,6 +528,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
 
     /// A damaged or missing tea package simply means she stands up when a round ends.
     var teaAvailable: Bool { clips.contains(.teaBreak) && clips.isVerified(.teaBreak) }
+    /// Without the kotatsu drawings the winter break is the tea break, as in the other seasons.
+    var kotatsuAvailable: Bool { clips.contains(.kotatsu) && clips.isVerified(.kotatsu) }
     /// Without the yawn drawings a sleepy click is answered with the ordinary blink.
     var yawnAvailable: Bool { clips.contains(.yawn) && clips.isVerified(.yawn) }
     /// Night sleep needs its packaged poses; the menu switch and a pause both keep her standing.
@@ -753,7 +763,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, kotatsuAllowed:kotatsuAvailable)
         behaviorNode = output.node
         reactionCaption = output.caption
         balloonStyle = output.balloon
@@ -790,7 +800,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             } else { bridgeStarted = nil; bridgeFrom = nil }
         }
         view.image = shown; view.overlay = puff
-        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : "吃饭坐姿"))))))))))))))
+        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : "吃饭坐姿")))))))))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
         if playing && !output.wantsAnimation && bridgeStarted == nil {
             playing = false; timer?.invalidate(); timer = nil
@@ -819,7 +829,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, kotatsuAllowed:kotatsuAvailable).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -832,7 +842,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func makeMenu() -> NSMenu {
         let menu = NSMenu(); menu.delegate = self; menu.autoenablesItems = false
-        let headingText = displayedArtwork == .workEatingTier1 ? "灵梦 · 1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "灵梦 · 2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "灵梦 · 3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "灵梦 · 4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "灵梦 · 5项以上任务吃饭" : (displayedArtwork == .teaBreak ? "灵梦 · 收工喝茶" : (displayedArtwork == .slouch ? "灵梦 · 双手托腮" : (displayedArtwork == .sleeping ? "灵梦 · 伏桌睡觉" : "灵梦 · 常态站姿")))))))
+        let headingText = displayedArtwork == .workEatingTier1 ? "灵梦 · 1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "灵梦 · 2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "灵梦 · 3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "灵梦 · 4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "灵梦 · 5项以上任务吃饭" : (displayedArtwork == .teaBreak ? "灵梦 · 收工喝茶" : (displayedArtwork == .kotatsu ? "灵梦 · 被炉蜜柑" : (displayedArtwork == .slouch ? "灵梦 · 双手托腮" : (displayedArtwork == .sleeping ? "灵梦 · 伏桌睡觉" : "灵梦 · 常态站姿"))))))))
         // The top level stays short: one status line, three actions, three submenus and Quit.
         // Everything that is only read, never clicked, lives under 更多.
         var details = [NSMenuItem](), warnings = [NSMenuItem]()
@@ -883,6 +893,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         }
         if clips.contains(.droop), let reason = clips[.droop].fallback {
             let warning = item("垂头叹气不可用，出错时只皱一下眼",nil)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
+        }
+        if clips.contains(.kotatsu), let reason = clips[.kotatsu].fallback {
+            let warning = item("被炉不可用，冬天收工后照常喝茶",nil)
             warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if clips.contains(.teaBreak), let reason = clips[.teaBreak].fallback {
@@ -1156,6 +1170,26 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 try require(artworkRect(in:NSRect(x:0,y:0,width:160,height:160),artwork:.teaBreak) == artworkRect(in:NSRect(x:0,y:0,width:160,height:160),artwork:.workEatingTier3),
                             "收工茶与工作吃饭的位置不一致")
                 checks.append("tea break native identity, 48-frame selection, reduced motion, standing fallback and the work meals' placement")
+            }
+            if clips.contains(.kotatsu) {
+                let kotatsu = clips[.kotatsu], box = NSRect(x:0,y:0,width:160,height:160)
+                try require(kotatsu.fallback == nil && kotatsu.images.count == 48 && abs(kotatsu.total-4.8)<0.000001, "被炉资源无效")
+                // The same round end in January and in July: the kotatsu in winter only.
+                func roundEnd(month: Int) -> PetBehavior {
+                    let m = PetBehavior(now:0); m.clock = { PetClock(hour:15,month:month,day:15) }
+                    m.setWorkStatus("working",activeTaskCount:3,now:0); _ = m.presentation(now:1,availableWorkTiers:[1,2,3,4,5],teaAllowed:true,kotatsuAllowed:true)
+                    m.setBase("round_ended",now:60); return m
+                }
+                let winter = roundEnd(month:1), summer = roundEnd(month:7)
+                let bite = winter.presentation(now:61.2,availableWorkTiers:[1,2,3,4,5],teaAllowed:true,kotatsuAllowed:true)
+                try require(bite.node == "kotatsu_break" && bite.artwork == .kotatsu && bite.frame == 12 && image(for:bite) === kotatsu.images[12]
+                            && kotatsu.images[12] !== kotatsu.images[0], "冬天一轮结束没有进被炉")
+                let stillIn = winter.presentation(now:61.2,motionAllowed:false,availableWorkTiers:[1,2,3,4,5],teaAllowed:true,kotatsuAllowed:true)
+                try require(stillIn.artwork == .kotatsu && stillIn.frame == 0 && !stillIn.wantsAnimation, "减弱动态下被炉仍在动")
+                try require(summer.presentation(now:61.2,availableWorkTiers:[1,2,3,4,5],teaAllowed:true,kotatsuAllowed:true).artwork == .teaBreak, "夏天也进了被炉")
+                try require(winter.presentation(now:61.2,availableWorkTiers:[1,2,3,4,5],teaAllowed:true,kotatsuAllowed:false).artwork == .teaBreak, "被炉不可用时没有回到喝茶")
+                try require(artworkRect(in:box,artwork:.kotatsu) == artworkRect(in:box,artwork:.teaBreak), "被炉与收工茶的位置不一致")
+                checks.append("kotatsu native identity, winter-only selection, reduced motion, tea fallback and the tea break's placement")
             }
             if clips.contains(.yawn) {
                 let yawn = clips[.yawn]
@@ -1618,7 +1652,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || (nightSleepBuild && spec.artwork == .sleeping) {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || (nightSleepBuild && spec.artwork == .sleeping) {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -1701,6 +1735,9 @@ do {
             "sweep_reason":clips.contains(.sweep) ? (clips[.sweep].fallback ?? "none") : "not packaged",
             "sit_frames":clips.contains(.sit) ? clips[.sit].images.count : 0,
             "sit_reason":clips.contains(.sit) ? (clips[.sit].fallback ?? "none") : "not packaged",
+            "kotatsu_frames":clips.contains(.kotatsu) ? clips[.kotatsu].images.count : 0,
+            "kotatsu_duration":clips.contains(.kotatsu) ? clips[.kotatsu].total : 0,
+            "kotatsu_reason":clips.contains(.kotatsu) ? (clips[.kotatsu].fallback ?? "none") : "not packaged",
             "tea_break_frames":clips.contains(.teaBreak) ? clips[.teaBreak].images.count : 0,
             "tea_break_duration":clips.contains(.teaBreak) ? clips[.teaBreak].total : 0,
             "tea_break_reason":clips.contains(.teaBreak) ? (clips[.teaBreak].fallback ?? "none") : "not packaged",

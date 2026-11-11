@@ -16,6 +16,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-FAILURE-DROOP-001` · Hanging her head and sighing once when the observed work fails | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STANDING-YAWN-001` |
 | `REIMU-GOHEI-FLOAT-SWEEP-001` · Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-FAILURE-DROOP-001`, `REIMU-NIGHT-SLEEP-001` |
 | `REIMU-INBETWEENS-BREATH-001` · In-between poses for four actions, a breathing pose for sleep, and README media | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001`, `REIMU-NIGHT-SLEEP-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
+| `REIMU-KOTATSU-001` · The winter kotatsu and mandarin orange in place of the tea break | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-STRETCH-NAG-OCCASIONS-001` |
 | `REIMU-MANGA-BALLOONS-001` · Draw Reimu's lines as manga speech balloons | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
 | `REIMU-NIGHT-SLEEP-001` · Sleeping at the low table late at night, with rules for falling asleep and waking | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-STANDING-YAWN-001` |
 | `REIMU-POOF-BRIDGE-001` · Smoke display bridge between pose families | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TEA-BREAK-001` |
@@ -152,6 +153,20 @@ Derived stage: **complete**.
 | visual | yes | `approved` | [2026-11-11-reimu-in-between-poses-breathing-and-readme.md](../docs/decisions/2026-11-11-reimu-in-between-poses-breathing-and-readme.md) | With five GIFs delivered and told that the breathing is only a pixel or two at 160 px and shimmers a little, the maintainer replied "可以，安装" on 2026-11-11. The GIFs were offline composites; the in-app look had not been seen at approval time. |
 | consumer | yes | `verified` | [2026-11-11-reimu-in-between-poses-breathing-and-readme.md](../docs/decisions/2026-11-11-reimu-in-between-poses-breathing-and-readme.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/422ceea7e4801b429763e88117d7712f16116efd) | Installed as 1.30/build 32, built from the sources later published unchanged; every asset reason is none. |
 | publication | yes | `published` | [2026-11-11-reimu-in-between-poses-breathing-and-readme.md](../docs/decisions/2026-11-11-reimu-in-between-poses-breathing-and-readme.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/422ceea7e4801b429763e88117d7712f16116efd), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/releases/tag/v1.30) | The commit is on origin/main and the annotated tag v1.30, the first tag of this repository, marks the commit that records this; the maintainer answered "提交推送并打标签" on 2026-11-11. No GitHub release with binaries was made. |
+
+<a id="reimu-kotatsu-001"></a>
+## `REIMU-KOTATSU-001` · The winter kotatsu and mandarin orange in place of the tea break
+
+Derived stage: **implementation**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-11-11-reimu-winter-kotatsu.md](../docs/decisions/2026-11-11-reimu-winter-kotatsu.md) | Second batch of the plan shown to the maintainer; answered "做被炉" on 2026-11-11. The winter months, the loop, the lines and the fallbacks are written down. |
+| implementation | yes | `in_progress` | [2026-11-11-reimu-winter-kotatsu.md](../docs/decisions/2026-11-11-reimu-winter-kotatsu.md) | kotatsu_break-v1 (with the approval record), the winter switch and its lines are in the working tree, not committed. |
+| technical | yes | `passed` | [2026-11-11-reimu-winter-kotatsu.md](../docs/decisions/2026-11-11-reimu-winter-kotatsu.md) | Harness 0.8.0 validation and pixel gates for the three kotatsu poses, 389 behavior checks, 53 native checks, 19 package and status tests, the repository gate and strict signatures passed on the installed 1.32/build 34 bundle. |
+| visual | yes | `approved` | [2026-11-11-reimu-winter-kotatsu.md](../docs/decisions/2026-11-11-reimu-winter-kotatsu.md) | With three review images delivered and told the known limits, the maintainer replied "可以，安装" on 2026-11-11. The GIFs were offline composites; the app will not show the kotatsu before 1 December, so the in-app look had not been seen. |
+| consumer | yes | `verified` | [2026-11-11-reimu-winter-kotatsu.md](../docs/decisions/2026-11-11-reimu-winter-kotatsu.md) | Installed as 1.32/build 34, identical to the build; every asset reason is none and the kotatsu loop has 48 frames. Built from the working tree, which is not committed yet. |
+| publication | yes | `unpublished` | — | Not committed. |
 
 <a id="reimu-manga-balloons-001"></a>
 ## `REIMU-MANGA-BALLOONS-001` · Draw Reimu's lines as manga speech balloons

@@ -1230,5 +1230,46 @@ check("on an occasion her idle notice rotation gains that line, and only then") 
     let eve=PetLines.lines(for:.notice,scene:.idle,clock:PetClock(hour:9,month:12,day:31))
     return eve.count == plain.count + 1 && eve.last == "除夕，等着敲钟" && !PetLines.lines(for:.notice,scene:.working,clock:PetClock(hour:9,month:12,day:31)).contains("除夕，等着敲钟")
 }
-print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder and occasion checks passed; total \(checks.count)")
+
+// Winter: the break after work is spent in the kotatsu.
+func ktWorker(month: Int, sitting: Double = 200, remarks: Bool = true, kotatsu: Bool = true) -> PetBehavior {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.remarksEnabled=remarks; m.clock = { PetClock(hour:15,month:month,day:15) }
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = m.presentation(now:1,teaAllowed:true,stretchAllowed:true,kotatsuAllowed:kotatsu)
+    m.setBase("round_ended",now:sitting); return m
+}
+func ktShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, kotatsu: Bool = true) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,teaAllowed:true,stretchAllowed:true,kotatsuAllowed:kotatsu)
+}
+check("December to February count as winter, the other months do not") {
+    [12,1,2].allSatisfy { PetClock(hour:9,month:$0,day:10).isWinter } && (3...11).allSatisfy { !PetClock(hour:9,month:$0,day:10).isWinter }
+}
+check("in winter a finished round puts her in the kotatsu, and says so") {
+    let m=ktWorker(month:1); let p=ktShow(m,201.25)
+    return p.node == "kotatsu_break" && p.artwork == .kotatsu && p.frame == 12 && PetLines.roundEndedWinter.contains(p.caption)
+}
+check("in the other seasons, without a clock, or without the drawings it is the tea break") {
+    let summer=ktShow(ktWorker(month:7),201.25), missing=ktShow(ktWorker(month:1,kotatsu:false),201.25,kotatsu:false)
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.setWorkStatus("working",activeTaskCount:1,now:0); _ = ktShow(m,1); m.setBase("round_ended",now:200)
+    return summer.artwork == .teaBreak && PetLines.events[.roundEnded]!.contains(summer.caption) && missing.artwork == .teaBreak
+        && PetLines.events[.roundEnded]!.contains(missing.caption) && ktShow(m,201.25).artwork == .teaBreak
+}
+check("clicked in the kotatsu she answers from inside it, in its own words") {
+    let m=ktWorker(month:12); _ = ktShow(m,204); m.click(now:205); let p=ktShow(m,205.1)
+    m.click(now:205.3); let q=ktShow(m,205.4)
+    return p.node == "react_notice" && p.artwork == .kotatsu && PetLines.notice[.kotatsu]!.contains(p.caption)
+        && q.artwork == .kotatsu && PetLines.poke[.kotatsu]!.contains(q.caption)
+}
+check("reduced motion keeps her in the kotatsu on its first drawing") {
+    let p=ktShow(ktWorker(month:2),201.25,motion:false); return p.artwork == .kotatsu && p.frame == 0 && !p.wantsAnimation
+}
+check("after the kotatsu she stands up and stretches with the winter words") {
+    let m=ktWorker(month:1); _ = ktShow(m,201); m.setBase("idle",now:230); let wide=ktShow(m,231.8)
+    let t=ktWorker(month:7); _ = ktShow(t,201); t.setBase("idle",now:230)
+    return wide.node == "idle_stretch" && wide.frame == 3 && wide.caption == PetLines.stretchWinter[0]
+        && PetLines.stretchWinter.contains("真不想出被炉") && !PetLines.stretchWinter.contains("茶也喝完了") && ktShow(t,231.8).caption == PetLines.stretch[0]
+}
+check("the kotatsu belongs to the table family and is held like the tea") {
+    PoseFamily(.kotatsu) == .table && PetScene.kotatsu.heldArtwork == .kotatsu && PetScene.kotatsu.heldFrameCount == 48 && !PetScene.kotatsu.isEating
+}
+print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion and kotatsu checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

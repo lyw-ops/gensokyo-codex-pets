@@ -15,6 +15,7 @@ def main():
     p.add_argument('--work-tier-4',type=Path,help='Visually approved exact 596px task_4 eating-keyframes work-eating package')
     p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 eating-keyframes work-eating package')
     p.add_argument('--tea-break',type=Path,help='Exact 596px tea_break-v1 package shown after a round of work')
+    p.add_argument('--kotatsu',type=Path,help='Exact 596px kotatsu_break-v1 package shown instead of the tea break from December to February')
     p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v2 pose table')
     p.add_argument('--droop',type=Path,help='Exact 1254px standing droop-v2 pose table shown once when the observed work fails')
     p.add_argument('--gohei',type=Path,help='Exact 1254px standing gohei-v2 pose table drawn on the fourth click of her standing pose')
@@ -251,6 +252,21 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(tea/record['file'])==record['sha256']
         assert tm['frames'][0]['sha256']==tm['base']['sha256']==tm['frames'][-1]['sha256']
+    if a.kotatsu:
+        kot=a.kotatsu.resolve()
+        assert kot not in app.parents and app not in kot.parents
+        assert sha(kot/'source.json')=='85b22aab0e532fdb12c7200fe7ea2936d9833252fe6c8127dcf62412d26a2cc5', 'Unpinned kotatsu manifest'
+        km=json.loads((kot/'source.json').read_text())
+        assert km['exact_frame_source_version']==1 and km['character']=='reimu'
+        assert km['state_set']=='tea' and km['state']=='kotatsu_break'
+        assert km['canvas']=={'width':596,'height':596}
+        assert km['playback']=={'fps':10,'frame_count':48,'loop':True}
+        assert km['base']['file']=='base.png'
+        assert len(km['frames'])==48 and sha(kot/'base.png')==km['base']['sha256']
+        for i,record in enumerate(km['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(kot/record['file'])==record['sha256']
+        assert km['frames'][0]['sha256']==km['base']['sha256']==km['frames'][-1]['sha256']
     if a.slouch:
         assert a.slouch.resolve() not in app.parents and app not in a.slouch.resolve().parents
         sm=json.loads((a.slouch/'source.json').read_text())
@@ -301,7 +317,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.31','33') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.32','34') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -354,6 +370,9 @@ def main():
     if a.sit:
         shutil.copytree(a.sit,resources/'Sit',copy_function=shutil.copyfile)
         info.update(PetSitBaseSHA256=sha(resources/'Sit/base.png'),PetSitManifestSHA256=sha(resources/'Sit/source.json'))
+    if a.kotatsu:
+        shutil.copytree(a.kotatsu,resources/'Kotatsu',copy_function=shutil.copyfile)
+        info.update(PetKotatsuBaseSHA256=sha(resources/'Kotatsu/base.png'),PetKotatsuManifestSHA256=sha(resources/'Kotatsu/source.json'))
     if a.tea_break:
         shutil.copytree(a.tea_break,resources/'TeaBreak',copy_function=shutil.copyfile)
         info.update(PetTeaBreakBaseSHA256=sha(resources/'TeaBreak/base.png'),

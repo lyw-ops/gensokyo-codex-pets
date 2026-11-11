@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -164,6 +164,8 @@ enum PetScene: Hashable {
     case idle, working, waiting, meal, slouch
     /// The cup of tea at the low table after a round of work.
     case tea
+    /// The same break in winter: tucked into the kotatsu with a mandarin orange.
+    case kotatsu
     case tier(Int)
 
     var isEating: Bool {
@@ -173,13 +175,14 @@ enum PetScene: Hashable {
     /// The seated work-eating clip this scene keeps on screen during a light reaction.
     var heldArtwork: PetArtwork? {
         if self == .tea { return .teaBreak }
+        if self == .kotatsu { return .kotatsu }
         guard case .tier(let tier) = self else { return nil }
         return [1: .workEatingTier1, 2: .workEatingTier2, 3: .workEatingTier3,
                 4: .workEatingTier4, 5: .workEatingTier5][tier]
     }
     var heldFrameCount: Int {
         if case .tier(2) = self { return 16 }
-        if self == .tea { return 48 }
+        if self == .tea || self == .kotatsu { return 48 }
         return 24
     }
 }
@@ -191,6 +194,8 @@ struct PetClock {
     var isNewYear: Bool { month == 1 && day <= 3 }
     /// Late night and early morning, when she would rather be asleep.
     var isSleepy: Bool { hour >= 23 || hour <= 7 }
+    /// December to February: the break after work moves from the tea table into the kotatsu.
+    var isWinter: Bool { month == 12 || month <= 2 }
 }
 
 /// Something that really happened to the observed work, which she remarks on once.
@@ -215,6 +220,7 @@ enum PetLines {
         .meal: ["嗯？供品还没吃完", "吃饭时别搭话"],
         .slouch: ["偷个懒，别声张", "巫女也要休息"],
         .tea: ["嗯？喝茶呢", "要来一杯吗？", "茶是刚泡的"],
+        .kotatsu: ["嗯？剥蜜柑呢", "被炉里最暖和", "要来一瓣吗？"],
         .tier(1): ["就一个饭团…唉", "香火钱要是多点", "省着点吃吧"],
         .tier(2): ["嗯？等我咽下去", "饭团是自己捏的", "梅干馅的，不给"],
         .tier(3): ["有饭吃就是好日子", "配茶刚刚好", "白饭最实在"],
@@ -228,6 +234,7 @@ enum PetLines {
         .meal: ["别戳，会噎到", "供品不分你"],
         .slouch: ["我还没歇够呢"],
         .tea: ["茶要洒了啦", "别碰，烫"],
+        .kotatsu: ["别掀被子，冷", "蜜柑不分你"],
         .tier(1): ["别戳，饭团就一个", "掉了你赔啊"],
         .tier(2): ["饭团要掉啦", "别晃，海苔要掉"],
         .tier(3): ["别戳，饭要洒了", "别闹，筷子要掉"],
@@ -242,6 +249,7 @@ enum PetLines {
         .meal: ["……让我好好吃", "……吃饭最大"],
         .slouch: ["……别吵我偷懒"],
         .tea: ["……让我喝完"],
+        .kotatsu: ["……不想出来"],
     ]
     /// The annoyed drawing is the seated onigiri frown, so its eating line is kept only
     /// where she really was eating.
@@ -264,6 +272,9 @@ enum PetLines {
     static let asleep = "呼…"
     /// Standing up from the table after a round of real work, with the stretch.
     static let stretch = ["嗯——舒服", "坐久了，腰酸", "茶也喝完了"]
+    /// The winter counterparts, when the break was spent in the kotatsu: the round-end remark and the stretch.
+    static let roundEndedWinter = ["收工，钻被炉", "告一段落，吃蜜柑", "先暖和一会儿"]
+    static let stretchWinter = ["嗯——舒服", "坐久了，腰酸", "真不想出被炉"]
 
     /// What she says when the observed work really changes. A finished round is never
     /// called a success: the observer only knows that it ended.
@@ -333,7 +344,7 @@ enum PetLines {
         let clocks = (0..<24).map { PetClock(hour: $0, month: 1 + $0 % 12, day: 15) }
             + [PetClock(hour: 9, month: 1, day: 1)]
         return [notice, poke, stare, annoyed].flatMap { $0.values.joined() } + annoyedEating
-            + drag + landing + feed + yawn + stretch + occasions.map(\.line) + nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting] + events.values.joined()
+            + drag + landing + feed + yawn + stretch + roundEndedWinter + stretchWinter + occasions.map(\.line) + nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting] + events.values.joined()
             + clocks.flatMap { [hourLine($0), seasonLine($0), greeting($0)] }
     }
 
@@ -446,6 +457,9 @@ final class PetBehavior {
     private var goheiVisible = false
     private var sweepVisible = false
     private var stretchVisible = false
+    private var kotatsuVisible = false
+    /// In winter, with its drawings there, the break after work is the kotatsu instead of the tea.
+    private var winterBreak: Bool { kotatsuVisible && (clock?().isWinter ?? false) }
     /// A sitting of at least this long earns the stretch when she is back on her feet.
     static let stretchAfterWork = 180.0
     /// When the current sitting began; unlike `busySince` the long-work remark does not move it.
@@ -517,7 +531,11 @@ final class PetBehavior {
         guard remarksEnabled else { return }
         let urgent = [.greeting, .needsInput, .failed, .interrupted, .roundEnded, .longWork, .waitNag, .waitLong].contains(event)
         guard urgent || now - lastRemark >= 120 else { return }
-        guard let text = PetLines.line(for: event, turn: nextTurn(event.rawValue), clock: clock?()) else { return }
+        let turn = nextTurn(event.rawValue)
+        // The round-end remark names what she is about to do, so in winter it names the kotatsu.
+        let winter = event == .roundEnded && winterBreak
+        guard let text = winter ? PetLines.roundEndedWinter[turn % PetLines.roundEndedWinter.count]
+                                : PetLines.line(for: event, turn: turn, clock: clock?()) else { return }
         remark = (text, now, now + hold, PetLines.beat(for: event))
         lastRemark = now
         trace("remark", ["event": event.rawValue, "line": text])
@@ -677,11 +695,12 @@ final class PetBehavior {
         // idle, or straight after the round where no tea is drawn. Anything else forfeits it.
         if previous == "working" { stretchEarned = state == "round_ended" && now - sittingBegan >= PetBehavior.stretchAfterWork }
         else if state != "idle" { stretchEarned = false }
-        let standingAgain = (state == "idle" && previous == "round_ended" && hadTea) || (state == "round_ended" && !(teaBreak && teaVisible))
+        let standingAgain = (state == "idle" && previous == "round_ended" && hadTea) || (state == "round_ended" && !(teaBreak && (teaVisible || winterBreak)))
         if stretchEarned && standingAgain {
             stretchEarned = false
             if stretchVisible, action == nil, !dragging, start(.stretch, now: now), remarksEnabled {
-                let line = PetLines.stretch[nextTurn("stretch") % PetLines.stretch.count]
+                let lines = winterBreak ? PetLines.stretchWinter : PetLines.stretch
+                let line = lines[nextTurn("stretch") % lines.count]
                 reactionLine = line; remark = nil; lastRemark = now
                 trace("remark", ["event": "stretch", "line": line, "with": PetAction.stretch.rawValue])
             }
@@ -847,6 +866,7 @@ final class PetBehavior {
             let tier = PetBehavior.foodTier(activeTaskCount: activeTaskCount)
             return (1...5).contains(tier) && visibleWorkTiers.contains(tier) ? .tier(tier) : .working
         }
+        if base == "round_ended" && teaBreak && winterBreak { return .kotatsu }
         if base == "round_ended" && teaBreak && teaVisible { return .tea }
         return base == "needs_input" ? .waiting : .idle
     }
@@ -920,8 +940,9 @@ final class PetBehavior {
                       waitSlouchAllowed: Bool = false, droopAllowed: Bool = false,
                       nightSleepAllowed: Bool = false, goheiAllowed: Bool = false,
                       floatAllowed: Bool = false, sweepAllowed: Bool = false,
-                      stretchAllowed: Bool = false) -> PetPresentation {
+                      stretchAllowed: Bool = false, kotatsuAllowed: Bool = false) -> PetPresentation {
         expire(now: now)
+        kotatsuVisible = kotatsuAllowed
         stretchVisible = stretchAllowed
         if !stretchAllowed && action == .stretch { finishAction(now: now, reason: "stretch_unavailable") }
         goheiVisible = goheiAllowed
@@ -1010,6 +1031,12 @@ final class PetBehavior {
                                        frame: motionAllowed ? Int(max(0, now - baseStarted) * 20) % PetBehavior.waitSlouchFrames : 0,
                                        caption: caption, wantsAnimation: true, artwork: .slouch)
             }
+            // In the kotatsu she answers without coming out of it.
+            if [.notice, .poke, .stare].contains(current), reactionScene == .kotatsu, base == "round_ended", teaBreak, winterBreak {
+                return PetPresentation(node: current.rawValue,
+                                       frame: motionAllowed ? Int(max(0, now - baseStarted) * 10) % PetScene.kotatsu.heldFrameCount : 0,
+                                       caption: caption, wantsAnimation: true, artwork: .kotatsu)
+            }
             // The same holds for her tea: the cup stays in her hands while she answers.
             if [.notice, .poke, .stare].contains(current), reactionScene == .tea, base == "round_ended", teaBreak, teaAllowed {
                 return PetPresentation(node: current.rawValue,
@@ -1034,6 +1061,10 @@ final class PetBehavior {
             return PetPresentation(node: "work_fallback_tier_\(displayedFoodTier)",
                                    frame: motionAllowed ? Int(t * 20) % 140 : 0,
                                    caption: words, wantsAnimation: motionAllowed)
+        }
+        if base == "round_ended" && teaBreak && winterBreak {
+            return PetPresentation(node: "kotatsu_break", frame: motionAllowed ? Int(t * 10) % PetScene.kotatsu.heldFrameCount : 0,
+                                   caption: words, wantsAnimation: motionAllowed, artwork: .kotatsu)
         }
         if base == "round_ended" && teaBreak && teaAllowed {
             return PetPresentation(node: "tea_break", frame: motionAllowed ? Int(t * 10) % PetScene.tea.heldFrameCount : 0,

@@ -1,5 +1,20 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-11 1.32 / build 34：冬天的被炉和蜜柑
+
+规划里的第二批。用户回复「做被炉」，看过动图后回复「可以，安装」。随 1.32 / build 34 安装。
+
+- `kotatsu_break-v1`（`pets/reimu/animations/tea/sources/`，596 px、48 帧）：以收工茶的静止姿态为底，圆桌变被炉、茶壶变蜜柑篮、手里一个剥开的蜜柑；时间线和收工茶相同。
+- 12–2 月（`PetClock.isWinter`）且素材可用时，一轮结束后的休息显示被炉（`kotatsu_break`、`PetScene.kotatsu`）；否则照旧是收工茶。没有菜单开关。
+  收工那句、三组点击台词和伸懒腰的第三句都有冬天的版本。`presentation(… kotatsuAllowed:)`。
+- `build.py --kotatsu` 钉的是带确认记录的清单 `85b22aab…`。行为 389 项、原生 53 项、19 个资源包与状态测试、仓库门禁在安装的这份构建上通过。
+- 回退包 `build/reimu-1.32-install-20261111/rollback-1.31-build33.zip`。工具包 `build/reimu-kotatsu-v1/`（第一张 K2 领巾画成红色，退回重画，留在 `delivered/rejected/`）。
+- 安装当天是 11 月 11 日，被炉要到 12 月 1 日才会第一次出现；到时值得看一眼实际效果。
+- 还没做：夜里睡觉仍在原来的矮桌；正月初诣；第三批（香火账、摸头）；来客；按行为日志调参。
+
+记录见 `docs/decisions/2026-11-11-reimu-winter-kotatsu.md`。
+
+
 ## 2026-11-11 1.31 / build 33：收工伸懒腰、等待催促、岁时台词
 
 用户问还能做什么，我按「补空缺 → 岁时 → 互动 → 来客」排了三批加一个长期方向，用户回复「做 1.31」；看过动图后回复「可以，安装」。随 1.31 / build 33 安装。
