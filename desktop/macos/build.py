@@ -19,6 +19,7 @@ def main():
     p.add_argument('--break-dango',type=Path,help='Exact 596px dango_break-v1 package: the break after work in spring, chosen by chance over the tea')
     p.add_argument('--break-ice',type=Path,help='Exact 596px ice_break-v1 package: the break after work in summer, chosen by chance over the tea')
     p.add_argument('--break-potato',type=Path,help='Exact 596px potato_break-v1 package: the break after work in autumn, chosen by chance over the tea')
+    p.add_argument('--break-sake',type=Path,help='Exact 596px sake_break-v1 package: the evening drink after work from seven until midnight, chosen by chance')
     p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v2 pose table')
     p.add_argument('--droop',type=Path,help='Exact 1254px standing droop-v2 pose table shown once when the observed work fails')
     p.add_argument('--gohei',type=Path,help='Exact 1254px standing gohei-v2 pose table drawn on the fourth click of her standing pose')
@@ -363,6 +364,21 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(sb_potato/record['file'])==record['sha256']
         assert sbm_potato['frames'][0]['sha256']==sbm_potato['base']['sha256']==sbm_potato['frames'][-1]['sha256']
+    if a.break_sake:
+        sb_sake=a.break_sake.resolve()
+        assert sb_sake not in app.parents and app not in sb_sake.parents
+        assert sha(sb_sake/'source.json')=='8694517ef9406e58a567e3c2f8f404f52be80952c6d94123507c8fb8a9825563', 'Unpinned sake break manifest'
+        sbm_sake=json.loads((sb_sake/'source.json').read_text())
+        assert sbm_sake['exact_frame_source_version']==1 and sbm_sake['character']=='reimu'
+        assert sbm_sake['state_set']=='tea' and sbm_sake['state']=='sake_break'
+        assert sbm_sake['canvas']=={'width':596,'height':596}
+        assert sbm_sake['playback']=={'fps':10,'frame_count':48,'loop':True}
+        assert sbm_sake['base']['file']=='base.png'
+        assert len(sbm_sake['frames'])==48 and sha(sb_sake/'base.png')==sbm_sake['base']['sha256']
+        for i,record in enumerate(sbm_sake['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(sb_sake/record['file'])==record['sha256']
+        assert sbm_sake['frames'][0]['sha256']==sbm_sake['base']['sha256']==sbm_sake['frames'][-1]['sha256']
     if a.slouch:
         assert a.slouch.resolve() not in app.parents and app not in a.slouch.resolve().parents
         sm=json.loads((a.slouch/'source.json').read_text())
@@ -413,7 +429,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.37','39') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.38','40') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -484,6 +500,9 @@ def main():
     if a.break_potato:
         shutil.copytree(a.break_potato,resources/'BreakPotato',copy_function=shutil.copyfile)
         info.update(PetBreakPotatoBaseSHA256=sha(resources/'BreakPotato/base.png'),PetBreakPotatoManifestSHA256=sha(resources/'BreakPotato/source.json'))
+    if a.break_sake:
+        shutil.copytree(a.break_sake,resources/'BreakSake',copy_function=shutil.copyfile)
+        info.update(PetBreakSakeBaseSHA256=sha(resources/'BreakSake/base.png'),PetBreakSakeManifestSHA256=sha(resources/'BreakSake/source.json'))
     if a.kotatsu:
         shutil.copytree(a.kotatsu,resources/'Kotatsu',copy_function=shutil.copyfile)
         info.update(PetKotatsuBaseSHA256=sha(resources/'Kotatsu/base.png'),PetKotatsuManifestSHA256=sha(resources/'Kotatsu/source.json'))

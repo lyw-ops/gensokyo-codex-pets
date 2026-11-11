@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **3 consumer integration** · **2 implementation** · **1 visual review**
+**2 blocked** · **30 complete** · **3 consumer integration** · **3 implementation** · **1 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -33,6 +33,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-DIALOGUE-ACTIONS-001`](STATUS.md#reimu-dialogue-actions-001) | **complete** | — |
 | [`REIMU-EATING-KEYFRAMES-INTAKE-001`](STATUS.md#reimu-eating-keyframes-intake-001) | **complete** | — |
 | [`REIMU-EATING-KEYFRAMES-RUNTIME-001`](STATUS.md#reimu-eating-keyframes-runtime-001) | **complete** | — |
+| [`REIMU-EVENING-SAKE-001`](STATUS.md#reimu-evening-sake-001) | **implementation** | implementation |
 | [`REIMU-FAILURE-DROOP-001`](STATUS.md#reimu-failure-droop-001) | **complete** | — |
 | [`REIMU-GOHEI-FLOAT-SWEEP-001`](STATUS.md#reimu-gohei-float-sweep-001) | **complete** | — |
 | [`REIMU-INBETWEENS-BREATH-001`](STATUS.md#reimu-inbetweens-breath-001) | **complete** | — |
@@ -81,6 +82,7 @@ flowchart LR
     N_REIMU_DIALOGUE_ACTIONS_001["✓ REIMU-DIALOGUE-ACTIONS-001<br/>Event remarks, a deeper click ladder and eyelid beats from Reimu's persona<br/>stage: complete"]
     N_REIMU_EATING_KEYFRAMES_INTAKE_001["✓ REIMU-EATING-KEYFRAMES-INTAKE-001<br/>Author hand and mouth eating keyframes for the work tiers<br/>stage: complete"]
     N_REIMU_EATING_KEYFRAMES_RUNTIME_001["✓ REIMU-EATING-KEYFRAMES-RUNTIME-001<br/>Play the eating keyframe loops in the native pet (all five work tiers)<br/>stage: complete"]
+    N_REIMU_EVENING_SAKE_001["◐ REIMU-EVENING-SAKE-001<br/>An evening drink of sake as a break after work, and interruptions counted as setbacks for the talismans<br/>stage: implementation"]
     N_REIMU_FAILURE_DROOP_001["✓ REIMU-FAILURE-DROOP-001<br/>Hanging her head and sighing once when the observed work fails<br/>stage: complete"]
     N_REIMU_GOHEI_FLOAT_SWEEP_001["✓ REIMU-GOHEI-FLOAT-SWEEP-001<br/>Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line<br/>stage: complete"]
     N_REIMU_INBETWEENS_BREATH_001["✓ REIMU-INBETWEENS-BREATH-001<br/>In-between poses for four actions, a breathing pose for sleep, and README media<br/>stage: complete"]
@@ -118,6 +120,7 @@ flowchart LR
     N_REIMU_TIER_FACE_LOOPS_RUNTIME_001 --> N_REIMU_EATING_KEYFRAMES_INTAKE_001
     N_REIMU_EATING_KEYFRAMES_INTAKE_001 --> N_REIMU_EATING_KEYFRAMES_RUNTIME_001
     N_REIMU_TIER_FACE_LOOPS_RUNTIME_001 --> N_REIMU_EATING_KEYFRAMES_RUNTIME_001
+    N_REIMU_REBATTLE_FLIGHT_001 --> N_REIMU_EVENING_SAKE_001
     N_REIMU_STANDING_YAWN_001 --> N_REIMU_FAILURE_DROOP_001
     N_REIMU_FAILURE_DROOP_001 --> N_REIMU_GOHEI_FLOAT_SWEEP_001
     N_REIMU_NIGHT_SLEEP_001 --> N_REIMU_GOHEI_FLOAT_SWEEP_001
@@ -172,7 +175,7 @@ flowchart LR
     classDef active fill:#ffedd5,stroke:#c2410c,color:#431407;
     classDef blocked fill:#fee2e2,stroke:#b91c1c,color:#450a0a;
     class N_REIMU_DIALOGUE_ACTIONS_001,N_REIMU_EATING_KEYFRAMES_INTAKE_001,N_REIMU_EATING_KEYFRAMES_RUNTIME_001,N_REIMU_FAILURE_DROOP_001,N_REIMU_GOHEI_FLOAT_SWEEP_001,N_REIMU_INBETWEENS_BREATH_001,N_REIMU_KOTATSU_001,N_REIMU_MANGA_BALLOONS_001,N_REIMU_NIGHT_SLEEP_001,N_REIMU_POOF_BRIDGE_001,N_REIMU_SCENE_REACTIONS_001,N_REIMU_SHORT_MENU_001,N_REIMU_SILENT_SESSION_001,N_REIMU_SIT_BRIDGE_001,N_REIMU_STANDING_YAWN_001,N_REIMU_STRETCH_NAG_OCCASIONS_001,N_REIMU_TALLY_DELIGHT_001,N_REIMU_TEA_BREAK_001,N_REIMU_TIER_EMOTE_LOOPS_INTAKE_001,N_REIMU_TIER_EMOTE_LOOPS_RUNTIME_001,N_REIMU_TIER_FACE_LOOPS_INTAKE_001,N_REIMU_TIER_FACE_LOOPS_RUNTIME_001,N_REIMU_TIER1_INTAKE_001,N_REIMU_TIER1_RUNTIME_001,N_REIMU_TIER2_RUNTIME_001,N_REIMU_TIER3_RUNTIME_001,N_REIMU_TIER4_INTAKE_001,N_REIMU_TIER4_RUNTIME_001,N_REIMU_TIER5_INTAKE_001,N_REIMU_TIER5_RUNTIME_001 complete;
-    class N_REIMU_ACTIONS_001,N_REIMU_OMIKUJI_001,N_REIMU_REBATTLE_FLIGHT_001,N_REIMU_SEASONAL_BREAKS_001,N_REIMU_WAITING_SLOUCH_001,N_REIMU_WORK_TRANSITIONS_001 active;
+    class N_REIMU_ACTIONS_001,N_REIMU_EVENING_SAKE_001,N_REIMU_OMIKUJI_001,N_REIMU_REBATTLE_FLIGHT_001,N_REIMU_SEASONAL_BREAKS_001,N_REIMU_WAITING_SLOUCH_001,N_REIMU_WORK_TRANSITIONS_001 active;
     class N_REIMU_CUTER_STANDING_INTAKE_001,N_REIMU_PROPS_OFFERING_BOX_INTAKE_001 blocked;
 ```
 <!-- END GENERATED TREE -->

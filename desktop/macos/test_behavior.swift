@@ -1451,6 +1451,49 @@ check("each choice is traced for the behavior log") {
     m.setWorkStatus("working",activeTaskCount:1,now:0); _ = sbShow(m,1); m.setBase("round_ended",now:200)
     return seen.count == 1 && seen[0]["season"] == "potato" && seen[0]["picked"] == "potato"
 }
+// The evening drink: from seven until midnight the first part of the same roll is a flask of sake.
+func skWorker(hour: Int, month: Int = 11, roll: Double, allowed: Set<SeasonalBreak> = Set(SeasonalBreak.allCases)) -> PetBehavior {
+    let m=PetBehavior(now:0, breakUnit: { roll }); m.idleAutonomy=false; m.remarksEnabled=true; m.clock = { PetClock(hour:hour,month:month,day:15) }
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = sbShow(m,1,allowed:allowed); m.setBase("round_ended",now:200); return m
+}
+check("in the evening a low roll is the sake, with its own drawing, node and round-end words") {
+    let p=sbShow(skWorker(hour:21,roll:0.39),201.25)
+    return p.node == "sake_break" && p.artwork == .breakSake && p.frame == 12 && PetLines.roundEndedSeasonal[.sake]!.contains(p.caption)
+        && SeasonalBreak.sake.months.isEmpty && SeasonalBreak.inSeason(PetClock(hour:21,month:11,day:15)) == .potato
+}
+check("the evening runs from seven until midnight, and outside it the sake never comes up") {
+    [19, 21, 23].allSatisfy { sbShow(skWorker(hour:$0,roll:0.0),201.25).artwork == .breakSake }
+        && [0, 2, 7, 12, 15, 18].allSatisfy { sbShow(skWorker(hour:$0,roll:0.0),201.25).artwork == .breakPotato }
+}
+check("past the sake the rest of the roll is stretched over the season's break, then the tea") {
+    // 0.4 sake; of the remaining 0.6, autumn's half (0.4 ..< 0.7) is the potato; winter's 0.7 (0.4 ..< 0.82) is the kotatsu.
+    sbShow(skWorker(hour:21,roll:0.4),201.25).artwork == .breakPotato && sbShow(skWorker(hour:21,roll:0.69),201.25).artwork == .breakPotato
+        && sbShow(skWorker(hour:21,roll:0.71),201.25).artwork == .teaBreak
+        && sbShow(skWorker(hour:21,month:1,roll:0.81),201.25).artwork == .kotatsu && sbShow(skWorker(hour:21,month:1,roll:0.83),201.25).artwork == .teaBreak
+}
+check("without the sake drawings the evening is rolled exactly like the day") {
+    let day=sbShow(skWorker(hour:15,roll:0.45,allowed:[.potato]),201.25,allowed:[.potato]), evening=sbShow(skWorker(hour:21,roll:0.45,allowed:[.potato]),201.25,allowed:[.potato])
+    return day.artwork == .breakPotato && evening.artwork == .breakPotato
+        && sbShow(skWorker(hour:21,roll:0.55,allowed:[.potato]),201.25,allowed:[.potato]).artwork == .teaBreak
+}
+check("with only the sake drawings the evening still rolls, and the day does not") {
+    var rolls = 0; let m=PetBehavior(now:0, breakUnit: { rolls += 1; return 0.1 }); m.idleAutonomy=false; m.clock = { PetClock(hour:15,month:11,day:15) }
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = sbShow(m,1,allowed:[.sake]); m.setBase("round_ended",now:200)
+    return sbShow(m,201.25,allowed:[.sake]).artwork == .teaBreak && rolls == 0
+        && sbShow(skWorker(hour:21,roll:0.1,allowed:[.sake]),201.25,allowed:[.sake]).artwork == .breakSake
+        && sbShow(skWorker(hour:21,roll:0.5,allowed:[.sake]),201.25,allowed:[.sake]).artwork == .teaBreak
+}
+check("clicked over her sake she answers from the table in its words, and the stretch names it") {
+    let m=skWorker(hour:21,roll:0); _ = sbShow(m,204); m.click(now:205); let p=sbShow(m,205.1); m.click(now:205.3); let q=sbShow(m,205.4)
+    return p.artwork == .breakSake && PetLines.notice[.seasonal(.sake)]!.contains(p.caption) && q.artwork == .breakSake && PetLines.poke[.seasonal(.sake)]!.contains(q.caption)
+        && PetLines.stretchLines(after: .sake)[2] == "酒也喝完了"
+}
+check("the evening roll is traced with the season, the evening and the pick") {
+    let m=PetBehavior(now:0, breakUnit: { 0.42 }); m.idleAutonomy=false; m.clock = { PetClock(hour:22,month:11,day:12) }
+    var seen = [[String: String]](); m.onTrace = { kind, detail in if kind == "break" { seen.append(detail) } }
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = sbShow(m,1); m.setBase("round_ended",now:200)
+    return seen.count == 1 && seen[0]["season"] == "potato" && seen[0]["evening"] == "true" && seen[0]["picked"] == "potato"
+}
 // The day's fortune: the first click of the day on her standing pose.
 func fxKeeper(_ d: TallyDay, roll: Double = 0.0) -> PetBehavior {
     let m=PetBehavior(now:0, fortuneUnit: { roll }); m.idleAutonomy=false; m.clock = { PetClock(hour:d.hour,month:d.month,day:d.day) }
@@ -1538,9 +1581,21 @@ check("a miss says the ordinary work-started line, a hit replaces it") {
 }
 check("only the first restart counts, and only within ten minutes of the failure") {
     let again=rbFailed(roll:0); again.setWorkStatus("working",activeTaskCount:1,now:250); _ = rbShow(again,253)
-    again.setBase("interrupted",now:260); again.setBase("idle",now:300); again.setWorkStatus("working",activeTaskCount:1,now:310)
+    again.setBase("idle",now:300); again.setWorkStatus("working",activeTaskCount:1,now:310)
     let late=rbFailed(roll:0); late.setWorkStatus("working",activeTaskCount:1,now:100+601)
     return rbShow(again,310.85).node != "work_rebattle" && rbShow(late,701.85).node != "work_rebattle"
+}
+check("work the user stopped half way counts like a failure: picking it up again soon is trying again") {
+    let m=PetBehavior(now:0, rebattleUnit: { 0.1 }); m.idleAutonomy=false; m.remarksEnabled=true
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = rbShow(m,1); m.setBase("interrupted",now:100); _ = rbShow(m,101); m.setBase("idle",now:130)
+    m.setWorkStatus("working",activeTaskCount:1,now:250); let p=rbShow(m,250.85)
+    // Stopped while idle is no setback, and a failure followed by an interruption is two in a row.
+    let idle=PetBehavior(now:0, rebattleUnit: { 0.1 }); idle.idleAutonomy=false; idle.setBase("idle",now:0); _ = rbShow(idle,1); idle.setBase("interrupted",now:100); idle.setBase("idle",now:130)
+    idle.setWorkStatus("working",activeTaskCount:1,now:250)
+    let twice=rbFailed(roll:0.99); twice.setWorkStatus("working",activeTaskCount:1,now:250); _ = rbShow(twice,253); twice.setBase("interrupted",now:300); _ = rbShow(twice,301); twice.setBase("idle",now:330)
+    twice.setWorkStatus("working",activeTaskCount:1,now:400); let q=rbShow(twice,400.85)
+    return p.node == "work_rebattle" && PetLines.rebattle.contains(p.caption) && rbShow(idle,250.85).node != "work_rebattle"
+        && q.node == "work_rebattle" && PetLines.rebattleSerious.contains(q.caption)
 }
 check("a round that ends properly clears the run of failures") {
     let m=rbFailed(roll:0.99,failures:1); m.setWorkStatus("working",activeTaskCount:1,now:250); m.setBase("round_ended",now:400); m.setBase("idle",now:430)

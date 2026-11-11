@@ -13,6 +13,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-DIALOGUE-ACTIONS-001` · Event remarks, a deeper click ladder and eyelid beats from Reimu's persona | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SCENE-REACTIONS-001` |
 | `REIMU-EATING-KEYFRAMES-INTAKE-001` · Author hand and mouth eating keyframes for the work tiers | animation-delivery | **complete** | specification, implementation, technical, visual | `REIMU-TIER-FACE-LOOPS-RUNTIME-001` |
 | `REIMU-EATING-KEYFRAMES-RUNTIME-001` · Play the eating keyframe loops in the native pet (all five work tiers) | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-EATING-KEYFRAMES-INTAKE-001`, `REIMU-TIER-FACE-LOOPS-RUNTIME-001` |
+| `REIMU-EVENING-SAKE-001` · An evening drink of sake as a break after work, and interruptions counted as setbacks for the talismans | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-REBATTLE-FLIGHT-001` |
 | `REIMU-FAILURE-DROOP-001` · Hanging her head and sighing once when the observed work fails | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STANDING-YAWN-001` |
 | `REIMU-GOHEI-FLOAT-SWEEP-001` · Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-FAILURE-DROOP-001`, `REIMU-NIGHT-SLEEP-001` |
 | `REIMU-INBETWEENS-BREATH-001` · In-between poses for four actions, a breathing pose for sleep, and README media | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001`, `REIMU-NIGHT-SLEEP-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
@@ -116,6 +117,20 @@ Derived stage: **complete**.
 | visual | yes | `approved` | [2026-11-10-reimu-eating-keyframes-tier3-pilot.md](../docs/decisions/2026-11-10-reimu-eating-keyframes-tier3-pilot.md), [2026-11-10-reimu-eating-keyframes-tiers-1-2-4-5-candidates.md](../docs/decisions/2026-11-10-reimu-eating-keyframes-tiers-1-2-4-5-candidates.md), [2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md](../docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md) | The integrated frames are exactly the reviewed candidates (Tier3 approved 2026-11-10, the other four 2026-11-11). Reduced motion was on at install time, so on-screen playback was not observed. |
 | consumer | yes | `verified` | [2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md](../docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md) | The installed 1.19 loads all five keyframe loops (24/16/24/24/24 frames, reason none) and keeps the isolated per-tier fallback. |
 | publication | yes | `published` | [2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md](../docs/decisions/2026-11-11-reimu-eating-keyframes-all-tiers-runtime.md) | Consumer 3b46b9c85ff0c5dc3c6c94c40bac9fc578f2035d pushed to origin/main on 2026-11-11 at the user's request ("提交并推送"); installed locally as 1.19 / build 21 with a verified rollback. No tag or release. |
+
+<a id="reimu-evening-sake-001"></a>
+## `REIMU-EVENING-SAKE-001` · An evening drink of sake as a break after work, and interruptions counted as setbacks for the talismans
+
+Derived stage: **implementation**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | Fifth item of the list ("按顺序全做掉吧" on 2026-11-12). The evening hours, how the single roll is shared between the sake, the season's break and the tea, the lines, and why an interrupted round now counts as a setback are written down. |
+| implementation | yes | `in_progress` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | sake_break-v1 (with the approval record), the evening roll and the interruption rule are in the working tree, to be committed with this release. |
+| technical | yes | `passed` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | Harness 0.8.0 validation and pixel gates for the three poses, 444 behavior checks, 61 native checks, 23 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.38/build 40 bundle. |
+| visual | yes | `approved` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | With three review images delivered and told the known limits, the maintainer replied "可以，安装" on 2026-11-12. The images were offline composites. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | Installed as 1.38/build 40, identical to the build; every asset reason is none and the launch is logged. Still to be seen: the sake on screen, which can only happen when a round ends after 19:00. |
+| publication | yes | `unpublished` | — | Not committed. |
 
 <a id="reimu-failure-droop-001"></a>
 ## `REIMU-FAILURE-DROOP-001` · Hanging her head and sighing once when the observed work fails

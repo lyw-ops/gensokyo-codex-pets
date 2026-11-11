@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle, breakSake }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -184,12 +184,15 @@ enum PetAction: String, CaseIterable {
 /// tea break's scene redrawn, and each is only sometimes chosen over the plain cup of tea.
 enum SeasonalBreak: String, CaseIterable {
     case dango, ice, potato, kotatsu
+    /// Not a season: the evening drink, a flask of sake at the tea table, from seven until midnight in any month.
+    case sake
     var months: Set<Int> {
         switch self {
         case .dango: return [3, 4, 5]
         case .ice: return [6, 7, 8]
         case .potato: return [9, 10, 11]
         case .kotatsu: return [12, 1, 2]
+        case .sake: return []
         }
     }
     var artwork: PetArtwork {
@@ -198,6 +201,7 @@ enum SeasonalBreak: String, CaseIterable {
         case .ice: return .breakIce
         case .potato: return .breakPotato
         case .kotatsu: return .kotatsu
+        case .sake: return .breakSake
         }
     }
     var node: String { rawValue + "_break" }
@@ -208,6 +212,7 @@ enum SeasonalBreak: String, CaseIterable {
         case .kotatsu: return 0.7
         case .ice: return 0.6
         case .dango, .potato: return 0.5
+        case .sake: return 0.4
         }
     }
     static func inSeason(_ clock: PetClock) -> SeasonalBreak? { allCases.first { $0.months.contains(clock.month) } }
@@ -278,6 +283,8 @@ struct PetClock {
     var isSleepy: Bool { hour >= 23 || hour <= 7 }
     /// December to February: the break after work moves from the tea table into the kotatsu.
     var isWinter: Bool { month == 12 || month <= 2 }
+    /// From seven until midnight: the hours of the evening drink.
+    var isEvening: Bool { hour >= 19 }
 }
 
 /// Something that really happened to the observed work, which she remarks on once.
@@ -306,6 +313,7 @@ enum PetLines {
         .seasonal(.dango): ["嗯？吃团子呢", "花见团子，三色的", "要来一串吗？"],
         .seasonal(.ice): ["嗯？吃刨冰呢", "草莓味的", "要来一口吗？"],
         .seasonal(.potato): ["嗯？烤红薯呢", "落叶烤的，香吧", "要掰一半吗？"],
+        .seasonal(.sake): ["嗯？晚酌呢", "这酒是别人送的", "你也喝一杯？"],
         .tier(1): ["就一个饭团…唉", "香火钱要是多点", "省着点吃吧"],
         .tier(2): ["嗯？等我咽下去", "饭团是自己捏的", "梅干馅的，不给"],
         .tier(3): ["有饭吃就是好日子", "配茶刚刚好", "白饭最实在"],
@@ -323,6 +331,7 @@ enum PetLines {
         .seasonal(.dango): ["别碰，团子要掉", "这串不给"],
         .seasonal(.ice): ["别碰，要化了", "头…冰得疼"],
         .seasonal(.potato): ["烫！别碰", "红薯不分你"],
+        .seasonal(.sake): ["酒要洒了啦", "这壶不分你"],
         .tier(1): ["别戳，饭团就一个", "掉了你赔啊"],
         .tier(2): ["饭团要掉啦", "别晃，海苔要掉"],
         .tier(3): ["别戳，饭要洒了", "别闹，筷子要掉"],
@@ -341,6 +350,7 @@ enum PetLines {
         .seasonal(.dango): ["……比起花更想吃"],
         .seasonal(.ice): ["……化了你赔"],
         .seasonal(.potato): ["……让我吃完"],
+        .seasonal(.sake): ["……没醉，别看"],
     ]
     /// The annoyed drawing is the seated onigiri frown, so its eating line is kept only
     /// where she really was eating.
@@ -369,10 +379,11 @@ enum PetLines {
         .ice: ["收工，吃刨冰去", "热死了，刨冰", "先凉快一下"],
         .potato: ["收工，烤红薯去", "落叶堆里有红薯", "趁热吃一个"],
         .kotatsu: ["收工，钻被炉", "告一段落，吃蜜柑", "先暖和一会儿"],
+        .sake: ["收工，喝一杯", "晚上就该喝酒", "今晚月色不错"],
     ]
     /// The stretch's third line names what she has just finished.
     static let stretchSeasonal: [SeasonalBreak: String] = [
-        .dango: "团子吃完了", .ice: "凉快多了", .potato: "红薯吃完了", .kotatsu: "真不想出被炉",
+        .dango: "团子吃完了", .ice: "凉快多了", .potato: "红薯吃完了", .kotatsu: "真不想出被炉", .sake: "酒也喝完了",
     ]
     static func stretchLines(after kind: SeasonalBreak?) -> [String] {
         guard let kind else { return stretch }
@@ -608,12 +619,19 @@ final class PetBehavior {
     /// The seasonal break on screen (or just left): the pick, while its drawings are still there.
     private var activeBreak: SeasonalBreak? { chosenBreak.flatMap { seasonalVisible.contains($0) ? $0 : nil } }
     private let breakUnit: () -> Double
-    /// When a round ends: the season's own break with its chance, otherwise the tea.
+    /// When a round ends, one roll decides the break. In the evening its first part is the sake;
+    /// what is left of it is stretched over the season's own break with its chance, and the rest is the tea.
     private func chooseBreak() -> SeasonalBreak? {
-        guard let clock = clock?(), let kind = SeasonalBreak.inSeason(clock), seasonalVisible.contains(kind) else { return nil }
-        let roll = breakUnit(), picked = roll < kind.chance
-        trace("break", ["season": kind.rawValue, "roll": PetBehavior.seconds(roll), "picked": picked ? kind.rawValue : "tea"])
-        return picked ? kind : nil
+        guard let clock = clock?() else { return nil }
+        let season = SeasonalBreak.inSeason(clock).flatMap { seasonalVisible.contains($0) ? $0 : nil }
+        let evening = clock.isEvening && seasonalVisible.contains(.sake)
+        guard season != nil || evening else { return nil }
+        let roll = breakUnit(), sake = SeasonalBreak.sake.chance
+        var picked: SeasonalBreak?
+        if evening && roll < sake { picked = .sake }
+        else if let season, (evening ? (roll - sake) / (1 - sake) : roll) < season.chance { picked = season }
+        trace("break", ["season": season?.rawValue ?? "none", "evening": evening ? "true" : "false", "roll": PetBehavior.seconds(roll), "picked": picked?.rawValue ?? "tea"])
+        return picked
     }
     private var delightVisible = false
     /// Rounds of real work that ended today; the day is month * 100 + day from the host's clock.
@@ -625,10 +643,10 @@ final class PetBehavior {
     var onTally: ((_ day: Int, _ visitors: Int) -> Void)?
     private var omikujiVisible = false
     private var rebattleVisible = false
-    /// Failures in a row since the last round that ended properly, and when the last one happened.
+    /// Failures and interruptions in a row since the last round that ended properly, and when the last one happened.
     private var failStreak = 0
     private var lastFailure = -Double.infinity
-    /// Work that restarts within this long after a failure counts as trying again.
+    /// Work that restarts within this long after a failure or an interruption counts as trying again.
     static let retryWindow = 600.0
     /// After one failure she draws the talismans most of the time; after two in a row, always.
     static let rebattleChance = 0.7
@@ -960,7 +978,9 @@ final class PetBehavior {
             failStreak += 1
             lastFailure = now
             say(.failed, now: now)
-        case "interrupted": if previous == "working" { say(.interrupted, now: now) }
+        case "interrupted":
+            // Work the user stopped half way is a setback too: picking it up again soon is trying again.
+            if previous == "working" { failStreak += 1; lastFailure = now; say(.interrupted, now: now) }
         default: break
         }
     }

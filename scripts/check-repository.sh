@@ -136,6 +136,11 @@ required_files=(
   pets/reimu/animations/tea/sources/potato_break-v1/base.png
   pets/reimu/animations/tea/sources/potato_break-v1/frames/frame_000.png
   pets/reimu/animations/tea/sources/potato_break-v1/frames/frame_047.png
+  pets/reimu/animations/tea/sources/sake_break-v1/source.json
+  pets/reimu/animations/tea/sources/sake_break-v1/README.md
+  pets/reimu/animations/tea/sources/sake_break-v1/base.png
+  pets/reimu/animations/tea/sources/sake_break-v1/frames/frame_000.png
+  pets/reimu/animations/tea/sources/sake_break-v1/frames/frame_047.png
   desktop/macos/SpeechBalloon.swift
   desktop/macos/test_seasonal_breaks.py
   desktop/macos/test_yawn.py
@@ -574,6 +579,27 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"potato_break frame {index} digest mismatch")
 if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
     raise SystemExit("potato_break does not start and end on its rest pose")
+# The evening sake shown by chance instead of the tea break from seven until midnight: 48 frames that start and end on their own
+# rest pose, which is derived from (and records the digest of) the tea break's rest pose.
+root = Path("pets/reimu/animations/tea/sources/sake_break-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "tea" or manifest.get("state") != "sake_break":
+    raise SystemExit("sake_break identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 48, "loop": True}:
+    raise SystemExit("sake_break playback mismatch")
+rest = sha(root / "base.png")
+frames = manifest.get("frames", [])
+if len(frames) != 48 or manifest["base"] != {"file": "base.png", "sha256": rest}:
+    raise SystemExit("sake_break base binding mismatch")
+if manifest["provenance"]["derived_from_sha256"] != sha(Path("pets/reimu/animations/tea/sources/tea_break-v1/base.png")):
+    raise SystemExit("sake_break is not derived from the tea break rest pose")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"sake_break frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"sake_break frame {index} digest mismatch")
+if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
+    raise SystemExit("sake_break does not start and end on its rest pose")
 
 # The standing yawn: a four-pose table whose base and outer frames are the approved standing still.
 root = Path("pets/reimu/animations/standing/sources/yawn-v2")

@@ -1,5 +1,23 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 1.38 / build 40：晚酌，被打断也算受挫
+
+清单第五项。看过图后用户回复「可以，安装」；安装后直接提交推送。
+
+- `SeasonalBreak.sake`（不属于任何月份）：一轮结束时在 19:00–23:59（`PetClock.isEvening`），同一次掷点（`breakUnit`）的前 0.4 是晚酌，
+  剩下的按原比例摊给当季的休息和喝茶；`break` 日志多一项 `evening`。没有晚酌素材时晚上和白天掷法相同。
+- `sake_break-v1`（`pets/reimu/animations/tea/sources/`，48 帧，和其他休息同一条时间线），`build.py --break-sake` 钉带确认记录的清单 `8694517e…`。
+  工具包 `build/reimu-seasonal-breaks-v1/sake/`（由烤红薯的工具包改名而来，另有 `sake_preview.py`）。两次 Codex 调用。
+- 再战的修正：`working → interrupted` 也进连败数、开十分钟窗口。起因是 1.37 装上后才数日志——一个月里 `failed` 0 次、`interrupted` 6 次，原条件几乎不可能触发。
+  **教训：给某个状态做反应之前，先在 `behavior.jsonl` 里数它真实出现的次数。**
+- 行为 444 项、原生 61 项、23 个资源包与状态测试、仓库门禁在安装的这份构建上通过。回退包 `build/reimu-1.38-install-20261112/rollback-1.37-build39.zip`。
+- 构建命令现在要带 `--break-sake` 和 `--rebattle "$R/Rebattle"`（已安装的资源目录里有）。
+- **装上后还没见过的**：晚酌（要等 19 点后的一轮结束）、`rebattle`、`flight`、`fortune`。
+- **清单余下的顺序**：阴阳玉 → 来客 → 统一的随机触发逻辑。
+
+记录见 `docs/decisions/2026-11-12-reimu-evening-sake.md`。
+
+
 ## 2026-11-12 1.37 / build 39：再战和飞过去
 
 清单第三、四项。看过图后用户回复「可以，安装」；按「后续推送和提交不必再问我」，安装后直接提交推送。

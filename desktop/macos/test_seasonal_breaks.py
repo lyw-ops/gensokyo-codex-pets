@@ -1,4 +1,4 @@
-"""Verify the optional seasonal break packages (dango, ice, potato) and their fail-safe fallback to the tea break."""
+"""Verify the optional break packages (dango, ice, potato and the evening sake) and their fail-safe fallback to the tea break."""
 import json
 from pathlib import Path
 import shutil
@@ -17,11 +17,11 @@ def validate(name, root):
 
 def others_intact(result, name):
     return (result["standing_frames"] == 140 and result["frames"] == 40 and result["tea_break_reason"] == "none"
-            and all(result[f"{other}_reason"] == "none" for other in ("dango", "ice", "potato", "kotatsu") if other != name)
+            and all(result[f"{other}_reason"] == "none" for other in ("dango", "ice", "potato", "sake", "kotatsu") if other != name)
             and all(result[f"work_tier_{tier}_reason"] == "none" for tier in range(1, 6)))
 
 
-for name, folder in (("dango", "BreakDango"), ("ice", "BreakIce"), ("potato", "BreakPotato")):
+for name, folder in (("dango", "BreakDango"), ("ice", "BreakIce"), ("potato", "BreakPotato"), ("sake", "BreakSake")):
     source = binary.parent.parent / "Resources" / folder
     result = validate(name, source)
     assert result[f"{name}_frames"] == 48 and result[f"{name}_reason"] == "none", name
