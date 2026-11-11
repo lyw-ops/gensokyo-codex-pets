@@ -8,7 +8,7 @@
 - `night_sleep-v2`：多一格 `poses/breath.png`，睡着后每 4 秒显示 1.6 秒；靠每秒一次的心跳重绘，不保持帧计时器。在 160 px 下只有一两个像素的起伏。
 - `README.md` 新增「What the desktop pet does today」和 `docs/media/` 的八张动图（`build/reimu-readme-media-v1/make_media.py` 离线合成）。
 - `build.py` 钉的是带确认记录的五个清单。行为 363 项、原生 51 项、17 个资源包与状态测试、仓库门禁在安装的这份构建上通过。
-- 回退包 `build/reimu-1.30-install-20261111/rollback-1.29-build31.zip`。工具包在 `build/reimu-standing-{yawn,droop,gohei,sit}-v1/`（目录名没改）和 `build/reimu-sleep-breath-v1/`。
+- 已发布：提交 `422ceea`，标签 `v1.30`（本仓库第一个标签）。回退包 `build/reimu-1.30-install-20261111/rollback-1.29-build31.zip`。工具包在 `build/reimu-standing-{yawn,droop,gohei,sit}-v1/`（目录名没改）和 `build/reimu-sleep-breath-v1/`。
 记录见 `docs/decisions/2026-11-11-reimu-in-between-poses-breathing-and-readme.md`。
 
 

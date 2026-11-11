@@ -1896,11 +1896,12 @@
           "note": "The maintainer answered \"234\" to the numbered suggestions: breathing while asleep, a third pose for the two-pose actions, and README media with a first version tag. The new poses, timings and limits are written down."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-11-reimu-in-between-poses-breathing-and-readme.md"
+            "docs/decisions/2026-11-11-reimu-in-between-poses-breathing-and-readme.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/422ceea7e4801b429763e88117d7712f16116efd"
           ],
-          "note": "yawn-v2, droop-v2, gohei-v2, sit-v2 and night_sleep-v2 (re-exported with the approval record), the five-slot frame tables, the crouch step, the breathing rule, the README section and its eight GIFs exist in the unpublished working tree."
+          "note": "yawn-v2, droop-v2, gohei-v2, sit-v2 and night_sleep-v2 (with the approval record), the five-slot frame tables, the crouch step, the breathing rule, the README section and its eight GIFs are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -1919,14 +1920,19 @@
         "consumer": {
           "status": "verified",
           "evidence": [
-            "docs/decisions/2026-11-11-reimu-in-between-poses-breathing-and-readme.md"
+            "docs/decisions/2026-11-11-reimu-in-between-poses-breathing-and-readme.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/422ceea7e4801b429763e88117d7712f16116efd"
           ],
-          "note": "Installed as 1.30/build 32 from the working tree; every asset reason is none, the four pose tables load 5 frames and the sleep table 6."
+          "note": "Installed as 1.30/build 32, built from the sources later published unchanged; every asset reason is none."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Local working tree only; no commit, push or tag."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-11-reimu-in-between-poses-breathing-and-readme.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/422ceea7e4801b429763e88117d7712f16116efd",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/releases/tag/v1.30"
+          ],
+          "note": "The commit is on origin/main and the annotated tag v1.30, the first tag of this repository, marks the commit that records this; the maintainer answered \"\u63d0\u4ea4\u63a8\u9001\u5e76\u6253\u6807\u7b7e\" on 2026-11-11. No GitHub release with binaries was made."
         }
       }
     }
