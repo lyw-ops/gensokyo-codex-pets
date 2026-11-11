@@ -823,65 +823,86 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     func makeMenu() -> NSMenu {
         let menu = NSMenu(); menu.delegate = self; menu.autoenablesItems = false
         let headingText = displayedArtwork == .workEatingTier1 ? "灵梦 · 1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "灵梦 · 2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "灵梦 · 3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "灵梦 · 4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "灵梦 · 5项以上任务吃饭" : (displayedArtwork == .teaBreak ? "灵梦 · 收工喝茶" : (displayedArtwork == .slouch ? "灵梦 · 双手托腮" : (displayedArtwork == .sleeping ? "灵梦 · 伏桌睡觉" : "灵梦 · 常态站姿")))))))
-        let heading = item(headingText, nil); heading.isEnabled = false; menu.addItem(heading)
+        // The top level stays short: one status line, three actions, three submenus and Quit.
+        // Everything that is only read, never clicked, lives under 更多.
+        var details = [NSMenuItem](), warnings = [NSMenuItem]()
+        let heading = item(headingText, nil); heading.isEnabled = false; details.append(heading)
         if !qa {
             let current = item(workStatus.label,nil); current.isEnabled = false; menu.addItem(current)
             for provider in ["codex","claude"] {
                 let label = provider == "codex" ? "Codex" : "Claude Code"
                 let line = item(label + (workStatus.providers.contains(provider) ? "：已收到事件" : "：尚未收到事件"),nil)
-                line.isEnabled = false; menu.addItem(line)
+                line.isEnabled = false; details.append(line)
             }
             if workStatus.unknown > 0 {
-                let unknown = item("另有 \(workStatus.unknown) 项状态待确认",nil); unknown.isEnabled = false; menu.addItem(unknown)
+                let unknown = item("另有 \(workStatus.unknown) 项状态待确认",nil); unknown.isEnabled = false; details.append(unknown)
             }
+        } else {
+            let current = item(headingText,nil); current.isEnabled = false; menu.addItem(current)
         }
         if let reason = clip.fallback {
-            let warning = item("动画不可用，已显示静态原图", nil); warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            let warning = item("动画不可用，已显示静态原图", nil); warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if let reason = standing.fallback {
             let warning = item("站姿眨眼不可用，已保持原站姿",nil)
-            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if clips.contains(.workEatingTier1), let reason = clips[.workEatingTier1].fallback {
             let warning = item("1项任务姿态不可用，已安全降级为站姿",nil)
-            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if clips.contains(.workEatingTier2), let reason = clips[.workEatingTier2].fallback {
             let warning = item("2项任务动画不可用，已安全降级为站姿",nil)
-            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if clips.contains(.workEatingTier3), let reason = clips[.workEatingTier3].fallback {
             let warning = item("3项任务姿态不可用，已安全降级为站姿",nil)
-            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if clips.contains(.workEatingTier4), let reason = clips[.workEatingTier4].fallback {
             let warning = item("4项任务姿态不可用，已安全降级为站姿",nil)
-            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if clips.contains(.workEatingTier5), let reason = clips[.workEatingTier5].fallback {
             let warning = item("5项以上任务姿态不可用，已安全降级为站姿",nil)
-            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if clips.contains(.yawn), let reason = clips[.yawn].fallback {
             let warning = item("哈欠不可用，困的时候只眨眼",nil)
-            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if clips.contains(.droop), let reason = clips[.droop].fallback {
             let warning = item("垂头叹气不可用，出错时只皱一下眼",nil)
-            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if clips.contains(.teaBreak), let reason = clips[.teaBreak].fallback {
             let warning = item("收工茶不可用，一轮结束后直接站立",nil)
-            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if let reason = reaction.failure {
             let warning = item("生气表情不可用，连点仅显示文字",nil)
-            warning.toolTip = reason; warning.isEnabled = false; menu.addItem(warning)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
+        }
+        for (artwork, text) in [(PetArtwork.gohei, "御币不可用，第四下点击用原来的生气图"), (.float, "飘浮不可用，拖动时保持站姿"),
+                                (.sweep, "扫地不可用，早晨问候和待机都不扫地"), (.sit, "坐下和站起不可用，换姿势只冒烟")] {
+            if clips.contains(artwork), let reason = clips[artwork].fallback {
+                let warning = item(text,nil); warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
+            }
+        }
+        if nightSleepBuild, clips.contains(.sleeping), let reason = clips[.sleeping].fallback {
+            let warning = item("睡姿不可用，深夜不会去睡",nil); warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
+        }
+        if let reason = bridgeArt?.failure {
+            let warning = item("烟雾不可用，换姿势时直接切换",nil); warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
+        }
+        if !warnings.isEmpty {
+            let notice = item("有 \(warnings.count) 项素材不可用（见「更多」）",nil); notice.isEnabled = false; menu.addItem(notice)
         }
         menu.addItem(.separator())
-        menu.addItem(item(statusBubble?.expanded == false ? "展开任务状态框" : "收起任务状态框", #selector(toggleStatusBubble)))
         let feed = item("喂一口饭团",#selector(feedOnce)); feed.isEnabled = workStatus.state != "failed" && clip.images.count == 40
         menu.addItem(feed)
+        let pause = item(paused ? "继续播放" : "暂停动画", #selector(togglePause)); pause.isEnabled = clips.animated && !reduced; menu.addItem(pause)
+        menu.addItem(item(statusBubble?.expanded == false ? "展开任务状态框" : "收起任务状态框", #selector(toggleStatusBubble)))
         if previewBuild, ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) {
             if sleepChainPreview {
                 let chain=item("入睡/醒来短链（12秒）",#selector(previewSleepChain))
@@ -897,36 +918,54 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             rest.isEnabled = workStatus.state != "failed" && clips[.slouch].fallback == nil
             menu.addItem(rest)
         }
-        let help = item("单击回应 · 双击连眨眼 · 三连盯人 · 再点会不耐烦",nil); help.isEnabled = false; menu.addItem(help)
+        menu.addItem(.separator())
+
+        // 行为: what she does on her own, and how much she moves.
+        let habits = NSMenu(); habits.autoenablesItems = false
+        let idle = item(sweepAvailable ? "待机时偶尔吃饭、托腮和扫地" : "待机时偶尔吃饭和托腮", #selector(toggleIdleActivities)); idle.state = behavior.idleAutonomy ? .on : .off
+        if !qa { idle.toolTip = idleMealSummary() }
+        habits.addItem(idle)
+        if nightSleepBuild {
+            let night = item("深夜没人理就趴桌睡", #selector(toggleNightSleep)); night.state = nightSleepEnabled && nightSleepAvailable ? .on : .off
+            night.isEnabled = nightSleepAvailable; night.toolTip = clips.contains(.sleeping) ? clips[.sleeping].fallback : nil; habits.addItem(night)
+        }
+        let smoke = item("换姿势时冒一团烟", #selector(toggleBridge)); smoke.state = bridgeEnabled && bridgeAvailable ? .on : .off
+        smoke.isEnabled = bridgeAvailable; habits.addItem(smoke)
+        let remarks = item("工作状态变化时说一句", #selector(toggleRemarks)); remarks.state = behavior.remarksEnabled ? .on : .off; habits.addItem(remarks)
+        habits.addItem(.separator())
+        let motion = item(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? "减弱动态（系统已开启）" : "减弱动态", #selector(toggleReduced))
+        motion.state = reduced ? .on : .off; motion.isEnabled = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion; habits.addItem(motion)
+        let habitsItem = item("行为", nil); habitsItem.submenu = habits; menu.addItem(habitsItem)
+
+        // 大小和位置
+        let place = NSMenu(); place.autoenablesItems = false
+        for n in [160, 240, 320, 400] {
+            let choice = item("\(n) px", #selector(changeSize)); choice.tag = n
+            choice.state = abs((panel?.frame.width ?? 240) - CGFloat(n)) < 1 ? .on : .off; place.addItem(choice)
+        }
+        place.addItem(.separator())
+        place.addItem(item("回到右下角", #selector(resetPosition)))
+        let placeItem = item("大小和位置", nil); placeItem.submenu = place; menu.addItem(placeItem)
+
+        // 更多: what is only read (pose, providers, the idle timer, how clicks work, missing art), the log and About.
+        let more = NSMenu(); more.autoenablesItems = false
+        details.forEach(more.addItem)
         if !qa {
             let autonomy = item(idleMealSummary(),nil)
             autonomy.toolTip = "打开这个菜单本身会暂停并重置安静计时；行为日志是不打扰的观察方式。"
-            autonomy.isEnabled = false; menu.addItem(autonomy)
-            if let path = PetLog.shared.url {
-                let reveal = item("在 Finder 中显示行为日志",#selector(revealLog))
-                reveal.toolTip = path.path; menu.addItem(reveal)
-            }
+            autonomy.isEnabled = false; more.addItem(autonomy)
         }
-        let idle = item(sweepAvailable ? "待机时偶尔吃饭、托腮和扫地" : "待机时偶尔吃饭和托腮", #selector(toggleIdleActivities)); idle.state = behavior.idleAutonomy ? .on : .off; menu.addItem(idle)
-        if nightSleepBuild {
-            let night = item("深夜没人理就趴桌睡", #selector(toggleNightSleep)); night.state = nightSleepEnabled && nightSleepAvailable ? .on : .off
-            night.isEnabled = nightSleepAvailable; night.toolTip = clips.contains(.sleeping) ? clips[.sleeping].fallback : nil; menu.addItem(night)
+        let help = item("单击回应 · 双击连眨眼 · 三连盯人 · 再点会不耐烦",nil); help.isEnabled = false; more.addItem(help)
+        if !warnings.isEmpty { more.addItem(.separator()); warnings.forEach(more.addItem) }
+        more.addItem(.separator())
+        if !qa, let path = PetLog.shared.url {
+            let reveal = item("在 Finder 中显示行为日志",#selector(revealLog))
+            reveal.toolTip = path.path; more.addItem(reveal)
         }
-        let smoke = item("换姿势时冒一团烟", #selector(toggleBridge)); smoke.state = bridgeEnabled && bridgeAvailable ? .on : .off
-        smoke.isEnabled = bridgeAvailable; menu.addItem(smoke)
-        let remarks = item("工作状态变化时说一句", #selector(toggleRemarks)); remarks.state = behavior.remarksEnabled ? .on : .off; menu.addItem(remarks)
-        let pause = item(paused ? "继续播放" : "暂停动画", #selector(togglePause)); pause.isEnabled = clips.animated && !reduced; menu.addItem(pause)
-        let motion = item(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? "减弱动态（系统已开启）" : "减弱动态", #selector(toggleReduced))
-        motion.state = reduced ? .on : .off; motion.isEnabled = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion; menu.addItem(motion)
-        let size = item("大小", nil); let submenu = NSMenu(); submenu.autoenablesItems = false
-        for n in [160, 240, 320, 400] {
-            let choice = item("\(n) px", #selector(changeSize)); choice.tag = n
-            choice.state = abs((panel?.frame.width ?? 240) - CGFloat(n)) < 1 ? .on : .off; submenu.addItem(choice)
-        }
-        size.submenu = submenu; menu.addItem(size)
-        menu.addItem(item("回到右下角", #selector(resetPosition)))
+        more.addItem(item("关于灵梦桌宠", #selector(about)))
+        let moreItem = item("更多", nil); moreItem.submenu = more; menu.addItem(moreItem)
+
         menu.addItem(.separator())
-        menu.addItem(item("关于灵梦桌宠", #selector(about)))
         menu.addItem(item(previewBuild ? "退出灵梦桌宠预览" : "退出灵梦桌宠", #selector(quit), key: "q"))
         return menu
     }
@@ -1193,6 +1232,12 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             try require(clip.index(at: 0.6) == 6 && clip.index(at: 2.9) == 29 && clip.index(at: 4.0) == 0, "播放时间轴失败"); checks.append("chew, blink and loop timestamps")
             if !reduced { try require(frameIndex > 0 && timer != nil, "原生计时器未播放"); checks.append("actual timer advances animation") }
             let menu = makeMenu()
+            let rows = menu.items.filter { !$0.isSeparatorItem }, folded = menu.items.compactMap(\.submenu)
+            try require(rows.count <= 9 && folded.count == 3 && rows.last?.action == #selector(quit), "右键菜单顶层过长或缺少子菜单")
+            try require(folded[0].items.contains { $0.action == #selector(toggleReduced) } && folded[0].items.contains { $0.action == #selector(toggleRemarks) }
+                        && folded[1].items.contains { $0.action == #selector(resetPosition) } && folded[1].items.filter { $0.action == #selector(changeSize) }.count == 4
+                        && folded[2].items.contains { $0.action == #selector(about) }, "右键子菜单内容不完整")
+            checks.append("short context menu: one status line, three actions, three submenus and Quit")
             if !reduced, let index = menu.items.firstIndex(where: {$0.action == #selector(togglePause)}) {
                 menu.performActionForItem(at: index); try require(paused && timer == nil, "暂停菜单失败")
                 togglePause(); try require(!paused && timer != nil, "恢复失败"); checks.append("real menu pause and resume actions")
