@@ -119,6 +119,25 @@ required_files=(
   pets/reimu/animations/tea/sources/kotatsu_break-v1/frames/frame_047.png
   desktop/macos/SpeechBalloon.swift
   desktop/macos/test_kotatsu.py
+  pets/reimu/animations/tea/sources/dango_break-v1/source.json
+  pets/reimu/animations/tea/sources/dango_break-v1/README.md
+  pets/reimu/animations/tea/sources/dango_break-v1/base.png
+  pets/reimu/animations/tea/sources/dango_break-v1/frames/frame_000.png
+  pets/reimu/animations/tea/sources/dango_break-v1/frames/frame_047.png
+  desktop/macos/SpeechBalloon.swift
+  pets/reimu/animations/tea/sources/ice_break-v1/source.json
+  pets/reimu/animations/tea/sources/ice_break-v1/README.md
+  pets/reimu/animations/tea/sources/ice_break-v1/base.png
+  pets/reimu/animations/tea/sources/ice_break-v1/frames/frame_000.png
+  pets/reimu/animations/tea/sources/ice_break-v1/frames/frame_047.png
+  desktop/macos/SpeechBalloon.swift
+  pets/reimu/animations/tea/sources/potato_break-v1/source.json
+  pets/reimu/animations/tea/sources/potato_break-v1/README.md
+  pets/reimu/animations/tea/sources/potato_break-v1/base.png
+  pets/reimu/animations/tea/sources/potato_break-v1/frames/frame_000.png
+  pets/reimu/animations/tea/sources/potato_break-v1/frames/frame_047.png
+  desktop/macos/SpeechBalloon.swift
+  desktop/macos/test_seasonal_breaks.py
   desktop/macos/test_yawn.py
   desktop/macos/test_poof.py
   desktop/macos/test_droop.py
@@ -478,6 +497,69 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"kotatsu_break frame {index} digest mismatch")
 if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
     raise SystemExit("kotatsu_break does not start and end on its rest pose")
+# The dango break shown by chance instead of the tea break in its season: 48 frames that start and end on their own
+# rest pose, which is derived from (and records the digest of) the tea break's rest pose.
+root = Path("pets/reimu/animations/tea/sources/dango_break-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "tea" or manifest.get("state") != "dango_break":
+    raise SystemExit("dango_break identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 48, "loop": True}:
+    raise SystemExit("dango_break playback mismatch")
+rest = sha(root / "base.png")
+frames = manifest.get("frames", [])
+if len(frames) != 48 or manifest["base"] != {"file": "base.png", "sha256": rest}:
+    raise SystemExit("dango_break base binding mismatch")
+if manifest["provenance"]["derived_from_sha256"] != sha(Path("pets/reimu/animations/tea/sources/tea_break-v1/base.png")):
+    raise SystemExit("dango_break is not derived from the tea break rest pose")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"dango_break frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"dango_break frame {index} digest mismatch")
+if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
+    raise SystemExit("dango_break does not start and end on its rest pose")
+# The ice break shown by chance instead of the tea break in its season: 48 frames that start and end on their own
+# rest pose, which is derived from (and records the digest of) the tea break's rest pose.
+root = Path("pets/reimu/animations/tea/sources/ice_break-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "tea" or manifest.get("state") != "ice_break":
+    raise SystemExit("ice_break identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 48, "loop": True}:
+    raise SystemExit("ice_break playback mismatch")
+rest = sha(root / "base.png")
+frames = manifest.get("frames", [])
+if len(frames) != 48 or manifest["base"] != {"file": "base.png", "sha256": rest}:
+    raise SystemExit("ice_break base binding mismatch")
+if manifest["provenance"]["derived_from_sha256"] != sha(Path("pets/reimu/animations/tea/sources/tea_break-v1/base.png")):
+    raise SystemExit("ice_break is not derived from the tea break rest pose")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"ice_break frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"ice_break frame {index} digest mismatch")
+if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
+    raise SystemExit("ice_break does not start and end on its rest pose")
+# The potato break shown by chance instead of the tea break in its season: 48 frames that start and end on their own
+# rest pose, which is derived from (and records the digest of) the tea break's rest pose.
+root = Path("pets/reimu/animations/tea/sources/potato_break-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "tea" or manifest.get("state") != "potato_break":
+    raise SystemExit("potato_break identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 48, "loop": True}:
+    raise SystemExit("potato_break playback mismatch")
+rest = sha(root / "base.png")
+frames = manifest.get("frames", [])
+if len(frames) != 48 or manifest["base"] != {"file": "base.png", "sha256": rest}:
+    raise SystemExit("potato_break base binding mismatch")
+if manifest["provenance"]["derived_from_sha256"] != sha(Path("pets/reimu/animations/tea/sources/tea_break-v1/base.png")):
+    raise SystemExit("potato_break is not derived from the tea break rest pose")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"potato_break frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"potato_break frame {index} digest mismatch")
+if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
+    raise SystemExit("potato_break does not start and end on its rest pose")
 
 # The standing yawn: a four-pose table whose base and outer frames are the approved standing still.
 root = Path("pets/reimu/animations/standing/sources/yawn-v2")

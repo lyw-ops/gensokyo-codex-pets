@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -165,6 +165,40 @@ enum PetAction: String, CaseIterable {
     ]
 }
 
+/// The break after a round of work has a form for each season: flower-viewing dumplings in spring,
+/// shaved ice in summer, a roasted sweet potato in autumn and the kotatsu in winter. Each is the
+/// tea break's scene redrawn, and each is only sometimes chosen over the plain cup of tea.
+enum SeasonalBreak: String, CaseIterable {
+    case dango, ice, potato, kotatsu
+    var months: Set<Int> {
+        switch self {
+        case .dango: return [3, 4, 5]
+        case .ice: return [6, 7, 8]
+        case .potato: return [9, 10, 11]
+        case .kotatsu: return [12, 1, 2]
+        }
+    }
+    var artwork: PetArtwork {
+        switch self {
+        case .dango: return .breakDango
+        case .ice: return .breakIce
+        case .potato: return .breakPotato
+        case .kotatsu: return .kotatsu
+        }
+    }
+    var node: String { rawValue + "_break" }
+    /// How often the season's own break is chosen over the tea when a round ends. The cold keeps
+    /// her in the kotatsu more often than the dumplings keep her from her tea.
+    var chance: Double {
+        switch self {
+        case .kotatsu: return 0.7
+        case .ice: return 0.6
+        case .dango, .potato: return 0.5
+        }
+    }
+    static func inSeason(_ clock: PetClock) -> SeasonalBreak? { allCases.first { $0.months.contains(clock.month) } }
+}
+
 /// What Reimu is visibly doing at the moment she is clicked. A reaction's words are chosen
 /// from this, so she never says "let me finish eating" while standing, or cuts away from
 /// her bowl to answer a poke.
@@ -172,8 +206,9 @@ enum PetScene: Hashable {
     case idle, working, waiting, meal, slouch
     /// The cup of tea at the low table after a round of work.
     case tea
-    /// The same break in winter: tucked into the kotatsu with a mandarin orange.
-    case kotatsu
+    /// The same break in its seasonal form (in winter: tucked into the kotatsu with a mandarin orange).
+    case seasonal(SeasonalBreak)
+    static let kotatsu = PetScene.seasonal(.kotatsu)
     case tier(Int)
 
     var isEating: Bool {
@@ -183,14 +218,15 @@ enum PetScene: Hashable {
     /// The seated work-eating clip this scene keeps on screen during a light reaction.
     var heldArtwork: PetArtwork? {
         if self == .tea { return .teaBreak }
-        if self == .kotatsu { return .kotatsu }
+        if case .seasonal(let kind) = self { return kind.artwork }
         guard case .tier(let tier) = self else { return nil }
         return [1: .workEatingTier1, 2: .workEatingTier2, 3: .workEatingTier3,
                 4: .workEatingTier4, 5: .workEatingTier5][tier]
     }
     var heldFrameCount: Int {
         if case .tier(2) = self { return 16 }
-        if self == .tea || self == .kotatsu { return 48 }
+        if self == .tea { return 48 }
+        if case .seasonal = self { return 48 }
         return 24
     }
 }
@@ -229,6 +265,9 @@ enum PetLines {
         .slouch: ["偷个懒，别声张", "巫女也要休息"],
         .tea: ["嗯？喝茶呢", "要来一杯吗？", "茶是刚泡的"],
         .kotatsu: ["嗯？剥蜜柑呢", "被炉里最暖和", "要来一瓣吗？"],
+        .seasonal(.dango): ["嗯？吃团子呢", "花见团子，三色的", "要来一串吗？"],
+        .seasonal(.ice): ["嗯？吃刨冰呢", "草莓味的", "要来一口吗？"],
+        .seasonal(.potato): ["嗯？烤红薯呢", "落叶烤的，香吧", "要掰一半吗？"],
         .tier(1): ["就一个饭团…唉", "香火钱要是多点", "省着点吃吧"],
         .tier(2): ["嗯？等我咽下去", "饭团是自己捏的", "梅干馅的，不给"],
         .tier(3): ["有饭吃就是好日子", "配茶刚刚好", "白饭最实在"],
@@ -243,6 +282,9 @@ enum PetLines {
         .slouch: ["我还没歇够呢"],
         .tea: ["茶要洒了啦", "别碰，烫"],
         .kotatsu: ["别掀被子，冷", "蜜柑不分你"],
+        .seasonal(.dango): ["别碰，团子要掉", "这串不给"],
+        .seasonal(.ice): ["别碰，要化了", "头…冰得疼"],
+        .seasonal(.potato): ["烫！别碰", "红薯不分你"],
         .tier(1): ["别戳，饭团就一个", "掉了你赔啊"],
         .tier(2): ["饭团要掉啦", "别晃，海苔要掉"],
         .tier(3): ["别戳，饭要洒了", "别闹，筷子要掉"],
@@ -258,6 +300,9 @@ enum PetLines {
         .slouch: ["……别吵我偷懒"],
         .tea: ["……让我喝完"],
         .kotatsu: ["……不想出来"],
+        .seasonal(.dango): ["……比起花更想吃"],
+        .seasonal(.ice): ["……化了你赔"],
+        .seasonal(.potato): ["……让我吃完"],
     ]
     /// The annoyed drawing is the seated onigiri frown, so its eating line is kept only
     /// where she really was eating.
@@ -281,8 +326,22 @@ enum PetLines {
     /// Standing up from the table after a round of real work, with the stretch.
     static let stretch = ["嗯——舒服", "坐久了，腰酸", "茶也喝完了"]
     /// The winter counterparts, when the break was spent in the kotatsu: the round-end remark and the stretch.
-    static let roundEndedWinter = ["收工，钻被炉", "告一段落，吃蜜柑", "先暖和一会儿"]
-    static let stretchWinter = ["嗯——舒服", "坐久了，腰酸", "真不想出被炉"]
+    static let roundEndedSeasonal: [SeasonalBreak: [String]] = [
+        .dango: ["收工，赏花去", "告一段落，吃团子", "花开得正好"],
+        .ice: ["收工，吃刨冰去", "热死了，刨冰", "先凉快一下"],
+        .potato: ["收工，烤红薯去", "落叶堆里有红薯", "趁热吃一个"],
+        .kotatsu: ["收工，钻被炉", "告一段落，吃蜜柑", "先暖和一会儿"],
+    ]
+    /// The stretch's third line names what she has just finished.
+    static let stretchSeasonal: [SeasonalBreak: String] = [
+        .dango: "团子吃完了", .ice: "凉快多了", .potato: "红薯吃完了", .kotatsu: "真不想出被炉",
+    ]
+    static func stretchLines(after kind: SeasonalBreak?) -> [String] {
+        guard let kind else { return stretch }
+        return Array(stretch.prefix(2)) + [stretchSeasonal[kind]!]
+    }
+    static var roundEndedWinter: [String] { roundEndedSeasonal[.kotatsu]! }
+    static var stretchWinter: [String] { stretchLines(after: .kotatsu) }
     /// The shrine's tally: every round of real work that ends counts as one visitor today. She
     /// lights up at the first, the fifth and every tenth, and counts them as she nods off at night.
     static func isMilestone(_ visitors: Int) -> Bool { visitors == 1 || visitors == 5 || (visitors >= 10 && visitors % 10 == 0) }
@@ -365,7 +424,7 @@ enum PetLines {
         let clocks = (0..<24).map { PetClock(hour: $0, month: 1 + $0 % 12, day: 15) }
             + [PetClock(hour: 9, month: 1, day: 1)]
         return [notice, poke, stare, annoyed].flatMap { $0.values.joined() } + annoyedEating
-            + drag + landing + feed + yawn + stretch + roundEndedWinter + stretchWinter
+            + drag + landing + feed + yawn + stretch + roundEndedSeasonal.values.joined() + stretchSeasonal.values
             + [1, 5, 10, 20, 90, 100, 250].map(milestone) + [1, 9, 42, 99, 100].map(nightTally) + occasions.map(\.line) + nightDoze + nightWake + morningWake + [asleep] + sweep + [sweepGreeting] + events.values.joined()
             + clocks.flatMap { [hourLine($0), seasonLine($0), greeting($0)] }
     }
@@ -479,7 +538,20 @@ final class PetBehavior {
     private var goheiVisible = false
     private var sweepVisible = false
     private var stretchVisible = false
-    private var kotatsuVisible = false
+    /// Seasonal breaks whose drawings the host last reported as loadable.
+    private var seasonalVisible = Set<SeasonalBreak>()
+    /// The form picked when the last round ended; nil is the plain tea.
+    private var chosenBreak: SeasonalBreak?
+    /// The seasonal break on screen (or just left): the pick, while its drawings are still there.
+    private var activeBreak: SeasonalBreak? { chosenBreak.flatMap { seasonalVisible.contains($0) ? $0 : nil } }
+    private let breakUnit: () -> Double
+    /// When a round ends: the season's own break with its chance, otherwise the tea.
+    private func chooseBreak() -> SeasonalBreak? {
+        guard let clock = clock?(), let kind = SeasonalBreak.inSeason(clock), seasonalVisible.contains(kind) else { return nil }
+        let roll = breakUnit(), picked = roll < kind.chance
+        trace("break", ["season": kind.rawValue, "roll": PetBehavior.seconds(roll), "picked": picked ? kind.rawValue : "tea"])
+        return picked ? kind : nil
+    }
     private var delightVisible = false
     /// Rounds of real work that ended today; the day is month * 100 + day from the host's clock.
     private var visitors = 0
@@ -488,8 +560,6 @@ final class PetBehavior {
     private var delightPending: Int?
     /// The host persists the tally through this, so a relaunch does not empty the box.
     var onTally: ((_ day: Int, _ visitors: Int) -> Void)?
-    /// In winter, with its drawings there, the break after work is the kotatsu instead of the tea.
-    private var winterBreak: Bool { kotatsuVisible && (clock?().isWinter ?? false) }
     /// A sitting of at least this long earns the stretch when she is back on her feet.
     static let stretchAfterWork = 180.0
     /// When the current sitting began; unlike `busySince` the long-work remark does not move it.
@@ -531,6 +601,10 @@ final class PetBehavior {
     var idleAutonomy = true
     private var slouchAvailable = true
     private var quietStarted: Double
+    /// Since when nobody has clicked, fed or carried her and the observed state has not changed.
+    private var undisturbedSince: Double
+    /// Actions she starts on her own; finishing one is not a disturbance.
+    static let selfStarted: Set<PetAction> = [.idleMeal, .pauseChew, .tableSlouch, .sweep, .stretch, .delight]
     private(set) var autonomousEpisodeActive = false
     private let randomUnit: () -> Double
     private let specs: [PetAction: ActionSpec]
@@ -540,9 +614,12 @@ final class PetBehavior {
 
     init(now: Double, randomUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          specs: [PetAction: ActionSpec] = PetAction.production,
-         pool: [PoolEntry] = PoolEntry.production) {
+         pool: [PoolEntry] = PoolEntry.production,
+         breakUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+        self.breakUnit = breakUnit
         baseStarted = now
         quietStarted = now
+        undisturbedSince = now
         nextMealAttempt = now + 60
         self.randomUnit = randomUnit
         self.specs = specs
@@ -579,10 +656,9 @@ final class PetBehavior {
         let urgent = [.greeting, .needsInput, .failed, .interrupted, .roundEnded, .longWork, .waitNag, .waitLong].contains(event)
         guard urgent || now - lastRemark >= 120 else { return }
         let turn = nextTurn(event.rawValue)
-        // The round-end remark names what she is about to do, so in winter it names the kotatsu.
-        let winter = event == .roundEnded && winterBreak
-        guard let text = winter ? PetLines.roundEndedWinter[turn % PetLines.roundEndedWinter.count]
-                                : PetLines.line(for: event, turn: turn, clock: clock?()) else { return }
+        // The round-end remark names what she is about to do, so it follows the break that was picked.
+        let seasonal = event == .roundEnded ? activeBreak.flatMap { PetLines.roundEndedSeasonal[$0] } : nil
+        guard let text = seasonal.map({ $0[turn % $0.count] }) ?? PetLines.line(for: event, turn: turn, clock: clock?()) else { return }
         remark = (text, now, now + hold, PetLines.beat(for: event))
         lastRemark = now
         trace("remark", ["event": event.rawValue, "line": text])
@@ -661,14 +737,18 @@ final class PetBehavior {
         trace("work_tier", ["tier": String(displayedFoodTier), "reason": "loop_boundary"])
     }
 
-    private func resetQuiet(now: Double) {
+    /// `disturbed` is false when one of her own idle actions simply ran its course: that restarts the
+    /// idle pool's quiet clock, but nobody touched her and no work arrived, so it must not keep her awake.
+    private func resetQuiet(now: Double, disturbed: Bool = true) {
         quietStarted = now
+        if disturbed { undisturbedSince = now }
         nextMealAttempt = max(now + 60, mealBlockedUntil)
     }
 
     private func finishAction(now: Double, reason: String) {
         // Only a natural end continues an episode; every interruption returns to the base.
         var successor: PetAction?
+        let ranItsCourse = action.map { PetBehavior.selfStarted.contains($0) } == true && (reason == "completed" || reason == "max_hold")
         if reason == "completed", let current = action {
             successor = pendingChain ?? spec(current).then
         }
@@ -684,7 +764,7 @@ final class PetBehavior {
         pendingChain = nil
         // A continuation starts from here, so the episode never flashes back to standing.
         if let successor, start(successor, now: now) { autonomousEpisodeActive = true; return }
-        resetQuiet(now: now)
+        resetQuiet(now: now, disturbed: !ranItsCourse)
         baseStarted = now // Direct return begins on the approved open-eye standing pose.
         trace("quiet_reset", ["reason": reason, "meal_eta": PetBehavior.seconds(mealEta(now: now))])
     }
@@ -735,6 +815,7 @@ final class PetBehavior {
         }
         let hadTea = teaBreak
         teaBreak = state == "round_ended" && previous == "working"
+        if teaBreak { chosenBreak = chooseBreak() }
         if state == "needs_input" { waitingSince = now; waitNags = 0 }
         remark(onChangeFrom: previous, to: state, now: now)
         resetQuiet(now: now)
@@ -744,7 +825,7 @@ final class PetBehavior {
         let settled = state == "idle" || state == "unknown"
         if previous == "working" { stretchEarned = state == "round_ended" && now - sittingBegan >= PetBehavior.stretchAfterWork }
         else if !settled { stretchEarned = false; delightPending = nil }
-        let standingAgain = (settled && previous == "round_ended" && hadTea) || (state == "round_ended" && !(teaBreak && (teaVisible || winterBreak)))
+        let standingAgain = (settled && previous == "round_ended" && hadTea) || (state == "round_ended" && !(teaBreak && (teaVisible || activeBreak != nil)))
         // A milestone visitor comes first: she lights up instead of stretching.
         if standingAgain, let count = delightPending {
             delightPending = nil
@@ -760,7 +841,7 @@ final class PetBehavior {
         if stretchEarned && standingAgain {
             stretchEarned = false
             if stretchVisible, action == nil, !dragging, start(.stretch, now: now), remarksEnabled {
-                let lines = winterBreak ? PetLines.stretchWinter : PetLines.stretch
+                let lines = PetLines.stretchLines(after: activeBreak)
                 let line = lines[nextTurn("stretch") % lines.count]
                 reactionLine = line; remark = nil; lastRemark = now
                 trace("remark", ["event": "stretch", "line": line, "with": PetAction.stretch.rawValue])
@@ -849,7 +930,7 @@ final class PetBehavior {
             return
         }
         guard allowed, action == nil, !dragging, PetBehavior.quietStates.contains(base),
-              now - quietStarted >= PetBehavior.sleepAfter, let clock = clock?(), clock.isSleepy,
+              now - undisturbedSince >= PetBehavior.sleepAfter, let clock = clock?(), clock.isSleepy,
               start(.nightSleep, now: now) else { return }
         // With visitors today she counts them as she nods off; on an empty day the usual words.
         let today = visitorCount()
@@ -930,7 +1011,7 @@ final class PetBehavior {
             let tier = PetBehavior.foodTier(activeTaskCount: activeTaskCount)
             return (1...5).contains(tier) && visibleWorkTiers.contains(tier) ? .tier(tier) : .working
         }
-        if base == "round_ended" && teaBreak && winterBreak { return .kotatsu }
+        if base == "round_ended" && teaBreak, let kind = activeBreak { return .seasonal(kind) }
         if base == "round_ended" && teaBreak && teaVisible { return .tea }
         return base == "needs_input" ? .waiting : .idle
     }
@@ -966,6 +1047,8 @@ final class PetBehavior {
     /// One weighted draw decides between doing nothing and one pool outcome, so adding an
     /// outcome never adds a random draw or changes another outcome's probability.
     private func attemptAutonomy(now: Double, slouchAllowed: Bool) {
+        // The grounds are swept by daylight: 6:00 to 18:59. Without a clock, any time.
+        let sweepHour = (clock?()).map { (6...18).contains($0.hour) } ?? true
         let interval = 30 + 15 * randomUnit()
         nextMealAttempt = now + interval
         let roll = randomUnit()
@@ -975,7 +1058,7 @@ final class PetBehavior {
             guard now >= blockedUntil[entry.action] ?? -.infinity, entry.requires(base),
                   now - quietStarted >= entry.minimumQuiet,
                   entry.action != .tableSlouch || slouchAllowed,
-                  entry.action != .sweep || sweepVisible else { continue }
+                  entry.action != .sweep || (sweepVisible && sweepHour) else { continue }
             // Autumn leaves: she sweeps twice as often from September to November.
             let autumn = entry.action == .sweep && (clock?()).map { (9...11).contains($0.month) } == true
             cumulative += autumn ? entry.weight * 2 : entry.weight
@@ -1005,11 +1088,11 @@ final class PetBehavior {
                       nightSleepAllowed: Bool = false, goheiAllowed: Bool = false,
                       floatAllowed: Bool = false, sweepAllowed: Bool = false,
                       stretchAllowed: Bool = false, kotatsuAllowed: Bool = false,
-                      delightAllowed: Bool = false) -> PetPresentation {
+                      delightAllowed: Bool = false, seasonalAllowed: Set<SeasonalBreak> = []) -> PetPresentation {
         expire(now: now)
+        seasonalVisible = kotatsuAllowed ? seasonalAllowed.union([.kotatsu]) : seasonalAllowed
         delightVisible = delightAllowed
         if !delightAllowed && action == .delight { finishAction(now: now, reason: "delight_unavailable") }
-        kotatsuVisible = kotatsuAllowed
         stretchVisible = stretchAllowed
         if !stretchAllowed && action == .stretch { finishAction(now: now, reason: "stretch_unavailable") }
         goheiVisible = goheiAllowed
@@ -1098,11 +1181,11 @@ final class PetBehavior {
                                        frame: motionAllowed ? Int(max(0, now - baseStarted) * 20) % PetBehavior.waitSlouchFrames : 0,
                                        caption: caption, wantsAnimation: true, artwork: .slouch)
             }
-            // In the kotatsu she answers without coming out of it.
-            if [.notice, .poke, .stare].contains(current), reactionScene == .kotatsu, base == "round_ended", teaBreak, winterBreak {
+            // In the kotatsu, or over any seasonal snack, she answers without leaving it.
+            if [.notice, .poke, .stare].contains(current), case .seasonal(let kind) = reactionScene, base == "round_ended", teaBreak, activeBreak == kind {
                 return PetPresentation(node: current.rawValue,
-                                       frame: motionAllowed ? Int(max(0, now - baseStarted) * 10) % PetScene.kotatsu.heldFrameCount : 0,
-                                       caption: caption, wantsAnimation: true, artwork: .kotatsu)
+                                       frame: motionAllowed ? Int(max(0, now - baseStarted) * 10) % reactionScene.heldFrameCount : 0,
+                                       caption: caption, wantsAnimation: true, artwork: kind.artwork)
             }
             // The same holds for her tea: the cup stays in her hands while she answers.
             if [.notice, .poke, .stare].contains(current), reactionScene == .tea, base == "round_ended", teaBreak, teaAllowed {
@@ -1129,9 +1212,9 @@ final class PetBehavior {
                                    frame: motionAllowed ? Int(t * 20) % 140 : 0,
                                    caption: words, wantsAnimation: motionAllowed)
         }
-        if base == "round_ended" && teaBreak && winterBreak {
-            return PetPresentation(node: "kotatsu_break", frame: motionAllowed ? Int(t * 10) % PetScene.kotatsu.heldFrameCount : 0,
-                                   caption: words, wantsAnimation: motionAllowed, artwork: .kotatsu)
+        if base == "round_ended" && teaBreak, let kind = activeBreak {
+            return PetPresentation(node: kind.node, frame: motionAllowed ? Int(t * 10) % PetScene.seasonal(kind).heldFrameCount : 0,
+                                   caption: words, wantsAnimation: motionAllowed, artwork: kind.artwork)
         }
         if base == "round_ended" && teaBreak && teaAllowed {
             return PetPresentation(node: "tea_break", frame: motionAllowed ? Int(t * 10) % PetScene.tea.heldFrameCount : 0,

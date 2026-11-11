@@ -16,6 +16,9 @@ def main():
     p.add_argument('--work-tier-5',type=Path,help='Visually approved exact 596px task_5 eating-keyframes work-eating package')
     p.add_argument('--tea-break',type=Path,help='Exact 596px tea_break-v1 package shown after a round of work')
     p.add_argument('--kotatsu',type=Path,help='Exact 596px kotatsu_break-v1 package shown instead of the tea break from December to February')
+    p.add_argument('--break-dango',type=Path,help='Exact 596px dango_break-v1 package: the break after work in spring, chosen by chance over the tea')
+    p.add_argument('--break-ice',type=Path,help='Exact 596px ice_break-v1 package: the break after work in summer, chosen by chance over the tea')
+    p.add_argument('--break-potato',type=Path,help='Exact 596px potato_break-v1 package: the break after work in autumn, chosen by chance over the tea')
     p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v2 pose table')
     p.add_argument('--droop',type=Path,help='Exact 1254px standing droop-v2 pose table shown once when the observed work fails')
     p.add_argument('--gohei',type=Path,help='Exact 1254px standing gohei-v2 pose table drawn on the fourth click of her standing pose')
@@ -283,6 +286,51 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(kot/record['file'])==record['sha256']
         assert km['frames'][0]['sha256']==km['base']['sha256']==km['frames'][-1]['sha256']
+    if a.break_dango:
+        sb_dango=a.break_dango.resolve()
+        assert sb_dango not in app.parents and app not in sb_dango.parents
+        assert sha(sb_dango/'source.json')=='ea3d8ef26603e95902c38b9096ec035133656a4e86fa4bded18a0e8c1678a940', 'Unpinned dango break manifest'
+        sbm_dango=json.loads((sb_dango/'source.json').read_text())
+        assert sbm_dango['exact_frame_source_version']==1 and sbm_dango['character']=='reimu'
+        assert sbm_dango['state_set']=='tea' and sbm_dango['state']=='dango_break'
+        assert sbm_dango['canvas']=={'width':596,'height':596}
+        assert sbm_dango['playback']=={'fps':10,'frame_count':48,'loop':True}
+        assert sbm_dango['base']['file']=='base.png'
+        assert len(sbm_dango['frames'])==48 and sha(sb_dango/'base.png')==sbm_dango['base']['sha256']
+        for i,record in enumerate(sbm_dango['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(sb_dango/record['file'])==record['sha256']
+        assert sbm_dango['frames'][0]['sha256']==sbm_dango['base']['sha256']==sbm_dango['frames'][-1]['sha256']
+    if a.break_ice:
+        sb_ice=a.break_ice.resolve()
+        assert sb_ice not in app.parents and app not in sb_ice.parents
+        assert sha(sb_ice/'source.json')=='360171733632b862783ccd86a0d6630b7677b5e33d5f405f58198f45e7fec869', 'Unpinned ice break manifest'
+        sbm_ice=json.loads((sb_ice/'source.json').read_text())
+        assert sbm_ice['exact_frame_source_version']==1 and sbm_ice['character']=='reimu'
+        assert sbm_ice['state_set']=='tea' and sbm_ice['state']=='ice_break'
+        assert sbm_ice['canvas']=={'width':596,'height':596}
+        assert sbm_ice['playback']=={'fps':10,'frame_count':48,'loop':True}
+        assert sbm_ice['base']['file']=='base.png'
+        assert len(sbm_ice['frames'])==48 and sha(sb_ice/'base.png')==sbm_ice['base']['sha256']
+        for i,record in enumerate(sbm_ice['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(sb_ice/record['file'])==record['sha256']
+        assert sbm_ice['frames'][0]['sha256']==sbm_ice['base']['sha256']==sbm_ice['frames'][-1]['sha256']
+    if a.break_potato:
+        sb_potato=a.break_potato.resolve()
+        assert sb_potato not in app.parents and app not in sb_potato.parents
+        assert sha(sb_potato/'source.json')=='802f7defa688802262b53287a59cf66d9ba830836d6009ef62644bd586b7422d', 'Unpinned potato break manifest'
+        sbm_potato=json.loads((sb_potato/'source.json').read_text())
+        assert sbm_potato['exact_frame_source_version']==1 and sbm_potato['character']=='reimu'
+        assert sbm_potato['state_set']=='tea' and sbm_potato['state']=='potato_break'
+        assert sbm_potato['canvas']=={'width':596,'height':596}
+        assert sbm_potato['playback']=={'fps':10,'frame_count':48,'loop':True}
+        assert sbm_potato['base']['file']=='base.png'
+        assert len(sbm_potato['frames'])==48 and sha(sb_potato/'base.png')==sbm_potato['base']['sha256']
+        for i,record in enumerate(sbm_potato['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(sb_potato/record['file'])==record['sha256']
+        assert sbm_potato['frames'][0]['sha256']==sbm_potato['base']['sha256']==sbm_potato['frames'][-1]['sha256']
     if a.slouch:
         assert a.slouch.resolve() not in app.parents and app not in a.slouch.resolve().parents
         sm=json.loads((a.slouch/'source.json').read_text())
@@ -333,7 +381,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.34','36') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.35','37') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -389,6 +437,15 @@ def main():
     if a.sit:
         shutil.copytree(a.sit,resources/'Sit',copy_function=shutil.copyfile)
         info.update(PetSitBaseSHA256=sha(resources/'Sit/base.png'),PetSitManifestSHA256=sha(resources/'Sit/source.json'))
+    if a.break_dango:
+        shutil.copytree(a.break_dango,resources/'BreakDango',copy_function=shutil.copyfile)
+        info.update(PetBreakDangoBaseSHA256=sha(resources/'BreakDango/base.png'),PetBreakDangoManifestSHA256=sha(resources/'BreakDango/source.json'))
+    if a.break_ice:
+        shutil.copytree(a.break_ice,resources/'BreakIce',copy_function=shutil.copyfile)
+        info.update(PetBreakIceBaseSHA256=sha(resources/'BreakIce/base.png'),PetBreakIceManifestSHA256=sha(resources/'BreakIce/source.json'))
+    if a.break_potato:
+        shutil.copytree(a.break_potato,resources/'BreakPotato',copy_function=shutil.copyfile)
+        info.update(PetBreakPotatoBaseSHA256=sha(resources/'BreakPotato/base.png'),PetBreakPotatoManifestSHA256=sha(resources/'BreakPotato/source.json'))
     if a.kotatsu:
         shutil.copytree(a.kotatsu,resources/'Kotatsu',copy_function=shutil.copyfile)
         info.update(PetKotatsuBaseSHA256=sha(resources/'Kotatsu/base.png'),PetKotatsuManifestSHA256=sha(resources/'Kotatsu/source.json'))

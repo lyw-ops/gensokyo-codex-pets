@@ -1,5 +1,21 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 1.35 / build 37：四季的休息、按机会挑选、夜里能睡着
+
+用户对七项清单回复「按顺序全做掉吧，然后我们可以有逻辑的给这些事件设置为随机触发」；这是第一项。看过图后回复「可以，安装」。
+
+- `dango_break-v1`（春）、`ice_break-v1`（夏）、`potato_break-v1`（秋），加上 `kotatsu_break-v1`（冬）：都在 `pets/reimu/animations/tea/sources/`，从收工茶静止姿态改图，48 帧同一条时间线。
+- `SeasonalBreak`：一轮结束时掷一次（`breakUnit`，可注入），春 0.5 / 夏 0.6 / 秋 0.5 / 冬 0.7 出当季的休息，否则喝茶；台词跟着选中的走；每次写一条 `break` 日志。
+  被炉因此从「冬天必出」变成七成。`presentation(… seasonalAllowed:)`，宿主用 `seasonalAvailable`。
+- 夜里入睡改看 `undisturbedSince`：她自己起头的动作（`PetBehavior.selfStarted`）正常播完不再清零，所以挂机动作开着也能睡。扫地限定 6:00–18:59。
+- `build.py --break-dango / --break-ice / --break-potato` 钉的是带确认记录的清单。行为 418 项、原生 57 项、21 个资源包与状态测试、仓库门禁在安装的这份构建上通过。
+- 回退包 `build/reimu-1.35-install-20261112/rollback-1.34-build36.zip`。工具包 `build/reimu-seasonal-breaks-v1/{potato,ice,dango}/`（三季并行跑 Codex，每季两次调用）。
+- **待确认**：下次对话先读日志里的 `break`、`potato_break`、`night_sleep`。
+- **清单余下的顺序**：御神签 → 再战 → 飞过去 → 晚酌 → 阴阳玉 → 来客 → 统一的随机触发逻辑。
+
+记录见 `docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md`。
+
+
 ## 2026-11-11 1.34 / build 36：卡住的会话不再盖住「这一轮已结束」
 
 核对 1.33 时发现的问题，用户回复「可以，安装」。随 1.34 / build 36 安装。没有新图和新台词。

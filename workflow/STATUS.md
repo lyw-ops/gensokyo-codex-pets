@@ -22,6 +22,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-POOF-BRIDGE-001` · Smoke display bridge between pose families | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TEA-BREAK-001` |
 | `REIMU-PROPS-OFFERING-BOX-INTAKE-001` · Prepare the offering box and coin props for standing scenes | animation-delivery | **blocked** | specification, implementation, technical, visual | `REIMU-SCENE-REACTIONS-001` |
 | `REIMU-SCENE-REACTIONS-001` · Scene-aware click reactions, Reimu-voiced lines, and plain standing idle | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER-EMOTE-LOOPS-RUNTIME-001` |
+| `REIMU-SEASONAL-BREAKS-001` · A break for each season chosen by chance, and night sleep that survives her own idle actions | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-KOTATSU-001`, `REIMU-SILENT-SESSION-001` |
 | `REIMU-SHORT-MENU-001` · Shorter context menu: status line, three actions, three submenus and Quit | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001` |
 | `REIMU-SILENT-SESSION-001` · A silent session must not mask a finished round | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TALLY-DELIGHT-001` |
 | `REIMU-SIT-BRIDGE-001` · Drawn sit-down and stand-up poses inside the display bridge | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
@@ -239,6 +240,20 @@ Derived stage: **complete**.
 | visual | yes | `approved` | [2026-11-10-reimu-scene-reactions-and-idle.md](../docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md), [2026-11-10-reimu-props-offering-box-intake.md](../docs/decisions/2026-11-10-reimu-props-offering-box-intake.md) | The user replied "差不多" on 2026-11-10 after using the installed lines; individual lines may still be revised on request. |
 | consumer | yes | `verified` | [2026-11-10-reimu-scene-reactions-and-idle.md](../docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/2c62a77067d53746824946eeeb4c6c8ff2522175) | Installed 1.16 runs with the new reactions; idle autonomy is off by default in the production identity. |
 | publication | yes | `published` | [2026-11-10-reimu-scene-reactions-and-idle.md](../docs/decisions/2026-11-10-reimu-scene-reactions-and-idle.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/2c62a77067d53746824946eeeb4c6c8ff2522175) | The maintainer asked to commit and push on 2026-11-10; the exact Consumer commit was verified on origin/main. No tag or package release is implied. |
+
+<a id="reimu-seasonal-breaks-001"></a>
+## `REIMU-SEASONAL-BREAKS-001` · A break for each season chosen by chance, and night sleep that survives her own idle actions
+
+Derived stage: **implementation**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md) | First item of the list the maintainer answered with "按顺序全做掉吧，然后我们可以有逻辑的给这些事件设置为随机触发" on 2026-11-12. The four seasons, their chances, the lines, the night-sleep cause and fix are written down. |
+| implementation | yes | `in_progress` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md) | dango_break-v1, ice_break-v1 and potato_break-v1 (with the approval records), the seasonal choice, the undisturbed timer and the daylight rule for sweeping are in the working tree, not committed. |
+| technical | yes | `passed` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md) | Harness 0.8.0 validation and pixel gates for nine poses, 418 behavior checks, 57 native checks, 21 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.35/build 37 bundle. |
+| visual | yes | `approved` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md) | With three review images delivered and told the known limits, the maintainer replied "可以，安装" on 2026-11-12. The images were offline composites; spring and summer cannot appear in the app before next year. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md) | Installed as 1.35/build 37, identical to the build; every asset reason is none and each of the five break loops has 48 frames. Still to be seen in the log: a break choice, the sweet potato on screen and a night's sleep. |
+| publication | yes | `unpublished` | — | Not committed. |
 
 <a id="reimu-short-menu-001"></a>
 ## `REIMU-SHORT-MENU-001` · Shorter context menu: status line, three actions, three submenus and Quit

@@ -1233,7 +1233,7 @@ check("on an occasion her idle notice rotation gains that line, and only then") 
 
 // Winter: the break after work is spent in the kotatsu.
 func ktWorker(month: Int, sitting: Double = 200, remarks: Bool = true, kotatsu: Bool = true) -> PetBehavior {
-    let m=PetBehavior(now:0); m.idleAutonomy=false; m.remarksEnabled=remarks; m.clock = { PetClock(hour:15,month:month,day:15) }
+    let m=PetBehavior(now:0, breakUnit: { 0 }); m.idleAutonomy=false; m.remarksEnabled=remarks; m.clock = { PetClock(hour:15,month:month,day:15) }
     m.setWorkStatus("working",activeTaskCount:1,now:0); _ = m.presentation(now:1,teaAllowed:true,stretchAllowed:true,kotatsuAllowed:kotatsu)
     m.setBase("round_ended",now:sitting); return m
 }
@@ -1366,6 +1366,90 @@ check("a stretch in progress is not cut short when the state turns unknown, but 
     let a=stWorker(200); a.setBase("idle",now:230); _ = stShow(a,231.85); a.setBase("unknown",now:232)
     let b=stWorker(200); b.setBase("unknown",now:230); _ = stShow(b,231.85); b.setWorkStatus("working",activeTaskCount:1,now:232)
     return stShow(a,232.2).node == "idle_stretch" && stShow(b,232.2).node.hasPrefix("work_")
+}
+// Her own idle actions must not keep her awake at night.
+check("with idle activities on she still falls asleep after twenty undisturbed minutes") {
+    var rolls = [0.0, 0.0]; let m=PetBehavior(now:0, randomUnit: { rolls.isEmpty ? 0.99 : rolls.removeFirst() })
+    m.clock = { PetClock(hour:23,month:6,day:15) }; m.setBase("idle",now:0)
+    var meals = 0; m.onTrace = { kind, detail in if kind == "action_start", detail["action"] == "idle_meal" { meals += 1 } }
+    var t = 0.5; var asleepAt: Double?
+    while t < 1500 { let p = m.presentation(now:t,nightSleepAllowed:true); if p.node == "night_sleep", asleepAt == nil { asleepAt = t }; t += 0.5 }
+    return meals >= 1 && asleepAt != nil && asleepAt! >= 1200 && asleepAt! < 1300
+}
+check("a click still restarts the twenty minutes") {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.clock = { PetClock(hour:23,month:6,day:15) }; m.setBase("idle",now:0)
+    _ = m.presentation(now:1,nightSleepAllowed:true); m.click(now:900); _ = m.presentation(now:902,nightSleepAllowed:true)
+    return m.presentation(now:1300,nightSleepAllowed:true).node != "night_sleep" && m.presentation(now:2200,nightSleepAllowed:true).node == "night_sleep"
+}
+check("she sweeps by daylight only") {
+    func swept(hour: Int) -> Bool {
+        let m=PetBehavior(now:0, randomUnit: { 0.999 }, pool: [PoolEntry(action: .sweep, weight: 1.0)])
+        m.clock = { PetClock(hour:hour,month:6,day:15) }; m.setBase("idle",now:0)
+        var t = 0.5; while t < 300 { if m.presentation(now:t,sweepAllowed:true).node == "idle_sweep" { return true }; t += 0.5 }
+        return false
+    }
+    return swept(hour:10) && swept(hour:18) && !swept(hour:19) && !swept(hour:23) && !swept(hour:5)
+}
+// The break after work has a form for each season, chosen by chance when the round ends.
+func sbWorker(month: Int, roll: Double, allowed: Set<SeasonalBreak> = Set(SeasonalBreak.allCases), remarks: Bool = true) -> PetBehavior {
+    let m=PetBehavior(now:0, breakUnit: { roll }); m.idleAutonomy=false; m.remarksEnabled=remarks; m.clock = { PetClock(hour:15,month:month,day:15) }
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = sbShow(m,1,allowed:allowed); m.setBase("round_ended",now:200); return m
+}
+func sbShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, allowed: Set<SeasonalBreak> = Set(SeasonalBreak.allCases)) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,teaAllowed:true,stretchAllowed:true,seasonalAllowed:allowed)
+}
+check("every month belongs to exactly one seasonal break") {
+    (1...12).allSatisfy { month in SeasonalBreak.allCases.filter { $0.months.contains(month) }.count == 1 }
+        && SeasonalBreak.inSeason(PetClock(hour:9,month:4,day:1)) == .dango && SeasonalBreak.inSeason(PetClock(hour:9,month:7,day:1)) == .ice
+        && SeasonalBreak.inSeason(PetClock(hour:9,month:11,day:12)) == .potato && SeasonalBreak.inSeason(PetClock(hour:9,month:1,day:1)) == .kotatsu
+}
+check("a low roll picks the season's break, with its own drawing, node and round-end words") {
+    [(4, SeasonalBreak.dango), (7, .ice), (11, .potato), (1, .kotatsu)].allSatisfy { month, kind in
+        let p=sbShow(sbWorker(month:month,roll:0.1),201.25)
+        return p.node == kind.node && p.artwork == kind.artwork && p.frame == 12 && PetLines.roundEndedSeasonal[kind]!.contains(p.caption)
+    }
+}
+check("a roll above the season's chance is the plain tea with the plain words") {
+    [(4, 0.5), (7, 0.6), (11, 0.5), (1, 0.7)].allSatisfy { month, roll in
+        let p=sbShow(sbWorker(month:month,roll:roll),201.25)
+        return p.node == "tea_break" && p.artwork == .teaBreak && PetLines.events[.roundEnded]!.contains(p.caption)
+    } && sbShow(sbWorker(month:11,roll:0.49),201.25).artwork == .breakPotato && sbShow(sbWorker(month:1,roll:0.69),201.25).artwork == .kotatsu
+}
+check("a season whose drawings are missing never rolls and stays the tea") {
+    let p=sbShow(sbWorker(month:11,roll:0.0,allowed:[.kotatsu,.ice]),201.25,allowed:[.kotatsu,.ice]); return p.artwork == .teaBreak
+}
+check("the pick holds for the whole break and is made again for the next round") {
+    var rolls = [0.1, 0.9]; let m=PetBehavior(now:0, breakUnit: { rolls.removeFirst() }); m.idleAutonomy=false; m.clock = { PetClock(hour:15,month:11,day:12) }
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = sbShow(m,1); m.setBase("round_ended",now:200)
+    let a=sbShow(m,201.25), b=sbShow(m,225.05); m.setWorkStatus("working",activeTaskCount:1,now:240); m.setBase("round_ended",now:400)
+    return a.artwork == .breakPotato && b.artwork == .breakPotato && sbShow(m,401.25).artwork == .teaBreak && rolls.isEmpty
+}
+check("clicked over a seasonal snack she answers from the table in its words") {
+    [(4, SeasonalBreak.dango), (7, .ice), (11, .potato)].allSatisfy { month, kind in
+        let m=sbWorker(month:month,roll:0); _ = sbShow(m,204); m.click(now:205); let p=sbShow(m,205.1); m.click(now:205.3); let q=sbShow(m,205.4)
+        return p.artwork == kind.artwork && PetLines.notice[.seasonal(kind)]!.contains(p.caption) && q.artwork == kind.artwork && PetLines.poke[.seasonal(kind)]!.contains(q.caption)
+    }
+}
+check("the stretch after a seasonal break names what she has just finished") {
+    [(4, "团子吃完了"), (7, "凉快多了"), (11, "红薯吃完了"), (1, "真不想出被炉")].allSatisfy { month, third in
+        let lines = PetLines.stretchLines(after: SeasonalBreak.inSeason(PetClock(hour:9,month:month,day:15)))
+        return lines.count == 3 && lines[2] == third && lines[0] == PetLines.stretch[0]
+    } && PetLines.stretchLines(after: nil) == PetLines.stretch
+}
+check("after a seasonal break she stands up and stretches, and after the tea too") {
+    let a=sbWorker(month:11,roll:0); _ = sbShow(a,201); a.setBase("idle",now:230)
+    let b=sbWorker(month:11,roll:0.9); _ = sbShow(b,201); b.setBase("idle",now:230)
+    return sbShow(a,231.85).node == "idle_stretch" && sbShow(b,231.85).node == "idle_stretch"
+}
+check("reduced motion holds a seasonal break on its first drawing, and every seasonal drawing sits in the table family") {
+    let p=sbShow(sbWorker(month:7,roll:0),201.25,motion:false)
+    return p.artwork == .breakIce && p.frame == 0 && !p.wantsAnimation && SeasonalBreak.allCases.allSatisfy { PoseFamily($0.artwork) == .table && PetScene.seasonal($0).heldFrameCount == 48 }
+}
+check("each choice is traced for the behavior log") {
+    let m=PetBehavior(now:0, breakUnit: { 0.42 }); m.idleAutonomy=false; m.clock = { PetClock(hour:15,month:11,day:12) }
+    var seen = [[String: String]](); m.onTrace = { kind, detail in if kind == "break" { seen.append(detail) } }
+    m.setWorkStatus("working",activeTaskCount:1,now:0); _ = sbShow(m,1); m.setBase("round_ended",now:200)
+    return seen.count == 1 && seen[0]["season"] == "potato" && seen[0]["picked"] == "potato"
 }
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

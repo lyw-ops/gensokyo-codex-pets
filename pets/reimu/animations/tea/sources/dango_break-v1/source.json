@@ -1,0 +1,403 @@
+{
+  "approval": {
+    "emote_motion": "steam puffs unchanged from task_3-emote-loop-v1, approved 2026-11-10",
+    "motion": "all three poses were approved by the maintainer (\"可以，安装\") on 2026-11-12 from review images composited offline, before installation",
+    "request": "the maintainer told the designer to do the whole list in order (\"按顺序全做掉吧\") on 2026-11-12; the seasonal breaks are its first item",
+    "source_image": "derived from the installed tea break rest pose (tea_break-v1 base.png)"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "c609619b6943cb62f1bb7e928ec8542c1f785286007442372793e60412ff47c6"
+  },
+  "canvas": {
+    "height": 596,
+    "width": 596
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "c609619b6943cb62f1bb7e928ec8542c1f785286007442372793e60412ff47c6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "c609619b6943cb62f1bb7e928ec8542c1f785286007442372793e60412ff47c6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "864ccdb08895185bc071fb129623fba5370342c4c201ac7578d62d7041677e0d"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "55b897393a3df690513ce44697baccf45c6ebdc544b890780f2364a928bc5699"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "ac2a8b569247a2d508005e6e2371058f3f3d8526ff2e6d034774685c3e225844"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_005.png",
+      "sha256": "be52454c61934f92e1fc5108a07f538e8624cc12d77a7c2bdea1945e33c50b07"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_006.png",
+      "sha256": "f05657701d00a354428834faf0f95201c3e08885fc32fa1487f04da4c28dd411"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_007.png",
+      "sha256": "7e79f09748a3fe03ac5f76816f7b4ce2f87529c800b6182e99faca286e083e6d"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_008.png",
+      "sha256": "e8f623b6203e8cb633d08bba334119ee4f754704c41155c44e1aed878cf6f045"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_009.png",
+      "sha256": "6c63192b92ea9a26e7eb7fc47224741db81584406996e52ce9211206cabefbfd"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_010.png",
+      "sha256": "26e9970b7c11602ceae4a5771fdbbffd53fde61173d4d99b5a37b6ed6eca82f7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_011.png",
+      "sha256": "96ad7af94b764132084047b97a80e6acb96e2f30b2db075006e356381a8fbf12"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_012.png",
+      "sha256": "7176927303e80524d96ea43a3fe65abbc47117b37a25f0d96c89b82fcbba3bc9"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_013.png",
+      "sha256": "844883595801836171d6a44a0620f596da4f7c8605f7cf2948801e7f00541ced"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_014.png",
+      "sha256": "292408d20aef5d00b0e3dc6c8b40f4c01e6acf06c2b9eb8376b3bb7084af6129"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_015.png",
+      "sha256": "d00a184bd83635bfd1735cf8e1ea7b4639de6d6729d9558887dab6b18eccf103"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_016.png",
+      "sha256": "3f37b89bd4b25c252873848c87c54de723ce502b99d2d2ff17fb50e9fcbd28e2"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_017.png",
+      "sha256": "8cc7fd41efb7a4d318d71ebdf2ffdb47ea9a149d1ce4388b84657927c6e0c67b"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_018.png",
+      "sha256": "faf492c2ea3d0a1eb7a9c2aa32337366eba3040ede6381204f9e9ecbd4c8c10c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_019.png",
+      "sha256": "15322b2edc6fd84e9b0ad8ea975bc1138ab71e6761f5e3e96c8a42979149b45c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_020.png",
+      "sha256": "b75a64b48d1a3fbad4a29568b48f2b2f222e9ea27667a3ebfc3d8198c29c54e9"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_021.png",
+      "sha256": "d1ca2016228bef45b788d055a1d82a7551a8b03749c1c5b2df2fa570cbd1766a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_022.png",
+      "sha256": "45e28cb2c828a34d49614ed527a52b2d9bfd4c267935fd5ab313a1d5958097b3"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_023.png",
+      "sha256": "74717226113c7b9ab915956825cd50b6cf115a068984b8756d28d678fb7a9c7f"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_024.png",
+      "sha256": "17afa55b69ab02e1423a1d5e83b182955c3569ae2554238617da78c76c3d6bdb"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_025.png",
+      "sha256": "c84197e09f79ebe8fa4c838c40a18750881e715e84333e923751defc22fbf1b5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_026.png",
+      "sha256": "71d0a3d54aada6e936650d23a46c189b1236898acc959a7379b3b106dc6b7e52"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_027.png",
+      "sha256": "86bcf96439be335f0f9a152112fc483ec184e571e246c090e11d577e5ca941ec"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_028.png",
+      "sha256": "e91bbba7e478b15a9b35d76df48dffcaa114271b55248f048b539e566142d395"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_029.png",
+      "sha256": "3e1cd5b4093aa56620c107bff700aa1e9bb40ac187152dfce81990d6a1035ab9"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_030.png",
+      "sha256": "88d14ea4b855fe55a3c8d65807e7bf55fb6345532e1c4efda53edffe778fa6ff"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_031.png",
+      "sha256": "4eb918361e81f0b87b0275d5c90cb0a1deec954ee6cbc8630655a5e0d498de00"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_032.png",
+      "sha256": "8bf08887e6a5eb5d94b0d48f16cf405bdc3cfe530eb3f693d466aa31ba82768d"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_033.png",
+      "sha256": "3ce81aedd10ac50dc4258de9420f505edeb2cf54e6fe4b2e95a3e07f582a33cb"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_034.png",
+      "sha256": "abf53fb14f611b33a46ca8cda02e76003ce5f1d909377a96a0ab6618cffa902a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_035.png",
+      "sha256": "c32118fc5bf9f72041e2cea9455a438bdd729d5f41bf23afbec992f0efef6bca"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_036.png",
+      "sha256": "05b1d029e4c901b016b548c6cdc570064b2ff4acce64965e41914858fdcf8343"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_037.png",
+      "sha256": "8296804d8d23d40d39baf5fda0d82a3a52deba43d4bc4df975d22d29a9c9fe47"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_038.png",
+      "sha256": "abd140128a8774ab989858982b08a2b5e5d45a17380ec3e2ba9b28f82e5bd617"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_039.png",
+      "sha256": "de21d47fad85a46080c04c1f81b0e2bd3c9bcbe37b5033e35351eec4ed7b7ac5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_040.png",
+      "sha256": "ba6dd24cd4f68778d9b090bc32a51d6536391c041bf66fc3aa27c5b4a95aa0d3"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_041.png",
+      "sha256": "678789e341c12e2fefc8a1496fb3d6c2147f21516dcdf565345690f5cd14caaa"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_042.png",
+      "sha256": "9fb69a1ab5f1afc7564c065afe80003eaa6be0e7f4b16d77f078c537679bdcd5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_043.png",
+      "sha256": "c5549f0520c1d7dff790bc2b17835ce927b0fafb479257d32b51d357604669c5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_044.png",
+      "sha256": "53472ad6d6be75d265324fa89504fa16df25d3a3a3d08453b6c81bf0234f802d"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_045.png",
+      "sha256": "241515d48e7c6ae31b9757dfb9a30c3a7919676ab55227cdc57247994563c3b3"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_046.png",
+      "sha256": "c609619b6943cb62f1bb7e928ec8542c1f785286007442372793e60412ff47c6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_047.png",
+      "sha256": "c609619b6943cb62f1bb7e928ec8542c1f785286007442372793e60412ff47c6"
+    }
+  ],
+  "motion": {
+    "description": "in spring, after a round of work, she holds a skewer of pink, white and green dumplings, lifts it to her mouth for a bite, lowers it, rests her hands on the table, and lifts it again; a plate of dumplings and a few cherry petals lie on the table",
+    "drawings": {
+      "k1": {
+        "delivered_sha256": "a7a2c9b2b538f58882b6cb9c7a64dbacac8f8b8cddfc5ed90637ff6d6f5b129b",
+        "px_changed_at_160px_ge_12": 1084,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "k2": {
+        "delivered_sha256": "f94dd8f0afb39b9c809ce1083cbf7477cc035746db21bd282b26a964bc61b65b",
+        "px_changed_at_160px_ge_12": 1155,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      },
+      "rest": {
+        "delivered_sha256": "db3f7fbea03133fe77ba111c27c1ab7347a5f4dda1aa391b863d60284d69a5ee",
+        "px_changed_at_160px_ge_12": 1638,
+        "registration_shift_px": [
+          0,
+          0
+        ]
+      }
+    },
+    "feather_px": 8,
+    "mask": "inside the rectangle only the blobs that really differ are taken (blurred difference >= 30, grown 5 px, softened); the puffs are kept out",
+    "static": [
+      "everything outside the take rectangle and the puff layers equals the tea break rest pose"
+    ],
+    "take_rectangle_exclusive": [
+      150,
+      245,
+      430,
+      450
+    ],
+    "timeline": [
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "k1",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "k2",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest",
+      "rest"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 48,
+    "loop": true
+  },
+  "provenance": {
+    "derived_from_sha256": "66942d5ac94db46734ceac700d950c875de44419448c7c115ab111b927e54797",
+    "drawing_origin": "image-model edits of the tea break rest pose and of the resulting rest pose, drawn through the Codex CLI bundled with ChatGPT.app (image_generation)",
+    "gates": {
+      "alpha_bbox": {
+        "k1": [
+          74,
+          39,
+          521,
+          586
+        ],
+        "k2": [
+          74,
+          39,
+          521,
+          586
+        ],
+        "rest": [
+          74,
+          39,
+          521,
+          586
+        ],
+        "tea_rest": [
+          74,
+          39,
+          521,
+          586
+        ]
+      },
+      "px_changed_at_160px_ge_12": {
+        "k1_vs_k2": 1373,
+        "k1_vs_rest": 1098,
+        "k2_vs_rest": 1171,
+        "rest_vs_tea_rest": 1638
+      },
+      "reduced_motion_all_frames_equal_rest_pose": true,
+      "vs_rest_pose": 0,
+      "vs_tea_rest_pose": 0
+    },
+    "harness_animation_id": "reimu_dango_break_v1",
+    "harness_build": "build/reimu-seasonal-breaks-v1/dango",
+    "harness_plan_digest": "sha256:ddb5eebd440bc940eddeff37af2ce8d3992b0e5194d82f328f30806db8290f84",
+    "harness_version": "0.8.0",
+    "pixel_policy": "only changed blobs inside the take rectangle come from the image-model drawings, feathered 8 px; every other pixel is the tea break rest pose; frames 0 and 47 are the rest pose bytes"
+  },
+  "state": "dango_break",
+  "state_set": "tea"
+}
