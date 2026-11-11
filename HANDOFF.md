@@ -8,7 +8,7 @@
   剩下的按原比例摊给当季的休息和喝茶；`break` 日志多一项 `evening`。没有晚酌素材时晚上和白天掷法相同。
 - `sake_break-v1`（`pets/reimu/animations/tea/sources/`，48 帧，和其他休息同一条时间线），`build.py --break-sake` 钉带确认记录的清单 `8694517e…`。
   工具包 `build/reimu-seasonal-breaks-v1/sake/`（由烤红薯的工具包改名而来，另有 `sake_preview.py`）。两次 Codex 调用。
-- 再战的修正：`working → interrupted` 也进连败数、开十分钟窗口。起因是 1.37 装上后才数日志——一个月里 `failed` 0 次、`interrupted` 6 次，原条件几乎不可能触发。
+- 再战的修正：`working → interrupted` 也进连败数、开十分钟窗口。起因是 1.37 装上后才数日志——日志实际只覆盖两天左右的使用（11 月 10、11 日），其中 `failed` 0 次、`interrupted` 5 次，原条件几乎不可能触发。
   **教训：给某个状态做反应之前，先在 `behavior.jsonl` 里数它真实出现的次数。**
 - 行为 444 项、原生 61 项、23 个资源包与状态测试、仓库门禁在安装的这份构建上通过。回退包 `build/reimu-1.38-install-20261112/rollback-1.37-build39.zip`。
 - 已发布：提交 `4fd0277`。
