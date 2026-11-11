@@ -19,7 +19,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-KOTATSU-001` · The winter kotatsu and mandarin orange in place of the tea break | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STRETCH-NAG-OCCASIONS-001` |
 | `REIMU-MANGA-BALLOONS-001` · Draw Reimu's lines as manga speech balloons | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
 | `REIMU-NIGHT-SLEEP-001` · Sleeping at the low table late at night, with rules for falling asleep and waking | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-STANDING-YAWN-001` |
-| `REIMU-OMIKUJI-001` · The day's paper fortune, drawn by the first click of the day | consumer-vertical-slice | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-SEASONAL-BREAKS-001` |
+| `REIMU-OMIKUJI-001` · The day's paper fortune, drawn by the first click of the day | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-SEASONAL-BREAKS-001` |
 | `REIMU-POOF-BRIDGE-001` · Smoke display bridge between pose families | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TEA-BREAK-001` |
 | `REIMU-PROPS-OFFERING-BOX-INTAKE-001` · Prepare the offering box and coin props for standing scenes | animation-delivery | **blocked** | specification, implementation, technical, visual | `REIMU-SCENE-REACTIONS-001` |
 | `REIMU-SCENE-REACTIONS-001` · Scene-aware click reactions, Reimu-voiced lines, and plain standing idle | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER-EMOTE-LOOPS-RUNTIME-001` |
@@ -203,16 +203,16 @@ Derived stage: **complete**.
 <a id="reimu-omikuji-001"></a>
 ## `REIMU-OMIKUJI-001` · The day's paper fortune, drawn by the first click of the day
 
-Derived stage: **implementation**.
+Derived stage: **consumer integration**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
 | specification | yes | `ready` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md) | Second item of the list ("按顺序全做掉吧", then "提交并继续" on 2026-11-12). The trigger, the five fortunes with their chances, the lines, what is stored and the limits are written down. |
-| implementation | yes | `in_progress` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md) | omikuji-v1 (with the approval record), the draw, its persistence and the menu line are in the working tree, not committed. |
+| implementation | yes | `ready` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/5575a28fce94d37026347d8ceea14e87fba3dcc9) | omikuji-v1 (with the approval record), the draw, its persistence and the menu line are in the published commit. |
 | technical | yes | `passed` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md) | Harness 0.8.0 validation and pixel gates for the three poses, 427 behavior checks, 58 native checks, 22 package and status tests, the repository gate and strict signatures passed on the installed 1.36/build 38 bundle. |
 | visual | yes | `approved` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md) | With three review images delivered and told the known limits, the maintainer replied "可以，安装" on 2026-11-12. The images were offline composites. |
-| consumer | yes | `in_progress` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md) | Installed as 1.36/build 38, identical to the build; every asset reason is none. Still to be seen: a real draw in the log and the two preference keys, which need the maintainer's first click of the day. |
-| publication | yes | `unpublished` | — | Not committed. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/5575a28fce94d37026347d8ceea14e87fba3dcc9) | Installed as 1.36/build 38, identical to the build; every asset reason is none. Still to be seen: a real draw in the log and the two preference keys, which need the maintainer's first click of the day. |
+| publication | yes | `published` | [2026-11-12-reimu-omikuji.md](../docs/decisions/2026-11-12-reimu-omikuji.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/5575a28fce94d37026347d8ceea14e87fba3dcc9) | The commit is on origin/main; the maintainer answered "提交并继续" and added that later commits and pushes need no asking, on 2026-11-12. |
 
 <a id="reimu-poof-bridge-001"></a>
 ## `REIMU-POOF-BRIDGE-001` · Smoke display bridge between pose families
@@ -267,7 +267,7 @@ Derived stage: **consumer integration**.
 | implementation | yes | `ready` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/75686d81dd9bd8b6bb3156f5dd9ffbd960004bac) | The three seasonal packages (with the approval records), the seasonal choice, the undisturbed timer and the daylight rule for sweeping are in the published commit. |
 | technical | yes | `passed` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md) | Harness 0.8.0 validation and pixel gates for nine poses, 418 behavior checks, 57 native checks, 21 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.35/build 37 bundle. |
 | visual | yes | `approved` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md) | With three review images delivered and told the known limits, the maintainer replied "可以，安装" on 2026-11-12. The images were offline composites; spring and summer cannot appear in the app before next year. |
-| consumer | yes | `in_progress` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/75686d81dd9bd8b6bb3156f5dd9ffbd960004bac) | Installed as 1.35/build 37. Seen in the log: the break roll (0.958, tea). Not seen yet: the sweet potato on screen and a night's sleep. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/75686d81dd9bd8b6bb3156f5dd9ffbd960004bac) | Installed as 1.35/build 37. Seen in the log: break rolls (0.958 -> tea, 0.429 -> the sweet potato at 01:00:35 on 2026-11-12). Not seen yet: a night's sleep. |
 | publication | yes | `published` | [2026-11-12-reimu-seasonal-breaks-and-night-sleep.md](../docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/75686d81dd9bd8b6bb3156f5dd9ffbd960004bac) | The commit is on origin/main; the maintainer answered "提交并继续" on 2026-11-12. No tag was asked for. |
 
 <a id="reimu-short-menu-001"></a>

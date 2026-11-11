@@ -2234,7 +2234,7 @@
             "docs/decisions/2026-11-12-reimu-seasonal-breaks-and-night-sleep.md",
             "https://github.com/lyw-ops/gensokyo-codex-pets/commit/75686d81dd9bd8b6bb3156f5dd9ffbd960004bac"
           ],
-          "note": "Installed as 1.35/build 37. Seen in the log: the break roll (0.958, tea). Not seen yet: the sweet potato on screen and a night's sleep."
+          "note": "Installed as 1.35/build 37. Seen in the log: break rolls (0.958 -> tea, 0.429 -> the sweet potato at 01:00:35 on 2026-11-12). Not seen yet: a night's sleep."
         },
         "publication": {
           "status": "published",
@@ -2269,11 +2269,12 @@
           "note": "Second item of the list (\"\u6309\u987a\u5e8f\u5168\u505a\u6389\u5427\", then \"\u63d0\u4ea4\u5e76\u7ee7\u7eed\" on 2026-11-12). The trigger, the five fortunes with their chances, the lines, what is stored and the limits are written down."
         },
         "implementation": {
-          "status": "in_progress",
+          "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-omikuji.md"
+            "docs/decisions/2026-11-12-reimu-omikuji.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/5575a28fce94d37026347d8ceea14e87fba3dcc9"
           ],
-          "note": "omikuji-v1 (with the approval record), the draw, its persistence and the menu line are in the working tree, not committed."
+          "note": "omikuji-v1 (with the approval record), the draw, its persistence and the menu line are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2292,14 +2293,18 @@
         "consumer": {
           "status": "in_progress",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-omikuji.md"
+            "docs/decisions/2026-11-12-reimu-omikuji.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/5575a28fce94d37026347d8ceea14e87fba3dcc9"
           ],
           "note": "Installed as 1.36/build 38, identical to the build; every asset reason is none. Still to be seen: a real draw in the log and the two preference keys, which need the maintainer's first click of the day."
         },
         "publication": {
-          "status": "unpublished",
-          "evidence": [],
-          "note": "Not committed."
+          "status": "published",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-omikuji.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/5575a28fce94d37026347d8ceea14e87fba3dcc9"
+          ],
+          "note": "The commit is on origin/main; the maintainer answered \"\u63d0\u4ea4\u5e76\u7ee7\u7eed\" and added that later commits and pushes need no asking, on 2026-11-12."
         }
       }
     }

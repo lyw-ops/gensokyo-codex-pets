@@ -9,7 +9,8 @@
 - 偏好 `fortuneDay`、`fortune`（`onFortune` 写、启动时 `restoreFortune` 读）；菜单「更多」里「今日运势」；行为日志 `fortune` 事件。运势目前不影响别的行为。
 - `omikuji-v1`（站姿画布五格：站姿、签筒竖、签筒斜、举签纸、站姿），`build.py --omikuji` 钉带确认记录的清单 `bfee36eb…`。
 - 行为 427 项、原生 58 项、22 个资源包与状态测试、仓库门禁在安装的这份构建上通过。回退包 `build/reimu-1.36-install-20261112/rollback-1.35-build37.zip`。工具包 `build/reimu-standing-omikuji-v1/`。
-- **待确认**：下次对话先读日志里的 `fortune` 和偏好 `fortuneDay` / `fortune`（要用户先点她一下）。另外 `potato_break`、`night_sleep` 仍未见到。
+- 已发布：提交 `5575a28`。用户同时说「后续推送和提交不必再问我」：以后安装确认之后直接提交推送，不再单独问。
+- 核对：还没有人抽过签（日志无点击）；烤红薯已在应用里出现（01:00:35，掷 0.429）；`night_sleep` 仍未见到。
 - 编译注意：`PetLines.all` 现在分段拼接，别再写成一条长加法链。
 
 记录见 `docs/decisions/2026-11-12-reimu-omikuji.md`。

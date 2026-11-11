@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **1 consumer integration** · **3 implementation** · **1 visual review**
+**2 blocked** · **30 complete** · **2 consumer integration** · **2 implementation** · **1 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -39,7 +39,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-KOTATSU-001`](STATUS.md#reimu-kotatsu-001) | **complete** | — |
 | [`REIMU-MANGA-BALLOONS-001`](STATUS.md#reimu-manga-balloons-001) | **complete** | — |
 | [`REIMU-NIGHT-SLEEP-001`](STATUS.md#reimu-night-sleep-001) | **complete** | — |
-| [`REIMU-OMIKUJI-001`](STATUS.md#reimu-omikuji-001) | **implementation** | implementation |
+| [`REIMU-OMIKUJI-001`](STATUS.md#reimu-omikuji-001) | **consumer integration** | consumer integration |
 | [`REIMU-POOF-BRIDGE-001`](STATUS.md#reimu-poof-bridge-001) | **complete** | — |
 | [`REIMU-PROPS-OFFERING-BOX-INTAKE-001`](STATUS.md#reimu-props-offering-box-intake-001) | **blocked** | blocked |
 | [`REIMU-SCENE-REACTIONS-001`](STATUS.md#reimu-scene-reactions-001) | **complete** | — |
@@ -86,7 +86,7 @@ flowchart LR
     N_REIMU_KOTATSU_001["✓ REIMU-KOTATSU-001<br/>The winter kotatsu and mandarin orange in place of the tea break<br/>stage: complete"]
     N_REIMU_MANGA_BALLOONS_001["✓ REIMU-MANGA-BALLOONS-001<br/>Draw Reimu's lines as manga speech balloons<br/>stage: complete"]
     N_REIMU_NIGHT_SLEEP_001["✓ REIMU-NIGHT-SLEEP-001<br/>Sleeping at the low table late at night, with rules for falling asleep and waking<br/>stage: complete"]
-    N_REIMU_OMIKUJI_001["◐ REIMU-OMIKUJI-001<br/>The day's paper fortune, drawn by the first click of the day<br/>stage: implementation"]
+    N_REIMU_OMIKUJI_001["◐ REIMU-OMIKUJI-001<br/>The day's paper fortune, drawn by the first click of the day<br/>stage: consumer integration"]
     N_REIMU_POOF_BRIDGE_001["✓ REIMU-POOF-BRIDGE-001<br/>Smoke display bridge between pose families<br/>stage: complete"]
     N_REIMU_PROPS_OFFERING_BOX_INTAKE_001["! REIMU-PROPS-OFFERING-BOX-INTAKE-001<br/>Prepare the offering box and coin props for standing scenes<br/>stage: blocked"]
     N_REIMU_SCENE_REACTIONS_001["✓ REIMU-SCENE-REACTIONS-001<br/>Scene-aware click reactions, Reimu-voiced lines, and plain standing idle<br/>stage: complete"]
