@@ -19,6 +19,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-GOHEI-FLOAT-SWEEP-001` · Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-FAILURE-DROOP-001`, `REIMU-NIGHT-SLEEP-001` |
 | `REIMU-GUEST-MARISA-001` · The first guest: Marisa flies past the break after work | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-YINYANG-ORBS-001` |
 | `REIMU-GUEST-SWITCH-001` · Menu switches for the guest and the yin-yang orbs, and a line saying Marisa came today | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-GUEST-MARISA-001` |
+| `REIMU-GUEST-TEA-001` · Marisa sits down for tea: bigger, and Reimu pours her a cup | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-GUEST-MARISA-001` |
 | `REIMU-INBETWEENS-BREATH-001` · In-between poses for four actions, a breathing pose for sleep, and README media | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001`, `REIMU-NIGHT-SLEEP-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
 | `REIMU-KOTATSU-001` · The winter kotatsu and mandarin orange in place of the tea break | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STRETCH-NAG-OCCASIONS-001` |
 | `REIMU-LINE-REVIEW-2-001` · Second line review: the 113 lines written since the 1.27 review, checked by Codex against Reimu's character | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-CHANCE-TABLE-001` |
@@ -208,6 +209,20 @@ Derived stage: **visual review**.
 | visual | yes | `in_review` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md) | Menu wording only; the maintainer has not seen it. |
 | consumer | yes | `in_progress` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f14df395b3608b1ac42340239e108572d5c85996), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/ba9932a37de2153e4ab48c3bc8c9b590710a1a35) | Installed as 1.45/build 47 at 05:11 and 1.46/build 48 at 05:14 on 2026-11-12, identical to the builds; every asset reason is none and the launches are logged. |
 | publication | yes | `published` | [2026-11-12-reimu-guest-switch.md](../docs/decisions/2026-11-12-reimu-guest-switch.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/f14df395b3608b1ac42340239e108572d5c85996), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/ba9932a37de2153e4ab48c3bc8c9b590710a1a35) | The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide ("是否安装是否推送提交都由你决定"). |
+
+<a id="reimu-guest-tea-001"></a>
+## `REIMU-GUEST-TEA-001` · Marisa sits down for tea: bigger, and Reimu pours her a cup
+
+Derived stage: **consumer integration**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-11-12-reimu-guest-tea-visit.md](../docs/decisions/2026-11-12-reimu-guest-tea-visit.md) | The maintainer found the fly-by Marisa too small and asked for her to interact with Reimu ("魔理沙有点太小了，然后我希望魔理沙能跟灵梦有互动"). The 14 s visit, its frames, the five turn-taking lines and the tea-only rule are written down. |
+| implementation | yes | `ready` | [2026-11-12-reimu-guest-tea-visit.md](../docs/decisions/2026-11-12-reimu-guest-tea-visit.md) | marisa_tea-v1 (53 frames), GuestVisit, the guest balloon and the whole-scene drawing are in the working tree. |
+| technical | yes | `passed` | [2026-11-12-reimu-guest-tea-visit.md](../docs/decisions/2026-11-12-reimu-guest-tea-visit.md) | Harness 0.8.0 validation, the lock and pixel gates (no flight frame on her face, no puff on her eyes, the seat equal to the tea still outside the edit), 473 behavior checks, 67 native checks, 25 package and status tests, the observer tests, the repository gate and strict signatures passed on the 1.47/build 49 bundle. |
+| visual | yes | `approved` | [2026-11-12-reimu-guest-tea-visit.md](../docs/decisions/2026-11-12-reimu-guest-tea-visit.md) | With the review GIF (320 px composite), the host's own 160 px drawing and the four-step strip delivered and told the known limits (lines not reviewed, one pouring picture, puffs cover the cuts), the maintainer replied "可以，安装" on 2026-11-12. The images were offline composites. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-guest-tea-visit.md](../docs/decisions/2026-11-12-reimu-guest-tea-visit.md) | Installed as 1.47/build 49 at 11:33 on 2026-11-12, identical to the build; every asset reason is none, guest_frames 53, the launch is logged. Today was already used by the 09:06 fly-by, so the first real visit can come tomorrow after 9 h; nothing was injected to force one. |
+| publication | yes | `pending` | [2026-11-12-reimu-guest-tea-visit.md](../docs/decisions/2026-11-12-reimu-guest-tea-visit.md) | To be committed and pushed after the install. |
 
 <a id="reimu-inbetweens-breath-001"></a>
 ## `REIMU-INBETWEENS-BREATH-001` · In-between poses for four actions, a breathing pose for sleep, and README media

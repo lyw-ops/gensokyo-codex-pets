@@ -29,8 +29,8 @@ def others_intact(result):
 
 
 result = validate()
-assert result["guest_frames"] == 43 and result["guest_reason"] == "none"
-checks.append("native loader accepts the pinned 43-frame Marisa fly-by overlay")
+assert result["guest_frames"] == 53 and result["guest_reason"] == "none"
+checks.append("native loader accepts the pinned 53-frame Marisa tea-visit overlay")
 
 with tempfile.TemporaryDirectory(prefix="reimu-guest-qa-") as temp:
     root = Path(temp) / "Guest"

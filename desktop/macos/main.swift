@@ -331,10 +331,11 @@ struct ClipSpec {
                  placement:.full,supportEdge:586.0/596,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetGuestManifestSHA256") == nil ? [] : [
-        // The first guest, also not a pose of hers: Marisa flying past the break after work, on a transparent canvas.
-        // Frames 1 to 41 are the visit; 0 and 42 are her hovering hold pose, the package base.
+        // The first guest, also not a pose of hers: Marisa dropping in on the tea after work. Drawn over the tea break in the
+        // same rectangle: her flight in and out on a transparent canvas, the seated scenes whole. `GuestVisit` says which
+        // frame is on screen when; frames 0 and the last are the seated scene, the package base.
         ClipSpec(artwork:.guestMarisa,directory:"Guest",option:"--guest-root",
-                 side:596,frameCount:43,fps:10,stateSet:"guests",state:"marisa_flyby",
+                 side:596,frameCount:GuestVisit.packageFrames,fps:10,stateSet:"guests",state:"marisa_tea",
                  baseKey:"PetGuestBaseSHA256",manifestKey:"PetGuestManifestSHA256",
                  placement:.full,supportEdge:586.0/596,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
@@ -583,6 +584,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     let behavior = PetBehavior(now:ProcessInfo.processInfo.systemUptime)
     var contextMenuOpen = false
     var reactionCaption = ""
+    /// Whose words the balloon holds: Reimu's, or Marisa's while she sits at the tea table.
+    var captionByGuest = false
     var behaviorNode = "disconnected"
     var now: Double { ProcessInfo.processInfo.systemUptime }
     var workStatePath: URL {
@@ -792,8 +795,13 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     /// The balloon follows the pet and stays clear of the task-status card. Self-tests draw none.
     func positionBalloon() {
         guard panel != nil, !qa else { return }
-        balloon.update(text: reactionCaption, style: balloonStyle, pet: characterRect(), petSize: panel.frame.width,
+        balloon.update(text: reactionCaption, style: balloonStyle, pet: captionByGuest ? guestRect() : characterRect(), petSize: panel.frame.width,
                        screen: visibleScreen(for: panel.frame), avoid: statusBubble?.panel.frame)
+    }
+    /// Where Marisa sits at the tea table, on screen: her box on the 596 px tea canvas (x 345-592, y 140-590 from the top).
+    func guestRect() -> NSRect {
+        let art = artworkRect(in: panel.frame, artwork: .teaBreak), u = art.width / 596
+        return NSRect(x: art.minX + 345 * u, y: art.minY + (596 - 590) * u, width: (592 - 345) * u, height: (590 - 140) * u)
     }
     /// The part of the window the drawn character really covers, from the drawing's own alpha.
     /// Measured once per drawing; a seated pose is much lower than the window's top edge.
@@ -875,8 +883,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     func drawCurrent() {
         let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed)
         behaviorNode = output.node
-        reactionCaption = output.caption
-        balloonStyle = output.balloon
+        // Marisa's line is shown only while she is really drawn: the guest overlay needs its drawings and no bridge.
+        let guestSpeaks = output.caption.isEmpty && output.guestLine != nil && guestAvailable
+        reactionCaption = guestSpeaks ? output.guestLine! : output.caption
+        captionByGuest = guestSpeaks
+        balloonStyle = guestSpeaks ? BalloonStyle.pick(text: reactionCaption, node: "guest") : output.balloon
         positionBalloon()
         displayedArtwork = output.artwork
         showingAnnoyed = output.usesAnnoyedArt && reaction.image != nil
@@ -913,7 +924,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         // The orbs belong to the busy table itself: not over a bridge's outgoing pose, and not without their drawings.
         let orbs = (bridgeStarted == nil && orbsAllowed && shown === current) ? output.orbFrame.map { clips[.orbs].images[min($0,clips[.orbs].images.count-1)] } : nil
         // Marisa flies past the break the same way, over the table scene only.
-        let guest = (bridgeStarted == nil && guestAvailable && shown === current) ? output.guestFrame.map { clips[.guestMarisa].images[min($0,clips[.guestMarisa].images.count-1)] } : nil
+        let guestFrame = (bridgeStarted == nil && guestAvailable && shown === current) ? output.guestFrame.map { min($0,clips[.guestMarisa].images.count-1) } : nil
+        var guest = guestFrame.map { clips[.guestMarisa].images[$0] }
+        // While she sits at the table the frame is the whole scene: it takes the tea's place instead of lying over it.
+        if let frame = guestFrame, let scene = guest, GuestVisit.isWholeScene(frame) { view.image = scene; guest = nil }
         view.companionAlpha = orbs != nil ? CGFloat(output.orbAlpha) : 1; view.companion = orbs ?? guest
         let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : (displayedArtwork == .breakDango ? "收工吃花见团子" : (displayedArtwork == .breakIce ? "收工吃刨冰" : (displayedArtwork == .breakPotato ? "收工吃烤红薯" : (displayedArtwork == .breakSake ? "收工晚酌" : (displayedArtwork == .omikuji ? "摇签" : (displayedArtwork == .rebattle ? "抽出符札再战" : "吃饭坐姿"))))))))))))))))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
@@ -1415,7 +1429,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
             if clips.contains(.guestMarisa) {
                 let visit = clips[.guestMarisa]
-                try require(visit.fallback == nil && visit.images.count == 43 && visit.images[20] !== visit.images[0] && visit.images[42] === visit.images[0], "魔理沙来客资源无效")
+                try require(visit.fallback == nil && visit.images.count == GuestVisit.packageFrames && visit.images[GuestVisit.flyIn.upperBound] !== visit.images[0]
+                              && visit.images[GuestVisit.seated] === visit.images[0] && visit.images[GuestVisit.packageFrames - 1] === visit.images[0], "魔理沙来客资源无效")
                 // A break after a round of work at three in the afternoon; the guest rolls once when it begins.
                 func breakTime(roll: Double, hour: Int = 15, allowed: Bool = true) -> PetBehavior {
                     let m = PetBehavior(now:0, breakUnit: { 0.99 }, guestUnit: { roll }); m.idleAutonomy = false
@@ -1429,7 +1444,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 let comes = breakTime(roll:0.1)
                 try require(show(comes,105).guestFrame == nil && show(comes,106.05).guestFrame == 1 && show(comes,108).guestFrame == 21, "魔理沙没有按时来")
                 try require(show(comes,108).artwork == .teaBreak, "来客时灵梦不在喝茶")
-                try require(show(comes,110.15).guestFrame == nil, "魔理沙飞过之后没有离开")
+                try require(show(comes,113).guestFrame == GuestVisit.pour && show(comes,120.1).guestFrame == nil, "魔理沙喝完茶之后没有离开")
                 try require(show(breakTime(roll:0.3),108).guestFrame == nil, "没掷中时魔理沙也来了")
                 try require(show(breakTime(roll:0.1,hour:23),108).guestFrame == nil, "深夜魔理沙也来了")
                 try require(show(breakTime(roll:0.1),108,motion:false).guestFrame == nil, "减弱动态下魔理沙仍然飞过")
@@ -1437,10 +1452,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 // A second break the same day: she does not come again.
                 comes.setBase("idle",now:200); comes.setWorkStatus("working",activeTaskCount:1,now:300); comes.setBase("round_ended",now:400)
                 try require(show(comes,408).guestFrame == nil, "魔理沙一天来了两次")
-                checks.append("guest native identity, Marisa comes six seconds into a break by roll, leaves after the visit, not at night, not twice a day, not under reduced motion, absent without drawings")
-                // Drawn for real: the view at 160 px with the tea break and Marisa hovering (visit frame 21) over it. She must
-                // change a fair number of pixels, all of them inside her own box (x 375-565, y 16-194 of 596), so she is drawn
-                // in the break scene's rectangle and nowhere else.
+                checks.append("guest native identity, Marisa comes six seconds into a tea break by roll, gets her cup poured, leaves after the visit, not at night, not twice a day, not under reduced motion, absent without drawings")
+                // Drawn for real: the view at 160 px with the tea break, then with the seated scene in its place, as the host does.
+                // It must change a fair number of pixels, all of them inside the region the visit's edits were allowed to change
+                // (Marisa, Reimu's eyes, the teapot), so the scene is drawn in the break scene's rectangle and in register with it.
                 if clips.contains(.teaBreak) {
                     let sample = PetView(frame:NSRect(x:0,y:0,width:160,height:160)); sample.owner = self
                     let keptArtwork = drawnArtwork; drawnArtwork = .teaBreak; defer { drawnArtwork = keptArtwork }
@@ -1449,7 +1464,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                         let bitmap = sample.bitmapImageRepForCachingDisplay(in:sample.bounds)!
                         sample.cacheDisplay(in:sample.bounds,to:bitmap); return bitmap
                     }
-                    let bare = render(); sample.companion = visit.images[21]; sample.companionAlpha = 1; let visited = render()
+                    let bare = render(); sample.image = visit.images[GuestVisit.seated]; let visited = render(); sample.image = clips[.teaBreak].images[0]
                     if let reportPath = option("--qa-report") {
                         try? visited.representation(using:.png,properties:[:])?.write(to:URL(fileURLWithPath:reportPath).deletingLastPathComponent().appendingPathComponent("native-guest-over-tea-160.png"))
                     }
@@ -1461,10 +1476,12 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                         guard d > 0.1 else { continue }
                         changed += 1
                         let cx = CGFloat(x) / scale / 160 * 596, cy = CGFloat(y) / scale / 160 * 596
-                        if cx < 370 || cx > 570 || cy < 11 || cy > 199 { outside += 1 }
+                        // the edit's own region (x 180 on, y 120 down, less its feathered edge and the resampling at 160 px); left of it and
+                        // above it the scene is the tea still
+                        if cx < 168 || cy < 104 { outside += 1 }
                     } }
                     try require(changed > Int(800 * scale * scale) && outside == 0, "魔理沙没有画在收工茶画面的预期位置（变化 \(changed)，框外 \(outside)）")
-                    checks.append("Marisa is really drawn over the tea break at 160 px: \(changed) device pixels change, all inside her own box")
+                    checks.append("Marisa is really drawn at the tea table at 160 px: \(changed) device pixels change, all where the visit changes the scene")
                 }
             }
             if clips.contains(.orbs) {

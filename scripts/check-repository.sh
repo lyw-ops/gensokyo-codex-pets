@@ -152,6 +152,11 @@ required_files=(
   pets/reimu/animations/guests/sources/marisa_flyby-v1/base.png
   pets/reimu/animations/guests/sources/marisa_flyby-v1/frames/frame_000.png
   pets/reimu/animations/guests/sources/marisa_flyby-v1/frames/frame_042.png
+  pets/reimu/animations/guests/sources/marisa_tea-v1/source.json
+  pets/reimu/animations/guests/sources/marisa_tea-v1/README.md
+  pets/reimu/animations/guests/sources/marisa_tea-v1/base.png
+  pets/reimu/animations/guests/sources/marisa_tea-v1/frames/frame_000.png
+  pets/reimu/animations/guests/sources/marisa_tea-v1/frames/frame_052.png
   desktop/macos/test_guest.py
   desktop/macos/SpeechBalloon.swift
   desktop/macos/test_seasonal_breaks.py
@@ -660,6 +665,32 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"marisa_flyby frame {index} digest mismatch")
 if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
     raise SystemExit("marisa_flyby does not end on its first frame")
+
+# The guest's second version, Marisa dropping in on the tea: 53 frames whose first, seated (25) and last are the seated
+# scene (the base). No flight frame covers Reimu's face, no puff her eyes, and outside what the edits redrew the seated
+# scene is the approved tea still.
+root = Path("pets/reimu/animations/guests/sources/marisa_tea-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "guests" or manifest.get("state") != "marisa_tea":
+    raise SystemExit("marisa_tea identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 53, "loop": True}:
+    raise SystemExit("marisa_tea playback mismatch")
+rest = sha(root / "base.png")
+frames = manifest.get("frames", [])
+if len(frames) != 53 or manifest["base"] != {"file": "base.png", "sha256": rest}:
+    raise SystemExit("marisa_tea base binding mismatch")
+gates = manifest["provenance"]["gates"]
+if (manifest["motion"]["frames"]["seat"] != [0, 25, 52] or gates["max_face_px_covered_in_flight"] != 0
+        or manifest["motion"]["whole_scene_frames"] != [0, 22, 23, 24, 25, 26, 27, 28, 52]
+        or any(gates["eye_px_covered_by_each_puff"].values()) or gates["seat_px_changed_outside_mask"] != 0):
+    raise SystemExit("marisa_tea seat, face, eye or lock gate mismatch")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"marisa_tea frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"marisa_tea frame {index} digest mismatch")
+if frames[0]["sha256"] != rest or frames[25]["sha256"] != rest or frames[-1]["sha256"] != rest:
+    raise SystemExit("marisa_tea does not sit on and end with its first frame")
 
 # The standing yawn: a four-pose table whose base and outer frames are the approved standing still.
 root = Path("pets/reimu/animations/standing/sources/yawn-v2")

@@ -1686,7 +1686,7 @@ check("a flight is treated like a carry by the display bridge and gets an ordina
     return DisplayBridge.interrupts(p) && !DisplayBridge.covers(from:p,to:PetPresentation(node:"tea_break",frame:0,caption:"",wantsAnimation:true,artwork:.teaBreak))
         && p.balloon == .speech
 }
-// The first guest: Marisa flies past the break after work, by chance, once a day.
+// The first guest: Marisa drops in on the tea after work, by chance, once a day.
 func gsBreak(roll: Double = 0.1, hour: Int = 15, day: Int = 12, remarks: Bool = true, guest: Bool = true) -> PetBehavior {
     let m=PetBehavior(now:0, breakUnit: { 0.99 }, guestUnit: { roll }); m.idleAutonomy=false; m.remarksEnabled=remarks
     m.clock = { PetClock(hour:hour,month:11,day:day) }
@@ -1695,15 +1695,43 @@ func gsBreak(roll: Double = 0.1, hour: Int = 15, day: Int = 12, remarks: Bool = 
 func gsShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, guest: Bool = true) -> PetPresentation {
     m.presentation(now:now,motionAllowed:motion,teaAllowed:true,guestAllowed:guest)
 }
-check("a low roll when the break begins brings Marisa six seconds in; she flies her 41 frames over the tea and is gone") {
-    let m=gsBreak(); let early=gsShow(m,105.9), first=gsShow(m,106.0), hover=gsShow(m,108.0), last=gsShow(m,110.05), after=gsShow(m,110.15)
-    return early.guestFrame == nil && first.guestFrame == 1 && first.artwork == .teaBreak && hover.guestFrame == 21
-        && last.guestFrame == 41 && after.guestFrame == nil && after.artwork == .teaBreak && PetBehavior.guestChance == 0.25
+check("a low roll when the break begins brings Marisa six seconds in: she flies in, sits, gets her cup poured, sips and flies off in 14 s") {
+    let m=gsBreak(); let early=gsShow(m,105.9), first=gsShow(m,106.0), landing=gsShow(m,108.1), landed=gsShow(m,108.35), seated=gsShow(m,110)
+    let pouring=gsShow(m,113.0), sipping=gsShow(m,116.5), leaving=gsShow(m,117.75), last=gsShow(m,119.95), after=gsShow(m,120.05)
+    return early.guestFrame == nil && first.guestFrame == 1 && first.artwork == .teaBreak && landing.guestFrame == 22 && landed.guestFrame == 24
+        && seated.guestFrame == GuestVisit.seated && pouring.guestFrame == GuestVisit.pour
+        && sipping.guestFrame == GuestVisit.sip && leaving.guestFrame == 29 && last.guestFrame == GuestVisit.flyOut.upperBound
+        && after.guestFrame == nil && after.artwork == .teaBreak && PetBehavior.guestChance == 0.25 && GuestVisit.packageFrames == 53
 }
-check("a second in, Reimu says one guest line in a balloon over the tea for about three seconds, once") {
-    let m=gsBreak(); _ = gsShow(m,106.0); _ = gsShow(m,107.05); let said=gsShow(m,107.1), held=gsShow(m,110.0), later=gsShow(m,111)
-    return PetLines.guest.contains(said.caption) && said.caption.count <= 9 && held.caption == said.caption
-        && later.caption.isEmpty && later.guestFrame == nil
+check("the frames that hold the whole scene (seated, pouring, sipping, under the puffs) replace the tea; the flight lies over it") {
+    let whole = (0..<GuestVisit.packageFrames).filter(GuestVisit.isWholeScene)
+    return whole == [0, 22, 23, 24, 25, 26, 27, 28, 52]
+}
+check("while she is there the tea scene under her holds its first frame; after she leaves it moves again") {
+    let m=gsBreak(); let visiting=(0..<40).map { gsShow(m,106.0 + Double($0) * 0.3).frame }
+    let later=(0..<20).map { gsShow(m,121.0 + Double($0) * 0.3).frame }
+    return visiting.allSatisfy { $0 == 0 } && Set(later).count > 1
+}
+check("the two take turns: Reimu notices, Marisa asks, Reimu pours, Marisa approves, Reimu has the last word after she has gone") {
+    let m=gsBreak(); var t=106.0; var seen = [(Double, String, String?)]()
+    while t < 122 { let s=gsShow(m,t); seen.append((t, s.caption, s.guestLine)); t += 0.1 }
+    func at(_ x: Double) -> (String, String?) { let e=seen.min { abs($0.0 - x) < abs($1.0 - x) }!; return (e.1, e.2) }
+    let notice=at(109.5), asks=at(111.5), pours=at(113.5), thanks=at(116.0), bye=at(119.0), quiet=at(121.5)
+    let lines=[notice.0, asks.1 ?? "", pours.0, thanks.1 ?? "", bye.0]
+    let neverBoth = seen.allSatisfy { $0.1.isEmpty || $0.2 == nil }
+    return PetLines.guest.contains(notice.0) && notice.1 == nil && asks.0.isEmpty && PetLines.guestAsks.contains(asks.1 ?? "")
+        && PetLines.guestPours.contains(pours.0) && pours.1 == nil && thanks.0.isEmpty && PetLines.guestThanks.contains(thanks.1 ?? "")
+        && PetLines.guestBye.contains(bye.0) && quiet.0.isEmpty && quiet.1 == nil && neverBoth && lines.allSatisfy { $0.count <= 9 }
+}
+check("with remarks off nobody speaks, and a seasonal break has no seat for her: no roll at all") {
+    let mute=gsBreak(remarks:false); var said = false
+    for k in 0..<160 { let s=gsShow(mute,106.0 + Double(k) * 0.1); if !s.caption.isEmpty || s.guestLine != nil { said = true } }
+    var rolls = 0
+    let m=PetBehavior(now:0, breakUnit: { 0.0 }, guestUnit: { rolls += 1; return 0.0 }); m.idleAutonomy=false; m.clock = { PetClock(hour:15,month:11,day:12) }
+    let seasonal = { (t: Double) in m.presentation(now:t,teaAllowed:true,seasonalAllowed:[.potato],guestAllowed:true) }
+    m.setBase("idle",now:0); _ = seasonal(1); m.setWorkStatus("working",activeTaskCount:1,now:10); m.setBase("round_ended",now:100)
+    let potato=seasonal(108)
+    return !said && potato.artwork == .breakPotato && potato.guestFrame == nil && rolls == 0
 }
 check("a roll at or over the chance, the small hours, a missing drawing or reduced motion mean nobody comes") {
     let miss=gsBreak(roll:0.25), night=gsBreak(hour:23), early=gsBreak(hour:8), bare=gsBreak(guest:false), still=gsBreak()
@@ -1737,7 +1765,7 @@ check("every guest roll and visit is traced") {
     let m=PetBehavior(now:0, breakUnit: { 0.99 }, guestUnit: { 0.2 }); m.idleAutonomy=false; m.clock = { PetClock(hour:15,month:11,day:12) }
     var seen = [String](); m.onTrace = { kind, detail in if kind.hasPrefix("guest") { seen.append(kind + ":" + (detail["picked"] ?? detail["start"] ?? detail["end"] ?? "")) } }
     m.setBase("idle",now:0); _ = gsShow(m,1); m.setWorkStatus("working",activeTaskCount:1,now:10); m.setBase("round_ended",now:100)
-    _ = gsShow(m,106); _ = gsShow(m,111)
+    _ = gsShow(m,106); _ = gsShow(m,121)
     return seen == ["guest:true", "guest_visit:true", "guest_visit:completed"]
 }
 // One table for every chance outside the idle pool; the day's slip leans on the pleasant surprises.
@@ -1773,8 +1801,8 @@ check("on a 凶 day the autumn potato needs a lower roll; the orbs' half chance 
     let lucky=chKeeper("daikichi", orbRoll:0.6); lucky.setWorkStatus("working",activeTaskCount:4,now:20)
     return chShow(unlucky,101).artwork == .teaBreak && chShow(plain,101).artwork == .breakPotato && chShow(lucky,20.5).orbFrame == nil
 }
-check("the break, orbs and guest traces carry the probability the roll was held against and the day's luck") {
-    let m=chKeeper("chukichi", breakRoll:0.5, guestRoll:0.5, orbRoll:0.5); var seen = [String: [String: String]]()
+check("the break, orbs and guest traces carry the probability the roll was held against and the day's luck (a tea break, so the guest is rolled)") {
+    let m=chKeeper("chukichi", breakRoll:0.7, guestRoll:0.5, orbRoll:0.5); var seen = [String: [String: String]]()
     m.onTrace = { kind, detail in if ["break", "orbs", "guest"].contains(kind) { seen[kind] = detail } }
     m.setWorkStatus("working",activeTaskCount:4,now:20); m.setBase("round_ended",now:100)
     return seen["break"]?["p_season"] == "0.600" && seen["break"]?["luck"] == "chukichi" && seen["break"]?["p_sake"] == "-"

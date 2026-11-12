@@ -442,8 +442,13 @@ enum PetLines {
     /// Work restarting soon after a failure: once, and after failing twice or more in a row.
     static let rebattle = ["啧，再来一次", "重来，这次小心", "哼，再战"]
     static let rebattleSerious = ["这次认真了", "梦想封印伺候", "啧，还挺难缠"]
-    /// Marisa flying past her break after work: Reimu's word for the guest who never comes in by the gate.
+    /// Marisa dropping in on her tea after work. Reimu's word when the guest who never comes in by the gate sits down,
+    /// what Marisa asks for, Reimu pouring anyway, Marisa's verdict, and Reimu's word after she has flown off.
     static let guest = ["魔理沙？又来蹭茶", "走正门啊，魔理沙", "我可没备你的份", "又来借东西了？", "来了就坐会儿"]
+    static let guestAsks = ["也给我来一杯嘛", "我的那杯呢？", "路过，顺便喝茶"]
+    static let guestPours = ["就这一杯啊", "真拿你没办法", "喝完记得投赛钱"]
+    static let guestThanks = ["嗯～这茶不错", "好喝！谢啦", "还是这里的茶香"]
+    static let guestBye = ["下次带香火钱来", "来去一阵风", "杯子还没洗呢"]
     /// Flying back to her corner on her own, when the menu sends her there.
     static let flight = ["我自己飞过去", "回老地方", "嗖——"]
     /// The day's fortune. While she shakes the box she invites the draw; then the slip speaks.
@@ -548,7 +553,7 @@ enum PetLines {
         lines += annoyedEating + drag + landing + feed + yawn + stretch + sleepyStandUp
         lines += roundEndedSeasonal.values.joined()
         lines += stretchSeasonal.values
-        lines += [fortuneShake, fortuneSelf] + rebattle + rebattleSerious + flight + guest
+        lines += [fortuneShake, fortuneSelf] + rebattle + rebattleSerious + flight + guest + guestAsks + guestPours + guestThanks + guestBye
         lines += fortune.values.joined()
         lines += [1, 5, 10, 20, 90, 100, 250].map(milestone)
         lines += [1, 9, 42, 99, 100].map(nightTally)
@@ -712,11 +717,13 @@ final class PetBehavior {
     /// The orbs' loop turns once in 48 frames at 10 fps (the package's 49th frame repeats the first).
     static let orbLoopFrames = 48
     private let orbUnit: () -> Double
-    /// The first guest: now and then Marisa flies past the break after work, waves and leaves.
+    /// The first guest: now and then Marisa drops in on the tea after work, gets a cup poured and flies off.
     private var guestVisible = false
-    /// When the planned visit starts (nil: nobody is coming this break), and whether Reimu has said her word yet.
+    /// When the planned visit starts (nil: nobody is coming this break), how many lines of its script are said,
+    /// and Marisa's own line while it is up.
     private var guestAt: Double?
-    private var guestSaid = false
+    private var guestSpoken = 0
+    private var guestLine: (text: String, until: Double)?
     /// The day (month * 100 + day) of the last visit that was really shown: one a day at most.
     private var guestDay = 0
     private let guestUnit: () -> Double
@@ -725,8 +732,6 @@ final class PetBehavior {
     static let guestHours = 9...21
     /// She arrives a few seconds into the break, once Reimu has the cup in her hands.
     static let guestDelay = 6.0
-    /// The visit is frames 1 to 41 of the overlay package, at 10 fps, played once.
-    static let guestVisitFrames = 41
     var onGuest: ((_ day: Int) -> Void)?
     func restoreGuest(day: Int) { guestDay = day }
     /// Whether a visit was really drawn today (for the menu).
@@ -1031,7 +1036,7 @@ final class PetBehavior {
         teaBreak = state == "round_ended" && previous == "working"
         if teaBreak { chosenBreak = chooseBreak() }
         if guestAt != nil && !teaBreak { trace("guest_visit", ["guest": "marisa", "end": "break_over"]) }
-        guestAt = teaBreak ? planGuest(now: now) : nil; guestSaid = false
+        guestAt = teaBreak ? planGuest(now: now) : nil; guestSpoken = 0; guestLine = nil
         if state == "needs_input" { waitingSince = now; waitNags = 0 }
         remark(onChangeFrom: previous, to: state, now: now, orbs: orbsCame)
         resetQuiet(now: now)
@@ -1148,7 +1153,8 @@ final class PetBehavior {
 
     /// A break has just begun. Once a day at most, by day or in the evening, Marisa may drop by a few seconds into it.
     private func planGuest(now: Double) -> Double? {
-        guard guestVisible, let clock = clock?(), PetBehavior.guestHours.contains(clock.hour), let day = today(), day != guestDay else { return nil }
+        // She sits down at the tea table only: a seasonal break has no seat for her.
+        guard guestVisible, activeBreak == nil, let clock = clock?(), PetBehavior.guestHours.contains(clock.hour), let day = today(), day != guestDay else { return nil }
         let luck = todayFortune(), chance = Chance.guest.probability(PetBehavior.guestChance, fortune: luck)
         let roll = guestUnit(), picked = roll < chance
         trace("guest", ["guest": "marisa", "hour": String(clock.hour), "roll": PetBehavior.seconds(roll), "picked": picked ? "true" : "false",
@@ -1156,34 +1162,39 @@ final class PetBehavior {
         return picked ? now + PetBehavior.guestDelay : nil
     }
 
-    /// The fly-by over the break: the overlay frame, Reimu's word once Marisa is beside her, and the end of the visit.
+    /// The visit over the tea: the overlay frame, the script of lines, and the end of the visit. While she is there the
+    /// tea scene holds still under the overlay, which draws the seated scenes whole.
     /// It needs motion; under reduced motion or without the drawings the planned visit is dropped and the day is not used up.
     private func addGuest(to shown: inout PetPresentation, now: Double, motionAllowed: Bool) {
         guard let at = guestAt, now >= at else { return }
         guard motionAllowed, guestVisible else {
-            guestAt = nil; trace("guest_visit", ["guest": "marisa", "end": motionAllowed ? "unavailable" : "reduced_motion"]); return
+            guestAt = nil; guestLine = nil; trace("guest_visit", ["guest": "marisa", "end": motionAllowed ? "unavailable" : "reduced_motion"]); return
         }
-        let frame = 1 + Int((now - at) * 10 + 0.000_001)
-        if frame > PetBehavior.guestVisitFrames {
+        let t = now - at
+        guard let frame = GuestVisit.frame(at: t) else {
             guestAt = nil; trace("guest_visit", ["guest": "marisa", "end": "completed"]); return
         }
-        let breakArt: Set<PetArtwork> = [.teaBreak, .kotatsu, .breakDango, .breakIce, .breakPotato, .breakSake]
-        guard breakArt.contains(shown.artwork), !shown.usesAnnoyedArt else { return }
+        guard shown.artwork == .teaBreak, !shown.usesAnnoyedArt else { return }
         // The first frame really drawn uses up the day.
         if let day = today(), day != guestDay {
             guestDay = day; onGuest?(day)
             trace("guest_visit", ["guest": "marisa", "start": "true"])
         }
-        // She is beside the table after a second: Reimu notices.
-        if !guestSaid, now - at >= 1.0 {
-            guestSaid = true
-            if remarksEnabled {
-                let line = PetLines.guest[nextTurn("guest") % PetLines.guest.count]
-                remark = (line, now, now + 3.2, nil); lastRemark = now
-                trace("remark", ["event": "guest", "line": line])
+        // The two of them take turns; a line whose moment has passed unseen is skipped, not said late.
+        while guestSpoken < GuestVisit.script.count, t >= GuestVisit.script[guestSpoken].at {
+            let beat = GuestVisit.script[guestSpoken]; guestSpoken += 1
+            guard remarksEnabled, t < beat.until else { continue }
+            let line = beat.lines[nextTurn(beat.key) % beat.lines.count]
+            switch beat.by {
+            case .reimu: remark = (line, now, at + beat.until, nil); lastRemark = now
+            case .marisa: guestLine = (line, at + beat.until)
             }
+            trace("remark", ["event": beat.key, "line": line, "by": beat.by.rawValue])
         }
-        shown.guestFrame = frame
+        var held = PetPresentation(node: shown.node, frame: 0, caption: shown.caption, wantsAnimation: true, artwork: .teaBreak)
+        held.guestFrame = frame
+        if let words = guestLine, now < words.until, shown.caption.isEmpty { held.guestLine = words.text }
+        shown = held
     }
 
     /// Work has just restarted. Soon after a failure she draws her talismans instead of sitting
@@ -1641,10 +1652,50 @@ struct PetPresentation {
     /// when they are not out, and how far they have faded in (0 to 1).
     var orbFrame: Int? = nil
     var orbAlpha: Double = 1
-    /// Marisa flying past the break: the frame of her visit (1 to 41 of the guest overlay), or nil.
+    /// Marisa's visit over the tea: the frame of the guest overlay, or nil; and what she is saying, drawn in a balloon over her.
     var guestFrame: Int? = nil
+    var guestLine: String? = nil
     /// The manga balloon her words are drawn in.
     var balloon: BalloonStyle { BalloonStyle.pick(text: caption, node: node) }
+}
+
+/// Marisa's visit beat by beat, in seconds after she is due. The guest package holds each distinct picture once
+/// (the flight in, the landing puff, the seated scenes, the take-off puff, the flight out); the beats say which is on screen.
+enum GuestVisit {
+    static let flyIn = 1...20, land = 21...24, seated = 25, pour = 26, sip = 27, takeOff = 28...31, flyOut = 32...51
+    /// The package: frame 0 and the last frame repeat the seated scene, as the loader wants.
+    static let packageFrames = flyOut.upperBound + 2
+    /// Frames that hold the whole tea scene with her at the table (seated, pouring, sipping, and those under the puffs):
+    /// the host draws them in place of the tea, not over it, so Reimu's soft outline is not drawn twice. The flight
+    /// frames, and the puffs over the broom alone, are drawn over the tea.
+    static func isWholeScene(_ frame: Int) -> Bool {
+        frame == 0 || frame == packageFrames - 1 || (land.lowerBound + 1 ... takeOff.lowerBound).contains(frame)
+    }
+    static let length = 14.0
+    static func frame(at t: Double) -> Int? {
+        let f = Int(t * 10 + 0.000_001)
+        func run(_ r: ClosedRange<Int>, from start: Int) -> Int { min(r.upperBound, r.lowerBound + f - start) }
+        switch t {
+        case ..<0: return nil
+        case ..<2.0: return run(flyIn, from: 0)
+        case ..<2.4: return run(land, from: 20)
+        case ..<6.4: return seated
+        case ..<9.0: return pour
+        case ..<11.6: return sip
+        case ..<12.0: return run(takeOff, from: 116)
+        case ..<length: return run(flyOut, from: 120)
+        default: return nil
+        }
+    }
+    enum Speaker: String { case reimu, marisa }
+    /// Who says what when (seconds after she is due): Reimu notices her, Marisa asks, Reimu pours, Marisa approves,
+    /// and Reimu has the last word once she has flown off.
+    static let script: [(at: Double, until: Double, by: Speaker, key: String, lines: [String])] = [
+        (2.5, 4.5, .reimu, "guest", PetLines.guest),
+        (4.6, 6.4, .marisa, "guest/asks", PetLines.guestAsks),
+        (6.6, 8.8, .reimu, "guest/pours", PetLines.guestPours),
+        (9.2, 11.4, .marisa, "guest/thanks", PetLines.guestThanks),
+        (12.2, 15.0, .reimu, "guest/bye", PetLines.guestBye)]
 }
 
 /// The drawing family a pose belongs to. The families differ in scale and scene, so a change

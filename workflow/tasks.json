@@ -2868,6 +2868,65 @@
           "note": "The commit is on origin/main, pushed overnight on the maintainer's word that install and publication were the designer's to decide (\"\u662f\u5426\u5b89\u88c5\u662f\u5426\u63a8\u9001\u63d0\u4ea4\u90fd\u7531\u4f60\u51b3\u5b9a\")."
         }
       }
+    },
+    "REIMU-GUEST-TEA-001": {
+      "title": "Marisa sits down for tea: bigger, and Reimu pours her a cup",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-GUEST-MARISA-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-tea-visit.md"
+          ],
+          "note": "The maintainer found the fly-by Marisa too small and asked for her to interact with Reimu (\"\u9b54\u7406\u6c99\u6709\u70b9\u592a\u5c0f\u4e86\uff0c\u7136\u540e\u6211\u5e0c\u671b\u9b54\u7406\u6c99\u80fd\u8ddf\u7075\u68a6\u6709\u4e92\u52a8\"). The 14 s visit, its frames, the five turn-taking lines and the tea-only rule are written down."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-tea-visit.md"
+          ],
+          "note": "marisa_tea-v1 (53 frames), GuestVisit, the guest balloon and the whole-scene drawing are in the working tree."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-tea-visit.md"
+          ],
+          "note": "Harness 0.8.0 validation, the lock and pixel gates (no flight frame on her face, no puff on her eyes, the seat equal to the tea still outside the edit), 473 behavior checks, 67 native checks, 25 package and status tests, the observer tests, the repository gate and strict signatures passed on the 1.47/build 49 bundle."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-tea-visit.md"
+          ],
+          "note": "With the review GIF (320 px composite), the host's own 160 px drawing and the four-step strip delivered and told the known limits (lines not reviewed, one pouring picture, puffs cover the cuts), the maintainer replied \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-12. The images were offline composites."
+        },
+        "consumer": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-tea-visit.md"
+          ],
+          "note": "Installed as 1.47/build 49 at 11:33 on 2026-11-12, identical to the build; every asset reason is none, guest_frames 53, the launch is logged. Today was already used by the 09:06 fly-by, so the first real visit can come tomorrow after 9 h; nothing was injected to force one."
+        },
+        "publication": {
+          "status": "pending",
+          "evidence": [
+            "docs/decisions/2026-11-12-reimu-guest-tea-visit.md"
+          ],
+          "note": "To be committed and pushed after the install."
+        }
+      }
     }
   }
 }

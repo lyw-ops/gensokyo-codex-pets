@@ -1,0 +1,540 @@
+{
+  "approval": {
+    "motion": "visual candidate: not yet reviewed by the maintainer",
+    "request": "after seeing the fly-by (marisa_flyby-v1) the maintainer wrote \"魔理沙有点太小了，然后我希望魔理沙能跟灵梦有互动\" (2026-11-12): a bigger Marisa who interacts with Reimu"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "d97db48f70d7af0216274365bf03f84b76b01c67ecaa6ddbdac866d272c515d5"
+  },
+  "canvas": {
+    "height": 596,
+    "width": 596
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "d97db48f70d7af0216274365bf03f84b76b01c67ecaa6ddbdac866d272c515d5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "6c59c0bd74db5fcd5d1ce945ef8b8b2b563e997a5aa514c41b2df0f0bcd53894"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "ff8abc55f677cde17510e2bfc089f30784ffb4d7d93c20fe31f801ee87f716d6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "1afb5819c66d1786faef2c8de45d5b59fa5915c92f03a284c3c81ad8d490f6e7"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "d4b24768469c8f404cddbd4ea62c88e49d85159b86f047f134c60310890e589e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_005.png",
+      "sha256": "94acb1f6a7daccf43c170bdca630587a4272f5a1204285fa6da32976d1d45742"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_006.png",
+      "sha256": "ed43b53ac492fba5e710adb9b0406bfd0b9a43e4161cc384231154ea28b3f9d9"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_007.png",
+      "sha256": "392eb9018c880232805f3ebce5cabfa5d2acef01961fe16d63613aeb8743e23a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_008.png",
+      "sha256": "ff00343383a816b5b80824fada1e4ebafa70dcf098c6c4821d28e0dc883df56e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_009.png",
+      "sha256": "67b9260aa6df1b4a7e7dd8769e0809e8151af9aa5ca10c417971981ab9d42070"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_010.png",
+      "sha256": "88a95d76b4cf708765a25be674339912b91be422c052a1533586ce1de3daea9c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_011.png",
+      "sha256": "9b5861740c4293034d1013c3174414531ace6baa6e8f00c104d26b198e440b0e"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_012.png",
+      "sha256": "1f088e27035d29f18af1206a7e5c53c6d5bac2f3f30102248c09df4a7f451707"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_013.png",
+      "sha256": "4d09b3bcdb60879c05543f2ef0972a9cfd541e021bf57cfb94c6e5f716962d73"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_014.png",
+      "sha256": "5cebec3c7625b86fda330c7e8def29ede1aa11679cf45fa3148181b3ec6bb3aa"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_015.png",
+      "sha256": "5986ee314948b041a39698eae94555a31c8a866b0ac8363e763c45c0b8b86d7a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_016.png",
+      "sha256": "f231a57e85470aa77847c3866508399cac0ca65750ef88ad5297f1b6c3cf0635"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_017.png",
+      "sha256": "3ae4a5ed1173d7c6cdd261ae8f83e0e3c52b765fa11e2e19111335db6518f2a6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_018.png",
+      "sha256": "bbccf3496300245fd7b1ae404791b1f357c9d41120dfa133ce24464179edcabc"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_019.png",
+      "sha256": "e05f7151faf8c93e03269dec5f7bf9ca1042203d054c87e5bd33db3b28495804"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_020.png",
+      "sha256": "11c37833ccf5ad3b8513c17d26bfec429898939d1b41c277a47477c9ca4cbbac"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_021.png",
+      "sha256": "d7134cdef78f0f48d56e626d94b845b660014b2b0950658c022a4a7ac8637f16"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_022.png",
+      "sha256": "b2e780350b9bcabe5e9d4d3cedf1b9362380f25edbe9aa9e6e5a5ba8f8e4e9b9"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_023.png",
+      "sha256": "549b45787c7676f09639c52fe4f3c94f8759f8e3cf7de73fbf317d3e42b23c58"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_024.png",
+      "sha256": "0f17d5d89f182c24efe6ab6bf4f668cc7a2c72499e097a382c1e99ae1a26652b"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_025.png",
+      "sha256": "d97db48f70d7af0216274365bf03f84b76b01c67ecaa6ddbdac866d272c515d5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_026.png",
+      "sha256": "6f3e5c58779f1f5049cbcd14de5cdc44db74492d060d0b46e373305333a3f1a4"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_027.png",
+      "sha256": "65445af0f1685042585cbb57cc66c4d4aa2ccba090907629001a99e9a57b7757"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_028.png",
+      "sha256": "2f30e2804c2f9034596caf00c40dea98b1bf643bea4c831d9fe7113c08479fb5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_029.png",
+      "sha256": "999f4a14c9614dc5857436f7199aa6d229878cbc9bf505ecfe5a79374f10b144"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_030.png",
+      "sha256": "c088411be73eb3b181fcd65fb64a3e757cfcd887a81ca13e59734734dfa90460"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_031.png",
+      "sha256": "5a634d395e46cb2a95a98fcdadb38eb05e8bd14ce8d992dca34970ce9b5ecbf4"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_032.png",
+      "sha256": "ffcbcc59525de493c3f5f511a348d2a31a3d02af90944602b2c034a6f77f11e5"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_033.png",
+      "sha256": "0fb16ad53c1b3baf86034c94318a85447fe60f50a3b87e093f16dcb8f6f8c33c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_034.png",
+      "sha256": "13c2d527e71843165f0be8ca3c3c5bc273c9225f81f0fd95021ba4b4561fa9c1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_035.png",
+      "sha256": "6fb9e666ca56748f79754e94f6a0d30716d246063c8e6e7f834c3be0065995bc"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_036.png",
+      "sha256": "9a5864a4615d2ce0a9fc643b4f2054c5cec344ea1d81b0ed2171055415eb4e40"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_037.png",
+      "sha256": "0f66c420b2b56d0d8516089ebf2d8682e3d4d6cfbd5c5323032b5e7a2339cdec"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_038.png",
+      "sha256": "9502aac178013605274fe3ca20a9cd287abc10178c8e0da46888435dfeaa43d6"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_039.png",
+      "sha256": "0d550eaf372a4426680559d7ec9d5d5522920e0a4068c287728d26994794e341"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_040.png",
+      "sha256": "7395f5d1487570832bdc485a0efef940bc93326ec49100a21fc28ab8fcc0ba32"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_041.png",
+      "sha256": "01331ee93e7732bbd106d852dcc5ee19ddc63ada2cce76135c072e36b7fd8610"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_042.png",
+      "sha256": "4901b3651b9213bb805ff5192b038b5a59540fb13342aaaae99e46b76290b272"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_043.png",
+      "sha256": "4be6e393bb87ac0cd31622a3c8df6b0c90af58fc66c721a6ea68c985e1c106d0"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_044.png",
+      "sha256": "302d1765731857bc4615fba9a902a203de4a6b27108f67658a9001d444767123"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_045.png",
+      "sha256": "4117be066b6f608aee33f27afd4f2e8eef96185ada837fd9cd38859a22063058"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_046.png",
+      "sha256": "697a804dabb4671b2cdebe3d62fc2a12eb8410cf368b695f5063f75785eb5f8c"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_047.png",
+      "sha256": "cf9d563d0238ef83c14a5de652cc9c0c3b2e2324b2206b78b5e5542cb04b6c8f"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_048.png",
+      "sha256": "e7f26e985bf9dfc66372004bac89a915659b006726c11c1f022374b787ca0301"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_049.png",
+      "sha256": "5c1301010ebef7d14f63e205a874081eca884521cf504c8d608c478d68fae8cb"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_050.png",
+      "sha256": "e404dc8a62588be16b7042e746be580aecfb0295242b31d7d3d18a43623374de"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_051.png",
+      "sha256": "26c3bb5f67bfdacad6dc8d44be02e5b977702a4b5c96323b43ea1afcad18c5d4"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_052.png",
+      "sha256": "d97db48f70d7af0216274365bf03f84b76b01c67ecaa6ddbdac866d272c515d5"
+    }
+  ],
+  "motion": {
+    "description": "Marisa drops in on the tea after work: she flies in from the right edge on her broom and lands in her seat at the right end of the table in a puff of smoke; kneeling there she holds out an empty cup while Reimu glances at her, Reimu pours her a cup, she sips while Reimu gives up and sips too, then she takes off in a puff and flies off up to the right. The app maps time to frame (GuestVisit in PetBehavior.swift) and holds the seated scenes for seconds.",
+    "drawing": "whole-scene frames are drawn in place of the tea break; every other frame is drawn over it",
+    "frames": {
+      "fly_in": [
+        1,
+        20
+      ],
+      "fly_out": [
+        32,
+        51
+      ],
+      "landing_puff": [
+        21,
+        24
+      ],
+      "pour": 26,
+      "seat": [
+        0,
+        25,
+        52
+      ],
+      "sip": 27,
+      "take_off_puff": [
+        28,
+        31
+      ]
+    },
+    "overlay_of": [
+      "tea_break-v1"
+    ],
+    "placement": {
+      "broom_handle_cut_x": 300,
+      "eyes_box": [
+        205,
+        215,
+        320,
+        275
+      ],
+      "face_box": [
+        190,
+        170,
+        325,
+        300
+      ],
+      "fly_in": {
+        "dx": 300,
+        "dy": -50
+      },
+      "fly_out": {
+        "dx": 276,
+        "dy": -260
+      },
+      "lock": {
+        "feather_px": 6,
+        "force_boxes": {
+          "pour": [
+            [
+              140,
+              225,
+              596,
+              460
+            ],
+            [
+              200,
+              200,
+              335,
+              305
+            ],
+            [
+              335,
+              120,
+              596,
+              596
+            ]
+          ],
+          "seat": [
+            [
+              272,
+              368,
+              420,
+              438
+            ],
+            [
+              200,
+              200,
+              335,
+              305
+            ],
+            [
+              335,
+              120,
+              596,
+              596
+            ]
+          ],
+          "sip": [
+            [
+              272,
+              368,
+              420,
+              438
+            ],
+            [
+              200,
+              200,
+              335,
+              305
+            ],
+            [
+              335,
+              120,
+              596,
+              596
+            ]
+          ]
+        },
+        "grow_px": 9,
+        "open_px": 5,
+        "roi": {
+          "pour": [
+            130,
+            120,
+            596,
+            596
+          ],
+          "seat": [
+            180,
+            120,
+            596,
+            596
+          ],
+          "sip": [
+            180,
+            120,
+            596,
+            596
+          ]
+        },
+        "still_box": [
+          80,
+          440,
+          240,
+          590
+        ],
+        "threshold": 48
+      },
+      "marisa_box": [
+        345,
+        140,
+        592,
+        590
+      ],
+      "puff": {
+        "center": [
+          484,
+          360
+        ],
+        "size": 376
+      }
+    },
+    "static": [
+      "the seated scenes are the whole tea scene: outside what the edits redrew (faces, Marisa, Reimu's arms, the teapot) they are the approved tea still, pixel for pixel",
+      "the flight frames hold only Marisa on her broom; every other pixel is fully transparent"
+    ],
+    "whole_scene_frames": [
+      0,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      52
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 53,
+    "loop": true
+  },
+  "provenance": {
+    "delivered_sha256": {
+      "broom": "56ca051bb3742af7da9b94509cd11352883e92ab32debe6de833c1c52d9c76e3",
+      "pour": "7f4000682b19230a34596209ab27ba0ef6fac5b6ce0b4f7f2cec3e5844b69121",
+      "seat1": "0befb2ac57a2e211615ab075c3c7cdcedf86c7d5589a0c364de02457ed905fe7",
+      "seat2": "5ea4c47f64fb2aa79b951534d306a76dde23c59c1c58a9e0b0eccfa0132b4daa",
+      "sip": "1da8af5bef7f8cf3fd1b19709c1dbe577497c013e1851d612e090a5b41955cc9"
+    },
+    "drawing_origin": "image-model edits of the approved tea still drawn through the Codex CLI bundled with ChatGPT.app (image_generation): Marisa kneeling at the table (seat), Reimu pouring (pour), both sipping (sip), and Marisa alone on her broom at her seat (broom)",
+    "gates": {
+      "eye_px_covered_by_each_puff": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "eyes_box": [
+        205,
+        215,
+        320,
+        275
+      ],
+      "face_box": [
+        190,
+        170,
+        325,
+        300
+      ],
+      "first_flight_bbox": [
+        570,
+        369,
+        596,
+        505
+      ],
+      "last_flight_bbox": [
+        576,
+        179,
+        596,
+        201
+      ],
+      "last_frame_repeats_first": true,
+      "max_face_px_covered_in_flight": 0,
+      "reduced_motion_all_frames_equal_first": true,
+      "seat_px_changed_outside_mask": 0,
+      "whole_scene_frames": [
+        0,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        52
+      ]
+    },
+    "harness_animation_id": "reimu_guest_marisa_v2",
+    "harness_build": "build/reimu-guest-marisa-v2",
+    "harness_plan_digest": "sha256:5434ba84d5548100ad54056ca20fd0055800a670bf36b8c75ade8f819c6fb3e2",
+    "harness_version": "0.8.0",
+    "layers_sha256": {
+      "broom": "006d73ced060d3debb1a21c33970b998bcaf8e58df39f205a44fecec64d74d18",
+      "broom_out": "333b0491c8157e6106757fda67fa4f3098b6b73c62bceb280bcf7e54c543dad1",
+      "pour": "6f3e5c58779f1f5049cbcd14de5cdc44db74492d060d0b46e373305333a3f1a4",
+      "puff_0": "25e9773cb5dffd355811134641c59db23590e59e8efc53e798aa36e0e7cc53f7",
+      "puff_1": "1119e8409cd73b8588d2be48bf8f32585994921abc497b2aba2d16a1cda06488",
+      "puff_2": "a2feda77b8fd8c80f85e794f11f65ff8ce032d8d82274275bc8f3a199b209285",
+      "puff_3": "8c45d7563f52dcfc965476cc2ebedd58c2c381ff25d481f97fe0d2ac0a4690e2",
+      "seat": "d97db48f70d7af0216274365bf03f84b76b01c67ecaa6ddbdac866d272c515d5",
+      "sip": "65445af0f1685042585cbb57cc66c4d4aa2ccba090907629001a99e9a57b7757"
+    },
+    "pixel_policy": "seat is locked to the tea still, pour and sip to the locked seat, outside a changed-blob mask plus named regions (lock_scenes.py); the broom handle is cut short by its alpha; broom_out is the broom mirrored about her own centre; the smoke is the approved display-bridge puff (pets/reimu/effects/poof-v1) scaled uniformly; the Harness places and moves the layers; nothing is repainted"
+  },
+  "state": "marisa_tea",
+  "state_set": "guests"
+}
