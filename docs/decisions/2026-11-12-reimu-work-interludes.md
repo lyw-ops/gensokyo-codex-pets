@@ -43,3 +43,9 @@
 - 三成、一分半、四分钟、夜里六成都是初值。
 - 动作内是静态姿势切换，不是逐帧动画。
 - 发布：提交 [aa48fb6](https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa48fb63e520874247ccfb99a196a69371b1e722) 已推送到 origin/main。
+
+## 真实应用里的第一次（2026-11-12 12:06，1.48 / build 50）
+
+安装重启后 12:05:07 进入干活（1 项，6 秒后 2 项），90 秒后 12:06:36.98 第一次掷：`roll` 0.002 对 `p` 0.300，中；`pick` 0.485 选中数赛钱（2 项档）。
+同一刻 `bridge` 从 `work_eating_task_2` 到 `work_coins`（5 步烟），12:06:42.98 `action_end` `completed`（6.000 秒），再一次烟回到 `work_eating_task_2`。
+这是从日志读到的，台词不进日志；屏幕上的样子以对照图为准。

@@ -2975,11 +2975,12 @@
           "note": "With the review GIF of all three (320 px composite), the host's own 160 px drawing and the nine-pose strip delivered and told the known limits (lines not reviewed, faint bubble in the second doze pose, the two shaking poses close), the maintainer replied \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-12. The images were offline composites."
         },
         "consumer": {
-          "status": "in_progress",
+          "status": "verified",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-work-interludes.md"
+            "docs/decisions/2026-11-12-reimu-work-interludes.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa48fb63e520874247ccfb99a196a69371b1e722"
           ],
-          "note": "Installed as 1.48/build 50 at 12:05 on 2026-11-12, identical to the build; every asset reason is none, interlude_frames 11, the launch is logged. Still to be seen: a work_interlude roll and an interlude in the real behavior log."
+          "note": "Installed as 1.48/build 50 at 12:05 on 2026-11-12. The first real roll is in the behavior log at 12:06:37, 90 s into the work: 0.002 against 0.3 at tier 2 picked the offerings; the bridge smoke covered the cut both ways and the action completed in 6.000 s. Read from the log, not watched on screen."
         },
         "publication": {
           "status": "published",

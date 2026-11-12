@@ -52,7 +52,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-TIER5-INTAKE-001` · Prepare and review the existing Tier5 meal still | animation-delivery | **complete** | specification, implementation, technical, visual | — |
 | `REIMU-TIER5-RUNTIME-001` · Connect five or more observed tasks to the existing native Tier5 still | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER4-RUNTIME-001`, `REIMU-TIER5-INTAKE-001` |
 | `REIMU-WAITING-SLOUCH-001` · Slouch at the low table while the observed work waits for input | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001`, `REIMU-POOF-BRIDGE-001` |
-| `REIMU-WORK-INTERLUDES-001` · Light-work interludes: writing talismans, counting the offerings, nodding off | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-GUEST-TEA-001` |
+| `REIMU-WORK-INTERLUDES-001` · Light-work interludes: writing talismans, counting the offerings, nodding off | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-GUEST-TEA-001` |
 | `REIMU-WORK-START-VARIETY-001` · More ways to say the most frequent remarks, and a night set for work that starts in the small hours | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-LINE-REVIEW-2-001` |
 | `REIMU-WORK-TRANSITIONS-001` · Author transitions around native workload eating | animation-delivery | **implementation** | specification, implementation, technical, visual, consumer, publication | `REIMU-TIER2-RUNTIME-001`, `REIMU-TIER3-RUNTIME-001`, `REIMU-TIER4-RUNTIME-001`, `REIMU-TIER5-RUNTIME-001`, `REIMU-TIER1-RUNTIME-001` |
 | `REIMU-YINYANG-ORBS-001` · Yin-yang orbs floating beside her while four or more tasks run | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-EVENING-SAKE-001` |
@@ -676,7 +676,7 @@ Derived stage: **visual review**.
 <a id="reimu-work-interludes-001"></a>
 ## `REIMU-WORK-INTERLUDES-001` · Light-work interludes: writing talismans, counting the offerings, nodding off
 
-Derived stage: **consumer integration**.
+Derived stage: **complete**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
@@ -684,7 +684,7 @@ Derived stage: **consumer integration**.
 | implementation | yes | `ready` | [2026-11-12-reimu-work-interludes.md](../docs/decisions/2026-11-12-reimu-work-interludes.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa48fb63e520874247ccfb99a196a69371b1e722) | work_interludes-v1, the three actions, planInterlude, the desk pose family and the menu switch are in the published commit. |
 | technical | yes | `passed` | [2026-11-12-reimu-work-interludes.md](../docs/decisions/2026-11-12-reimu-work-interludes.md) | Harness 0.8.0 validation, the lock gates (each frame its locked pose, nine distinct poses, the tea still outside the feathered regions), 479 behavior checks, 69 native checks, 26 package and status tests, the observer tests, the repository gate and strict signatures passed on the 1.48/build 50 bundle. |
 | visual | yes | `approved` | [2026-11-12-reimu-work-interludes.md](../docs/decisions/2026-11-12-reimu-work-interludes.md) | With the review GIF of all three (320 px composite), the host's own 160 px drawing and the nine-pose strip delivered and told the known limits (lines not reviewed, faint bubble in the second doze pose, the two shaking poses close), the maintainer replied "可以，安装" on 2026-11-12. The images were offline composites. |
-| consumer | yes | `in_progress` | [2026-11-12-reimu-work-interludes.md](../docs/decisions/2026-11-12-reimu-work-interludes.md) | Installed as 1.48/build 50 at 12:05 on 2026-11-12, identical to the build; every asset reason is none, interlude_frames 11, the launch is logged. Still to be seen: a work_interlude roll and an interlude in the real behavior log. |
+| consumer | yes | `verified` | [2026-11-12-reimu-work-interludes.md](../docs/decisions/2026-11-12-reimu-work-interludes.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa48fb63e520874247ccfb99a196a69371b1e722) | Installed as 1.48/build 50 at 12:05 on 2026-11-12. The first real roll is in the behavior log at 12:06:37, 90 s into the work: 0.002 against 0.3 at tier 2 picked the offerings; the bridge smoke covered the cut both ways and the action completed in 6.000 s. Read from the log, not watched on screen. |
 | publication | yes | `published` | [2026-11-12-reimu-work-interludes.md](../docs/decisions/2026-11-12-reimu-work-interludes.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa48fb63e520874247ccfb99a196a69371b1e722) | The commit is on origin/main, pushed after the maintainer's "可以，安装" under their standing word that commits and pushes need no asking ("后续推送和提交不必再问我"). |
 
 <a id="reimu-work-start-variety-001"></a>
