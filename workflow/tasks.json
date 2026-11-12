@@ -3017,9 +3017,10 @@
         "implementation": {
           "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-execution.md"
+            "docs/decisions/2026-11-12-reimu-execution.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/27f674a22331beb1923023ef0e2dd92492784b4e"
           ],
-          "note": "execution-v1, PetAction.execution with its roll, the shake, the menu switch, build.py --execution and test_execution.py are in the working tree, to be published with this record."
+          "note": "execution-v1, PetAction.execution with its roll, the shake, the menu switch, build.py --execution and test_execution.py are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -3043,11 +3044,12 @@
           "note": "Installed as 1.51/build 53 at 17:42 on 2026-11-12; the launch and the 8-frame table are in the log and the asset report. Not yet seen: an execution log line with chosen true, which needs four quick clicks on her standing pose and a winning roll."
         },
         "publication": {
-          "status": "pending",
+          "status": "published",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-execution.md"
+            "docs/decisions/2026-11-12-reimu-execution.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/27f674a22331beb1923023ef0e2dd92492784b4e"
           ],
-          "note": "To be pushed after the maintainer's \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" under their standing word that commits and pushes need no asking."
+          "note": "The commit is on origin/main, pushed after the maintainer's \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" under their standing word that commits and pushes need no asking."
         }
       }
     }
