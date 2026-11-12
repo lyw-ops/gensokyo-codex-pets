@@ -2894,9 +2894,10 @@
         "implementation": {
           "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-guest-tea-visit.md"
+            "docs/decisions/2026-11-12-reimu-guest-tea-visit.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/77760d26f272ba7c82030be116189dd184666623"
           ],
-          "note": "marisa_tea-v1 (53 frames), GuestVisit, the guest balloon and the whole-scene drawing are in the working tree."
+          "note": "marisa_tea-v1, GuestVisit, the guest balloon and the whole-scene drawing are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2920,11 +2921,12 @@
           "note": "Installed as 1.47/build 49 at 11:33 on 2026-11-12, identical to the build; every asset reason is none, guest_frames 53, the launch is logged. Today was already used by the 09:06 fly-by, so the first real visit can come tomorrow after 9 h; nothing was injected to force one."
         },
         "publication": {
-          "status": "pending",
+          "status": "published",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-guest-tea-visit.md"
+            "docs/decisions/2026-11-12-reimu-guest-tea-visit.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/77760d26f272ba7c82030be116189dd184666623"
           ],
-          "note": "To be committed and pushed after the install."
+          "note": "The commit is on origin/main, pushed after the maintainer's \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" under their standing word that commits and pushes need no asking (\"\u540e\u7eed\u63a8\u9001\u548c\u63d0\u4ea4\u4e0d\u5fc5\u518d\u95ee\u6211\")."
         }
       }
     }

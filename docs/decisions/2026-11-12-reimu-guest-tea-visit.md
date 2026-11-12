@@ -47,3 +47,4 @@
 - 15 句台词是我按人设写的，没有送 Codex 审读。
 - 倒茶只有一张画，壶不动；两次切换靠烟遮住，不是画出来的动作。
 - 魔理沙的对话框沿用灵梦的样式，只是尾巴指向她。
+- 发布：提交 [77760d2](https://github.com/lyw-ops/gensokyo-codex-pets/commit/77760d26f272ba7c82030be116189dd184666623) 已推送到 origin/main。
