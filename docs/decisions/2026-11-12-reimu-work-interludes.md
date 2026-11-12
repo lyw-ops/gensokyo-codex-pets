@@ -42,3 +42,4 @@
 - 打瞌睡第二张的鼻涕泡偏淡、盖住半张脸；摇赛钱箱两张差别小。
 - 三成、一分半、四分钟、夜里六成都是初值。
 - 动作内是静态姿势切换，不是逐帧动画。
+- 发布：提交 [aa48fb6](https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa48fb63e520874247ccfb99a196a69371b1e722) 已推送到 origin/main。

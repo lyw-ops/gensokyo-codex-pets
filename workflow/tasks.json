@@ -2955,9 +2955,10 @@
         "implementation": {
           "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-work-interludes.md"
+            "docs/decisions/2026-11-12-reimu-work-interludes.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa48fb63e520874247ccfb99a196a69371b1e722"
           ],
-          "note": "work_interludes-v1, the three actions, planInterlude, the desk pose family and the menu switch are in the working tree."
+          "note": "work_interludes-v1, the three actions, planInterlude, the desk pose family and the menu switch are in the published commit."
         },
         "technical": {
           "status": "passed",
@@ -2981,11 +2982,12 @@
           "note": "Installed as 1.48/build 50 at 12:05 on 2026-11-12, identical to the build; every asset reason is none, interlude_frames 11, the launch is logged. Still to be seen: a work_interlude roll and an interlude in the real behavior log."
         },
         "publication": {
-          "status": "pending",
+          "status": "published",
           "evidence": [
-            "docs/decisions/2026-11-12-reimu-work-interludes.md"
+            "docs/decisions/2026-11-12-reimu-work-interludes.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/aa48fb63e520874247ccfb99a196a69371b1e722"
           ],
-          "note": "To be committed and pushed after the install."
+          "note": "The commit is on origin/main, pushed after the maintainer's \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" under their standing word that commits and pushes need no asking (\"\u540e\u7eed\u63a8\u9001\u548c\u63d0\u4ea4\u4e0d\u5fc5\u518d\u95ee\u6211\")."
         }
       }
     }
