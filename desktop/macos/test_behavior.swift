@@ -1768,6 +1768,60 @@ check("every guest roll and visit is traced") {
     _ = gsShow(m,106); _ = gsShow(m,121)
     return seen == ["guest:true", "guest_visit:true", "guest_visit:completed"]
 }
+// Light work, now and then: an interlude at the table instead of the meal.
+func wiWork(rolls: [Double] = [0.1, 0.1], hour: Int = 15, tasks: Int = 1, allowed: Bool = true) -> PetBehavior {
+    var k = 0
+    let m=PetBehavior(now:0, interludeUnit: { defer { k += 1 }; return rolls[min(k, rolls.count - 1)] }); m.remarksEnabled=true
+    m.clock = { PetClock(hour:hour,month:11,day:12) }
+    m.setBase("idle",now:0); _ = wiShow(m,1,allowed:allowed); m.setWorkStatus("working",activeTaskCount:tasks,now:10); return m
+}
+func wiShow(_ m: PetBehavior, _ now: Double, motion: Bool = true, allowed: Bool = true) -> PetPresentation {
+    m.presentation(now:now,motionAllowed:motion,availableWorkTiers:[1,2,3,4,5],interludeAllowed:allowed)
+}
+check("90 s into light work a low roll starts an interlude; by day a low second roll writes talismans for 6 s, then the meal again") {
+    let m=wiWork(); let before=wiShow(m,99.9), start=wiShow(m,100.0), up=wiShow(m,104), after=wiShow(m,106.1)
+    return before.node == "work_eating_task_1" && start.node == "work_talisman" && start.artwork == .workInterlude && start.frame == 1
+        && up.frame == 3 && PetLines.interlude[.workTalisman]!.contains(up.caption) && after.node == "work_eating_task_1"
+        && PetBehavior.interludeChance == 0.3 && PetBehavior.interludeTiers == 1...3
+}
+check("a middling second roll counts the offerings and speaks once the coins are out; at night she mostly nods off and wakes with a start") {
+    let coins=wiWork(rolls:[0.1, 0.5]); _ = wiShow(coins,100); let shaking=wiShow(coins,100.5), few=wiShow(coins,103)
+    let doze=wiWork(rolls:[0.1, 0.1], hour:2); _ = wiShow(doze,100); let nodding=wiShow(doze,101), awake=wiShow(doze,104.5)
+    let dayDoze=wiWork(rolls:[0.1, 0.95]), nightCoins=wiWork(rolls:[0.1, 0.95], hour:2)
+    return shaking.node == "work_coins" && [4, 5].contains(shaking.frame) && shaking.caption.isEmpty
+        && few.frame == 6 && PetLines.interlude[.workCoins]!.contains(few.caption)
+        && nodding.node == "work_doze" && nodding.frame == 7 && nodding.caption == PetLines.dozing
+        && awake.frame == 9 && PetLines.interlude[.workDoze]!.contains(awake.caption)
+        && wiShow(dayDoze,100).node == "work_doze" && wiShow(nightCoins,100).node == "work_coins"
+}
+check("a miss rolls again a minute later; after an interlude the next waits four minutes") {
+    var seen = 0
+    let miss=wiWork(rolls:[0.5]); miss.onTrace = { kind, _ in if kind == "work_interlude" { seen += 1 } }
+    _ = wiShow(miss,100); _ = wiShow(miss,130); let early=seen; _ = wiShow(miss,160.0)
+    let m=wiWork(); _ = wiShow(m,100); _ = wiShow(m,106.1)
+    return early == 1 && seen == 2 && wiShow(miss,161).node == "work_eating_task_1"
+        && wiShow(m,339).node == "work_eating_task_1" && wiShow(m,340).node == "work_talisman"
+}
+check("four or more tasks, no drawings, reduced motion or her autonomy off mean no interlude") {
+    let busy=wiWork(tasks:4), bare=wiWork(allowed:false), still=wiWork(), off=wiWork(); off.idleAutonomy=false
+    return wiShow(busy,100).node == "work_eating_task_4" && wiShow(bare,100,allowed:false).node == "work_eating_task_1"
+        && wiShow(still,100,motion:false).node == "work_eating_task_1" && wiShow(off,100).node == "work_eating_task_1"
+}
+check("the work ending, the drawings going or motion being reduced cuts an interlude; a click outranks it") {
+    var ends = [String]()
+    let over=wiWork(); over.onTrace = { kind, detail in if kind == "action_end" { ends.append(detail["reason"] ?? "") } }
+    _ = wiShow(over,100); over.setBase("round_ended",now:101); let gone=wiShow(over,101.1)
+    let hidden=wiWork(); _ = wiShow(hidden,100); let unseen=wiShow(hidden,101,allowed:false)
+    let calmed=wiWork(); _ = wiShow(calmed,100); let held=wiShow(calmed,101,motion:false)
+    let clicked=wiWork(); _ = wiShow(clicked,100); clicked.click(now:101); let answer=wiShow(clicked,101.1)
+    return !gone.node.hasPrefix("work_t") && ends.contains("work_over") && unseen.node == "work_eating_task_1"
+        && held.node == "work_eating_task_1" && answer.node.hasPrefix("react_")
+}
+check("an interlude is its own pose family, so the meal and the interlude change under the smoke") {
+    let m=wiWork(); let meal=wiShow(m,99), interlude=wiShow(m,100)
+    return DisplayBridge.covers(from: meal, to: interlude) && DisplayBridge.covers(from: interlude, to: meal)
+        && PoseFamily(.workInterlude) == .desk
+}
 // One table for every chance outside the idle pool; the day's slip leans on the pleasant surprises.
 check("the chance table: pleasant surprises follow the slip, setbacks and the orbs do not, and nothing becomes certain") {
     let g = PetBehavior.guestChance

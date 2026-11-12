@@ -157,6 +157,12 @@ required_files=(
   pets/reimu/animations/guests/sources/marisa_tea-v1/base.png
   pets/reimu/animations/guests/sources/marisa_tea-v1/frames/frame_000.png
   pets/reimu/animations/guests/sources/marisa_tea-v1/frames/frame_052.png
+  pets/reimu/animations/eating/sources/work_interludes-v1/source.json
+  pets/reimu/animations/eating/sources/work_interludes-v1/README.md
+  pets/reimu/animations/eating/sources/work_interludes-v1/base.png
+  pets/reimu/animations/eating/sources/work_interludes-v1/frames/frame_000.png
+  pets/reimu/animations/eating/sources/work_interludes-v1/frames/frame_010.png
+  desktop/macos/test_work_interlude.py
   desktop/macos/test_guest.py
   desktop/macos/SpeechBalloon.swift
   desktop/macos/test_seasonal_breaks.py
@@ -691,6 +697,29 @@ for index, frame in enumerate(frames):
         raise SystemExit(f"marisa_tea frame {index} digest mismatch")
 if frames[0]["sha256"] != rest or frames[25]["sha256"] != rest or frames[-1]["sha256"] != rest:
     raise SystemExit("marisa_tea does not sit on and end with its first frame")
+
+# The work interludes: an 11-pose table (0 and 10 the base, 1-3 talisman, 4-6 offerings, 7-9 doze), nine distinct poses,
+# each the approved tea still outside her upper body and the table top.
+root = Path("pets/reimu/animations/eating/sources/work_interludes-v1")
+manifest = json.loads((root / "source.json").read_text())
+if manifest.get("state_set") != "work_actions" or manifest.get("state") != "work_interludes":
+    raise SystemExit("work_interludes identity mismatch")
+if manifest.get("playback") != {"fps": 10, "frame_count": 11, "loop": True}:
+    raise SystemExit("work_interludes playback mismatch")
+rest = sha(root / "base.png")
+frames = manifest.get("frames", [])
+if len(frames) != 11 or manifest["base"] != {"file": "base.png", "sha256": rest}:
+    raise SystemExit("work_interludes base binding mismatch")
+gates = manifest["provenance"]["gates"]
+if gates["distinct_frames"] != 9 or any(gates["px_changed_outside_upper_body_and_table_top"].values()):
+    raise SystemExit("work_interludes pose or lock gate mismatch")
+for index, frame in enumerate(frames):
+    if frame["file"] != f"frames/frame_{index:03d}.png" or frame["duration_ms"] != 100:
+        raise SystemExit(f"work_interludes frame {index} declaration mismatch")
+    if sha(root / frame["file"]) != frame["sha256"]:
+        raise SystemExit(f"work_interludes frame {index} digest mismatch")
+if frames[0]["sha256"] != rest or frames[-1]["sha256"] != rest:
+    raise SystemExit("work_interludes does not end on its first frame")
 
 # The standing yawn: a four-pose table whose base and outer frames are the approved standing still.
 root = Path("pets/reimu/animations/standing/sources/yawn-v2")

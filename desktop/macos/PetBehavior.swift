@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle, breakSake, orbs, guestMarisa }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle, breakSake, orbs, guestMarisa, workInterlude }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -84,6 +84,9 @@ enum PetAction: String, CaseIterable {
     case omikuji = "react_omikuji"
     case selfOmikuji = "idle_self_omikuji"
     case rebattle = "work_rebattle"
+    /// Light work, now and then: she puts the food down and writes talismans, counts the offerings, or nods off.
+    case workTalisman = "work_talisman", workCoins = "work_coins", workDoze = "work_doze"
+    static let interludes: [PetAction] = [.workTalisman, .workCoins, .workDoze]
 
     /// Frame numbers index the packaged clip that the action's artwork names.
     /// Standing 96-100 are the approved eyelid poses; eating 4-7 are the chew pulse and
@@ -167,6 +170,15 @@ enum PetAction: String, CaseIterable {
         .selfOmikuji: ActionSpec(duration: 4.0, priority: 35, artwork: .omikuji,
                                  frames: .table(Array(repeating: 0, count: 8) + Array(repeating: [1, 1, 2, 2], count: 3).flatMap { $0 }
                                                 + Array(repeating: 3, count: 18) + [1, 0], fps: 10)),
+        // Interludes in light work, six seconds each. Frames index the work-interlude clip's pose table (0 and 10 the base,
+        // 1-2 writing a talisman with the brush and 3 holding it up; 4-5 shaking the offering box over the table and
+        // 6 one coin held up, unimpressed; 7 nodding off with a snot bubble, 8 further down, 9 jolted awake).
+        .workTalisman: ActionSpec(duration: 6.0, priority: 34, artwork: .workInterlude,
+                                  frames: .table(Array(repeating: [1, 1, 1, 1, 2, 2, 2, 2], count: 4).flatMap { $0 } + Array(repeating: 3, count: 28), fps: 10)),
+        .workCoins: ActionSpec(duration: 6.0, priority: 34, artwork: .workInterlude,
+                               frames: .table(Array(repeating: [4, 4, 5, 5], count: 6).flatMap { $0 } + Array(repeating: 6, count: 36), fps: 10)),
+        .workDoze: ActionSpec(duration: 6.0, priority: 34, artwork: .workInterlude,
+                              frames: .table(Array(repeating: 7, count: 20) + Array(repeating: 8, count: 16) + Array(repeating: 9, count: 24), fps: 10)),
         // Work starts again soon after a failure: before she sits down she draws her talismans.
         // Frames index the rebattle clip's pose table (0 standing, 1 talismans drawn at her chest,
         // 2 arm half way out, 3 talismans fanned at arm's length). Locked: it is short, and it is
@@ -449,6 +461,13 @@ enum PetLines {
     static let guestPours = ["就这一杯啊", "真拿你没办法", "喝完记得投赛钱"]
     static let guestThanks = ["嗯～这茶不错", "好喝！谢啦", "还是这里的茶香"]
     static let guestBye = ["下次带香火钱来", "来去一阵风", "杯子还没洗呢"]
+    /// The work interludes: what she says over each (the talisman while she writes and holds it up, the coins once she
+    /// sees how few there are, the doze once she jolts awake), and the doze itself.
+    static let interlude: [PetAction: [String]] = [
+        .workTalisman: ["多写几张备着", "符不够用了", "这张能镇住吧"],
+        .workCoins: ["…才这么点？", "赛钱箱又空了", "就这么几文…"],
+        .workDoze: ["没、没睡！", "我醒着呢！", "刚才谁说话？"]]
+    static let dozing = "呼……"
     /// Flying back to her corner on her own, when the menu sends her there.
     static let flight = ["我自己飞过去", "回老地方", "嗖——"]
     /// The day's fortune. While she shakes the box she invites the draw; then the slip speaks.
@@ -554,6 +573,7 @@ enum PetLines {
         lines += roundEndedSeasonal.values.joined()
         lines += stretchSeasonal.values
         lines += [fortuneShake, fortuneSelf] + rebattle + rebattleSerious + flight + guest + guestAsks + guestPours + guestThanks + guestBye
+        lines += PetAction.interludes.flatMap { interlude[$0]! } + [dozing]
         lines += fortune.values.joined()
         lines += [1, 5, 10, 20, 90, 100, 250].map(milestone)
         lines += [1, 9, 42, 99, 100].map(nightTally)
@@ -717,6 +737,15 @@ final class PetBehavior {
     /// The orbs' loop turns once in 48 frames at 10 fps (the package's 49th frame repeats the first).
     static let orbLoopFrames = 48
     private let orbUnit: () -> Double
+    /// Light work, now and then: one of three interludes at the table instead of the meal. Rolled once a minute from
+    /// 90 s into the work, at one to three tasks only (four or more and she is too busy eating), four minutes apart.
+    private var interludeVisible = false
+    private var nextInterlude = Double.infinity
+    private var interludeLine = ""
+    private let interludeUnit: () -> Double
+    static let interludeChance = 0.3
+    static let interludeFirstAfter = 90.0, interludeRetry = 60.0, interludeGap = 240.0
+    static let interludeTiers = 1...3
     /// The first guest: now and then Marisa drops in on the tea after work, gets a cup poured and flies off.
     private var guestVisible = false
     /// When the planned visit starts (nil: nobody is coming this break), how many lines of its script are said,
@@ -798,7 +827,8 @@ final class PetBehavior {
     /// Since when nobody has clicked, fed or carried her and the observed state has not changed.
     private var undisturbedSince: Double
     /// Actions she starts on her own; finishing one is not a disturbance.
-    static let selfStarted: Set<PetAction> = [.idleMeal, .pauseChew, .tableSlouch, .sweep, .stretch, .delight, .sleepyYawn, .selfOmikuji]
+    static let selfStarted: Set<PetAction> = [.idleMeal, .pauseChew, .tableSlouch, .sweep, .stretch, .delight, .sleepyYawn, .selfOmikuji,
+                                              .workTalisman, .workCoins, .workDoze]
     private(set) var autonomousEpisodeActive = false
     private let randomUnit: () -> Double
     private let specs: [PetAction: ActionSpec]
@@ -814,7 +844,9 @@ final class PetBehavior {
          rebattleUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          orbUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          guestUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
-         standUpUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+         standUpUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
+         interludeUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+        self.interludeUnit = interludeUnit
         self.guestUnit = guestUnit
         self.standUpUnit = standUpUnit
         self.breakUnit = breakUnit
@@ -1031,6 +1063,7 @@ final class PetBehavior {
         if state == "working" {
             displayedFoodTier = PetBehavior.foodTier(activeTaskCount: normalizedCount)
             trace("work_tier", ["tier": String(displayedFoodTier), "reason": "entered_working"])
+            if previous != "working" { nextInterlude = now + PetBehavior.interludeFirstAfter }
         }
         let hadTea = teaBreak
         teaBreak = state == "round_ended" && previous == "working"
@@ -1160,6 +1193,32 @@ final class PetBehavior {
         trace("guest", ["guest": "marisa", "hour": String(clock.hour), "roll": PetBehavior.seconds(roll), "picked": picked ? "true" : "false",
                         "p": PetBehavior.seconds(chance), "luck": luck?.rawValue ?? "none"])
         return picked ? now + PetBehavior.guestDelay : nil
+    }
+
+    /// Light work: once a minute from 90 s in, a roll; when it hits, one of the three interludes by the hour (at night she
+    /// mostly nods off, by day she mostly writes talismans or counts the offerings). An interlude ends with the work, and
+    /// under reduced motion or without its drawings it does not start or is cut.
+    private func planInterlude(now: Double, motionAllowed: Bool) {
+        if let current = action, PetAction.interludes.contains(current), base != "working" || !motionAllowed || !interludeVisible {
+            finishAction(now: now, reason: base != "working" ? "work_over" : (motionAllowed ? "unavailable" : "reduced_motion"))
+        }
+        guard idleAutonomy, interludeVisible, motionAllowed, base == "working", action == nil, !dragging, now >= nextInterlude,
+              PetBehavior.interludeTiers.contains(displayedFoodTier), visibleWorkTiers.contains(displayedFoodTier) else { return }
+        let hour = clock?().hour, night = hour.map { $0 >= 23 || $0 < 7 } ?? false
+        let roll = interludeUnit(), picked = roll < PetBehavior.interludeChance
+        var detail = ["roll": PetBehavior.seconds(roll), "p": PetBehavior.seconds(PetBehavior.interludeChance), "picked": picked ? "true" : "false",
+                      "tier": String(displayedFoodTier), "night": night ? "true" : "false"]
+        guard picked else { nextInterlude = now + PetBehavior.interludeRetry; trace("work_interlude", detail); return }
+        let weights: [(PetAction, Double)] = night ? [(.workDoze, 0.6), (.workTalisman, 0.2), (.workCoins, 0.2)]
+                                                   : [(.workTalisman, 0.45), (.workCoins, 0.45), (.workDoze, 0.1)]
+        let which = interludeUnit(); var kind = weights[weights.count - 1].0, sum = 0.0
+        for (candidate, weight) in weights { sum += weight; if which < sum { kind = candidate; break } }
+        nextInterlude = now + PetBehavior.interludeGap
+        guard start(kind, now: now) else { return }
+        let lines = PetLines.interlude[kind]!
+        interludeLine = remarksEnabled ? lines[nextTurn(kind.rawValue) % lines.count] : ""
+        detail["kind"] = kind.rawValue; detail["pick"] = PetBehavior.seconds(which)
+        trace("work_interlude", detail)
     }
 
     /// The visit over the tea: the overlay frame, the script of lines, and the end of the visit. While she is there the
@@ -1456,9 +1515,11 @@ final class PetBehavior {
                       stretchAllowed: Bool = false, kotatsuAllowed: Bool = false,
                       delightAllowed: Bool = false, seasonalAllowed: Set<SeasonalBreak> = [],
                       omikujiAllowed: Bool = false, rebattleAllowed: Bool = false,
-                      orbsAllowed: Bool = false, guestAllowed: Bool = false) -> PetPresentation {
+                      orbsAllowed: Bool = false, guestAllowed: Bool = false, interludeAllowed: Bool = false) -> PetPresentation {
         orbsVisible = orbsAllowed
         guestVisible = guestAllowed
+        interludeVisible = interludeAllowed
+        planInterlude(now: now, motionAllowed: motionAllowed)
         if !orbsAllowed { orbsOut = false }
         var shown = body(now: now, motionAllowed: motionAllowed, mealsAllowed: mealsAllowed, slouchAllowed: slouchAllowed,
                          availableWorkTiers: availableWorkTiers, teaAllowed: teaAllowed, yawnAllowed: yawnAllowed,
@@ -1551,6 +1612,15 @@ final class PetBehavior {
             // Drawing a fortune: the invitation while the box is shaken, the result once the slip is out.
             if current == .omikuji, motionAllowed, now - actionStarted < 1.2 { caption = PetLines.fortuneShake }
             if current == .selfOmikuji, motionAllowed, now - actionStarted < 2.0 { caption = PetLines.fortuneSelf }
+            // An interlude speaks for itself: the talisman throughout, the coins once there are so few, the doze once awake.
+            if PetAction.interludes.contains(current), reactionLine == nil, !interludeLine.isEmpty {
+                let elapsed = now - actionStarted
+                switch current {
+                case .workCoins: caption = elapsed >= 2.4 ? interludeLine : ""
+                case .workDoze: caption = elapsed < 3.6 ? PetLines.dozing : interludeLine
+                default: caption = interludeLine
+                }
+            }
             // Night sleep keeps the low table on screen even under reduced motion: the pose is a
             // state, not an animation. Only the falling-asleep and waking poses are skipped then.
             if current == .nightSleep || current == .nightWake {
@@ -1702,10 +1772,14 @@ enum GuestVisit {
 /// of family is the hard cut that a display bridge covers.
 enum PoseFamily {
     case standing, floor, table
+    /// The work interludes are drawn at the tea table's scale without the meal: a smoke puff covers the cut from and to
+    /// the meal, as every pose change does.
+    case desk
     init(_ artwork: PetArtwork) {
         switch artwork {
         case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit, .stretch, .delight, .omikuji, .rebattle: self = .standing
         case .eating: self = .floor
+        case .workInterlude: self = .desk
         default: self = .table
         }
     }

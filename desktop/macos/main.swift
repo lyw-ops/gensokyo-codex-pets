@@ -330,6 +330,14 @@ struct ClipSpec {
                  baseKey:"PetOrbsBaseSHA256",manifestKey:"PetOrbsManifestSHA256",
                  placement:.full,supportEdge:586.0/596,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetWorkInterludeManifestSHA256") == nil ? [] : [
+        // Light-work interludes at the tea table's scale without the meal: a pose table (0 and 10 the base; 1-3 the
+        // talisman, 4-6 the offerings, 7-9 the doze) that the three work_* actions index.
+        ClipSpec(artwork:.workInterlude,directory:"WorkInterlude",option:"--work-interlude-root",
+                 side:596,frameCount:11,fps:10,stateSet:"work_actions",state:"work_interludes",
+                 baseKey:"PetWorkInterludeBaseSHA256",manifestKey:"PetWorkInterludeManifestSHA256",
+                 placement:.full,supportEdge:585.0/596,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetGuestManifestSHA256") == nil ? [] : [
         // The first guest, also not a pose of hers: Marisa dropping in on the tea after work. Drawn over the tea break in the
         // same rectangle: her flight in and out on a transparent canvas, the seated scenes whole. `GuestVisit` says which
@@ -640,6 +648,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     /// The menu switch for guests; on by default, like night sleep.
     var guestEnabled: Bool { !preferences.bool(forKey: "noGuests") }
     var guestAllowed: Bool { guestAvailable && guestEnabled }
+    var interludeAvailable: Bool { clips.contains(.workInterlude) && clips.isVerified(.workInterlude) }
+    /// The menu switch for the work interludes; on by default.
+    var interludeEnabled: Bool { !preferences.bool(forKey: "noInterludes") }
+    var interludeAllowed: Bool { interludeAvailable && interludeEnabled }
     /// Moves her window along the way back to her corner while she flies there.
     var flightTimer: Timer?
     /// Without the sit drawings a change of pose family is covered by smoke alone.
@@ -881,7 +893,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed,interludeAllowed:interludeAllowed)
         behaviorNode = output.node
         // Marisa's line is shown only while she is really drawn: the guest overlay needs its drawings and no bridge.
         let guestSpeaks = output.caption.isEmpty && output.guestLine != nil && guestAvailable
@@ -929,7 +941,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         // While she sits at the table the frame is the whole scene: it takes the tea's place instead of lying over it.
         if let frame = guestFrame, let scene = guest, GuestVisit.isWholeScene(frame) { view.image = scene; guest = nil }
         view.companionAlpha = orbs != nil ? CGFloat(output.orbAlpha) : 1; view.companion = orbs ?? guest
-        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : (displayedArtwork == .breakDango ? "收工吃花见团子" : (displayedArtwork == .breakIce ? "收工吃刨冰" : (displayedArtwork == .breakPotato ? "收工吃烤红薯" : (displayedArtwork == .breakSake ? "收工晚酌" : (displayedArtwork == .omikuji ? "摇签" : (displayedArtwork == .rebattle ? "抽出符札再战" : "吃饭坐姿"))))))))))))))))))))))
+        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : (displayedArtwork == .breakDango ? "收工吃花见团子" : (displayedArtwork == .breakIce ? "收工吃刨冰" : (displayedArtwork == .breakPotato ? "收工吃烤红薯" : (displayedArtwork == .breakSake ? "收工晚酌" : (displayedArtwork == .omikuji ? "摇签" : (displayedArtwork == .rebattle ? "抽出符札再战" : (displayedArtwork == .workInterlude ? "干活间隙" : "吃饭坐姿")))))))))))))))))))))))
         view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
         if playing && !output.wantsAnimation && bridgeStarted == nil {
             playing = false; timer?.invalidate(); timer = nil
@@ -958,7 +970,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed,interludeAllowed:interludeAllowed).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -1035,6 +1047,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         }
         if clips.contains(.droop), let reason = clips[.droop].fallback {
             let warning = item("垂头叹气不可用，出错时只皱一下眼",nil)
+            warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
+        }
+        if clips.contains(.workInterlude), let reason = clips[.workInterlude].fallback {
+            let warning = item("干活间隙的图不可用，干活时只吃饭",nil)
             warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
         }
         if clips.contains(.guestMarisa), let reason = clips[.guestMarisa].fallback {
@@ -1116,6 +1132,12 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             orbs.isEnabled = orbsAvailable; orbs.toolTip = clips[.orbs].fallback ?? "观察到的任务涨到4项时一半机会、5项以上必定，两颗阴阳玉浮在吃饭桌两侧"
             habits.addItem(orbs)
         }
+        if clips.contains(.workInterlude) {
+            let interludes = item("活少时偶尔写符、数赛钱、打盹", #selector(toggleInterludes)); interludes.state = interludeEnabled && interludeAvailable ? .on : .off
+            interludes.isEnabled = interludeAvailable
+            interludes.toolTip = clips[.workInterlude].fallback ?? "1到3项任务时，干了一分半钟后每分钟三成机会放下饭碗做点别的，六秒；夜里多半是打瞌睡；两次之间至少四分钟"
+            habits.addItem(interludes)
+        }
         if clips.contains(.guestMarisa) {
             let guests = item("收工时偶尔有人来串门", #selector(toggleGuests)); guests.state = guestEnabled && guestAvailable ? .on : .off
             guests.isEnabled = guestAvailable; guests.toolTip = clips[.guestMarisa].fallback ?? "一轮工作结束休息时，四分之一的机会魔理沙骑扫帚飞过；9点到22点，一天最多一次"
@@ -1180,6 +1202,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     @objc func toggleOrbs() {
         preferences.set(orbsEnabled, forKey: "noOrbs")
         log("gate",["gate":"orbs","value":orbsEnabled ? "true" : "false"])
+        syncPlayback()
+    }
+    @objc func toggleInterludes() {
+        preferences.set(interludeEnabled, forKey: "noInterludes")
+        log("gate",["gate":"interludes","value":interludeEnabled ? "true" : "false"])
         syncPlayback()
     }
     @objc func toggleGuests() {
@@ -1484,6 +1511,19 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                     checks.append("Marisa is really drawn at the tea table at 160 px: \(changed) device pixels change, all where the visit changes the scene")
                 }
             }
+            if clips.contains(.workInterlude) {
+                let table = clips[.workInterlude]
+                try require(table.fallback == nil && table.images.count == 11 && table.images.first === table.images.last
+                            && table.images[3] !== table.images[0] && table.images[6] !== table.images[0] && table.images[9] !== table.images[0], "干活间隙资源无效")
+                var k = 0
+                let m = PetBehavior(now:0, interludeUnit: { defer { k += 1 }; return [0.1, 0.5][min(k, 1)] }); m.clock = { PetClock(hour:15,month:11,day:12) }
+                func show(_ t: Double) -> PetPresentation { m.presentation(now:t,availableWorkTiers:[1,2,3,4,5],interludeAllowed:true) }
+                _ = show(1); m.setWorkStatus("working",activeTaskCount:1,now:10)
+                let early = show(99), coins = show(100), few = show(103), back = show(106.1)
+                try require(early.node == "work_eating_task_1" && coins.node == "work_coins" && image(for:coins) === table.images[4]
+                            && image(for:few) === table.images[6] && back.node == "work_eating_task_1", "干活间隙没有按时出现或没有回到吃饭")
+                checks.append("work-interlude native identity: an 11-pose table; 90 s into light work a hit counts the offerings from it for 6 s, then the meal")
+            }
             if clips.contains(.orbs) {
                 let loop = clips[.orbs]
                 try require(loop.fallback == nil && loop.images.count == 49 && loop.images[12] !== loop.images[0], "阴阳玉资源无效")
@@ -1686,6 +1726,12 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                         && folded[1].items.contains { $0.action == #selector(resetPosition) } && folded[1].items.filter { $0.action == #selector(changeSize) }.count == 4
                         && folded[2].items.contains { $0.action == #selector(about) }, "右键子菜单内容不完整")
             checks.append("short context menu: one status line, three actions, three submenus and Quit")
+            if interludeAvailable, let index = folded[0].items.firstIndex(where: { $0.action == #selector(toggleInterludes) }) {
+                try require(folded[0].items[index].state == .on && interludeAllowed, "干活间隙开关默认没有打开")
+                folded[0].performActionForItem(at: index); try require(!interludeEnabled && !interludeAllowed, "干活间隙开关关不掉")
+                toggleInterludes(); try require(interludeEnabled && interludeAllowed, "干活间隙开关打不开")
+                checks.append("the work-interlude switch under 行为 is on by default and really turns them off and on")
+            } else if interludeAvailable { throw NSError(domain:"ReimuPet",code:1,userInfo:[NSLocalizedDescriptionKey:"行为菜单里没有干活间隙开关"]) }
             if guestAvailable, let index = folded[0].items.firstIndex(where: { $0.action == #selector(toggleGuests) }) {
                 try require(folded[0].items[index].state == .on && guestAllowed, "来客开关默认没有打开")
                 folded[0].performActionForItem(at: index); try require(!guestEnabled && !guestAllowed, "来客开关关不掉")
@@ -2054,7 +2100,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .breakDango || spec.artwork == .breakIce || spec.artwork == .breakPotato || spec.artwork == .breakSake || spec.artwork == .orbs || spec.artwork == .guestMarisa || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || spec.artwork == .delight || spec.artwork == .omikuji || spec.artwork == .rebattle || (nightSleepBuild && spec.artwork == .sleeping) {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .breakDango || spec.artwork == .breakIce || spec.artwork == .breakPotato || spec.artwork == .breakSake || spec.artwork == .orbs || spec.artwork == .guestMarisa || spec.artwork == .workInterlude || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || spec.artwork == .delight || spec.artwork == .omikuji || spec.artwork == .rebattle || (nightSleepBuild && spec.artwork == .sleeping) {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -2130,6 +2176,8 @@ do {
             "rebattle_frames":clips.contains(.rebattle) ? clips[.rebattle].images.count : 0,
             "rebattle_reason":clips.contains(.rebattle) ? (clips[.rebattle].fallback ?? "none") : "not packaged",
             "orbs_frames":clips.contains(.orbs) ? clips[.orbs].images.count : 0,
+            "interlude_frames":clips.contains(.workInterlude) ? clips[.workInterlude].images.count : 0,
+            "interlude_reason":clips.contains(.workInterlude) ? (clips[.workInterlude].fallback ?? "none") : "not packaged",
             "guest_frames":clips.contains(.guestMarisa) ? clips[.guestMarisa].images.count : 0,
             "guest_reason":clips.contains(.guestMarisa) ? (clips[.guestMarisa].fallback ?? "none") : "not packaged",
             "orbs_reason":clips.contains(.orbs) ? (clips[.orbs].fallback ?? "none") : "not packaged",

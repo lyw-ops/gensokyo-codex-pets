@@ -20,6 +20,7 @@ def main():
     p.add_argument('--break-ice',type=Path,help='Exact 596px ice_break-v1 package: the break after work in summer, chosen by chance over the tea')
     p.add_argument('--break-potato',type=Path,help='Exact 596px potato_break-v1 package: the break after work in autumn, chosen by chance over the tea')
     p.add_argument('--orbs',type=Path,help='Exact 596px yinyang_orbs-v1 overlay: two orbs that float beside her while four or more tasks run')
+    p.add_argument('--work-interlude',type=Path,help='Exact 596px work_interludes-v1 pose table: writing talismans, counting the offerings, nodding off in light work')
     p.add_argument('--guest',type=Path,help='Exact 596px marisa_tea-v1 overlay: Marisa drops in on the tea after work and gets a cup poured')
     p.add_argument('--break-sake',type=Path,help='Exact 596px sake_break-v1 package: the evening drink after work from seven until midnight, chosen by chance')
     p.add_argument('--yawn',type=Path,help='Exact 1254px standing yawn-v2 pose table')
@@ -366,6 +367,20 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(orbs/record['file'])==record['sha256']
         assert obm['frames'][0]['sha256']==obm['base']['sha256']==obm['frames'][-1]['sha256']
+    if a.work_interlude:
+        wi=a.work_interlude.resolve()
+        assert wi not in app.parents and app not in wi.parents
+        assert sha(wi/'source.json')=='4cf91c230cc222bb70c61385ea5cd8674a2510dceedfb933cb47527e5a7934ab', 'Unpinned work-interlude manifest'
+        wm=json.loads((wi/'source.json').read_text())
+        assert wm['exact_frame_source_version']==1 and wm['character']=='reimu'
+        assert wm['state_set']=='work_actions' and wm['state']=='work_interludes'
+        assert wm['canvas']=={'width':596,'height':596}
+        assert wm['playback']=={'fps':10,'frame_count':11,'loop':True}
+        assert wm['base']['file']=='base.png' and len(wm['frames'])==11 and sha(wi/'base.png')==wm['base']['sha256']
+        for i,record in enumerate(wm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(wi/record['file'])==record['sha256']
+        assert wm['frames'][0]['sha256']==wm['base']['sha256']==wm['frames'][-1]['sha256']
     if a.guest:
         guest=a.guest.resolve()
         assert guest not in app.parents and app not in guest.parents
@@ -461,7 +476,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.47','49') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.48','50') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -532,6 +547,9 @@ def main():
     if a.break_potato:
         shutil.copytree(a.break_potato,resources/'BreakPotato',copy_function=shutil.copyfile)
         info.update(PetBreakPotatoBaseSHA256=sha(resources/'BreakPotato/base.png'),PetBreakPotatoManifestSHA256=sha(resources/'BreakPotato/source.json'))
+    if a.work_interlude:
+        shutil.copytree(a.work_interlude,resources/'WorkInterlude',copy_function=shutil.copyfile)
+        info.update(PetWorkInterludeBaseSHA256=sha(resources/'WorkInterlude/base.png'),PetWorkInterludeManifestSHA256=sha(resources/'WorkInterlude/source.json'))
     if a.guest:
         shutil.copytree(a.guest,resources/'Guest',copy_function=shutil.copyfile)
         info.update(PetGuestBaseSHA256=sha(resources/'Guest/base.png'),PetGuestManifestSHA256=sha(resources/'Guest/source.json'))

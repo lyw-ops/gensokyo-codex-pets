@@ -1,0 +1,145 @@
+{
+  "approval": {
+    "motion": "visual candidate: not yet reviewed by the maintainer",
+    "request": "the maintainer wrote \"然后工作的时候除了吃饭我们还可以做一些别的动作\" (2026-11-12): while working, other actions besides eating"
+  },
+  "base": {
+    "file": "base.png",
+    "sha256": "e246d5a07090d725a9dc077ce29834497b8f5913155aa94d0e765915241da124"
+  },
+  "canvas": {
+    "height": 596,
+    "width": 596
+  },
+  "character": "reimu",
+  "exact_frame_source_version": 1,
+  "frames": [
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_000.png",
+      "sha256": "e246d5a07090d725a9dc077ce29834497b8f5913155aa94d0e765915241da124"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_001.png",
+      "sha256": "e246d5a07090d725a9dc077ce29834497b8f5913155aa94d0e765915241da124"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_002.png",
+      "sha256": "d885bff8eb93e9ef60edd5440911de6d752d5e9ede2eb7bfa66156cd7124eca4"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_003.png",
+      "sha256": "5a5778098158d14794decc336dfcca92a4ab1b9f273efe0f63d148c7418ab6a1"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_004.png",
+      "sha256": "70a15b1efa1e6220f195cc61ce691456fa0ce5ce5254e038958d01207a6d384a"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_005.png",
+      "sha256": "51dd4f44aed9aedb506144bb61e5bdbef5a25a91af7669cb38bd484b9bd8fd19"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_006.png",
+      "sha256": "86645b957e453c60e28f4c4e37f7fbd6301e5792708cf7ef4e5c785d958b31b4"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_007.png",
+      "sha256": "91fd66d848d4a6589e48e3c2edf1bbdd74d4606e5c3b7716fd447fb5a94e2c94"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_008.png",
+      "sha256": "8e34276faf1aee28e6a5182efce4f40886b08cc98d79098da14736aacfb27551"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_009.png",
+      "sha256": "cb1136d11176531cbe6e21fff017c17ed5e5d4b3fa6bf3ffcfc411e78f3280b3"
+    },
+    {
+      "duration_ms": 100,
+      "file": "frames/frame_010.png",
+      "sha256": "e246d5a07090d725a9dc077ce29834497b8f5913155aa94d0e765915241da124"
+    }
+  ],
+  "motion": {
+    "description": "A pose table for three six-second interludes in light work, drawn at the tea table's scale without the meal: writing a talisman with a brush (1, 2) and holding it up (3); shaking the offering box over the table (4, 5) and holding up one coin, unimpressed (6); nodding off with a snot bubble (7), deeper (8), jolted awake (9). Frames 0 and 10 repeat pose 1, the base. The app indexes the table (work_talisman, work_coins, work_doze).",
+    "poses": {
+      "0": "talisman1",
+      "1": "talisman1",
+      "10": "talisman1",
+      "2": "talisman2",
+      "3": "talisman3",
+      "4": "coins1",
+      "5": "coins2",
+      "6": "coins3",
+      "7": "doze1",
+      "8": "doze2",
+      "9": "doze3"
+    },
+    "static": [
+      "outside her upper body and the table top every pose is the approved tea still, pixel for pixel"
+    ]
+  },
+  "playback": {
+    "fps": 10,
+    "frame_count": 11,
+    "loop": true
+  },
+  "provenance": {
+    "delivered_sha256": {
+      "coins1": "59c9550610bcec141ec6c423558427086df10b1bc0f7ac26e421d72348fbee24",
+      "coins2": "c40bde2d3daed13c3d71da8f14839b3c12b683684c18492ae5dbec5db1920e2b",
+      "coins3": "55f2acac80797f58e01bcf4b471d888a6e2e55b6fb58ad79f2719d838d39eca0",
+      "doze1": "79bc84f585220d179f9de5859bd9bfe4dae0f02b998afa9f0ab16c82198141f3",
+      "doze2": "9a94992ad452b3a45ce18870b65ae013bf7e20941dcb14693f853b9cd06490d0",
+      "doze3": "5a7e04bf36dbdd8340014b76c99a820091f88c01ecfca02c436dd3a3963105ed",
+      "talisman1": "747f541b08746054ee5c9dad80df0a035421546b70be15ced4cb839e1c50e5f2",
+      "talisman2": "97622eed1768feb85ae86dca4f97c8d92da2300edf0c3d5b26d03648447d9ee6",
+      "talisman3": "15f90a21fdbb5ba9d3e2645bffde01cc68e93b174d546bad2dedabfdcf14fa9f"
+    },
+    "drawing_origin": "image-model edits drawn through the Codex CLI bundled with ChatGPT.app (image_generation): the first pose of each interlude edited from the approved tea still, the second and third from that first pose",
+    "gates": {
+      "distinct_frames": 9,
+      "last_frame_repeats_first": true,
+      "px_changed_outside_upper_body_and_table_top": {
+        "coins1": 0,
+        "coins2": 0,
+        "coins3": 0,
+        "doze1": 0,
+        "doze2": 0,
+        "doze3": 0,
+        "talisman1": 0,
+        "talisman2": 0,
+        "talisman3": 0
+      },
+      "reduced_motion_all_frames_equal_first": true
+    },
+    "harness_animation_id": "reimu_work_interludes_v1",
+    "harness_build": "build/reimu-work-interludes-v1",
+    "harness_plan_digest": "sha256:83e82041fb89b7bf110edd09fd6c12189c594a219c9e8e1761089c4636a34331",
+    "harness_version": "0.8.0",
+    "locked_sha256": {
+      "coins1": "70a15b1efa1e6220f195cc61ce691456fa0ce5ce5254e038958d01207a6d384a",
+      "coins2": "51dd4f44aed9aedb506144bb61e5bdbef5a25a91af7669cb38bd484b9bd8fd19",
+      "coins3": "86645b957e453c60e28f4c4e37f7fbd6301e5792708cf7ef4e5c785d958b31b4",
+      "doze1": "91fd66d848d4a6589e48e3c2edf1bbdd74d4606e5c3b7716fd447fb5a94e2c94",
+      "doze2": "8e34276faf1aee28e6a5182efce4f40886b08cc98d79098da14736aacfb27551",
+      "doze3": "cb1136d11176531cbe6e21fff017c17ed5e5d4b3fa6bf3ffcfc411e78f3280b3",
+      "talisman1": "e246d5a07090d725a9dc077ce29834497b8f5913155aa94d0e765915241da124",
+      "talisman2": "d885bff8eb93e9ef60edd5440911de6d752d5e9ede2eb7bfa66156cd7124eca4",
+      "talisman3": "5a5778098158d14794decc336dfcca92a4ab1b9f273efe0f63d148c7418ab6a1"
+    },
+    "pixel_policy": "each pose is its delivery only where it clearly differs from the picture it was edited from, inside a region of interest and named regions, and that picture byte for byte elsewhere (lock_poses.py); the Harness shows one pose per frame; nothing is repainted"
+  },
+  "state": "work_interludes",
+  "state_set": "work_actions"
+}

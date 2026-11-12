@@ -1,5 +1,16 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 1.48 / build 50：干活时写符、数赛钱、打瞌睡（用户「可以，安装」）
+
+- 用户要干活时除了吃饭还做别的。1–3 项任务时，干活 90 秒后每分钟三成机会放下饭碗 6 秒：写符（举符）、数赛钱（捏一枚钱死鱼眼）、打瞌睡（惊醒）；
+  白天多写符和数赛钱，23–7 点多打瞌睡；两次至少隔 4 分钟。新姿态族 `desk`，进出有烟。日志 `work_interlude`。
+- `work_interludes-v1`（`pets/reimu/animations/eating/sources/`，11 帧姿势表），`build.py --work-interlude` 钉 `4cf91c23…`；工具包 `build/reimu-work-interludes-v1/`。
+  构建命令现在还要带 `--work-interlude "$C/pets/reimu/animations/eating/sources/work_interludes-v1"`（或已安装资源里的 `WorkInterlude`）。
+- 右键「行为」开关「活少时偶尔写符、数赛钱、打盹」（`noInterludes`）。行为 479 项、原生 69 项、26 个资源包与状态测试、观察器、门禁、严格签名通过。
+- 回退包 `build/reimu-1.48-install-20261112/rollback-1.47-build49.zip`。10 句台词没送审。
+
+记录见 `docs/decisions/2026-11-12-reimu-work-interludes.md`。
+
 ## 2026-11-12 1.47 / build 49：魔理沙坐下喝茶（用户「可以，安装」）
 
 - 用户说魔理沙太小、要和灵梦有互动。来访改成 14 秒的一场：骑扫帚飞来，一团烟里落座在矮桌右端（头约是灵梦的三分之二），灵梦斜她一眼，
