@@ -511,9 +511,46 @@ func artworkRect(in bounds: NSRect, spec: ClipSpec) -> NSRect {
     }
 }
 
+/// Each drawing decoded and scaled once to the exact pixels it covers in the pet window, so a frame tick
+/// is a one-to-one copy instead of a PNG decode, a colour conversion and a 1254 → 320 px resample.
+/// An entry is the whole window with the drawing already placed in its rectangle, so fractional
+/// placements keep the same pixels as drawing the PNG straight into the window.
+final class ScaledFrames {
+    final class Entry {
+        let rect: NSRect, bounds: NSRect, pixels: CGSize, space: CGColorSpace, image: CGImage
+        init(rect: NSRect, bounds: NSRect, pixels: CGSize, space: CGColorSpace, image: CGImage) {
+            self.rect = rect; self.bounds = bounds; self.pixels = pixels; self.space = space; self.image = image
+        }
+    }
+    private let cache = NSCache<NSImage, Entry>()
+    init(megabytes: Int = 64) { cache.totalCostLimit = megabytes << 20 }
+    func image(_ drawing: NSImage, in rect: NSRect, bounds: NSRect, pixels: CGSize, space: CGColorSpace) -> CGImage? {
+        if let hit = cache.object(forKey: drawing), hit.rect == rect, hit.bounds == bounds, hit.pixels == pixels, hit.space == space {
+            return hit.image
+        }
+        let width = Int(pixels.width), height = Int(pixels.height)
+        guard width > 0, height > 0, bounds.width > 0, bounds.height > 0,
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+        else { return nil }
+        context.scaleBy(x: pixels.width / bounds.width, y: pixels.height / bounds.height)
+        context.translateBy(x: -bounds.minX, y: -bounds.minY)
+        context.interpolationQuality = .high
+        NSGraphicsContext.saveGraphicsState(); defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+        NSGraphicsContext.current?.imageInterpolation = .high
+        drawing.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: false, hints: nil)
+        guard let made = context.makeImage() else { return nil }
+        cache.setObject(Entry(rect: rect, bounds: bounds, pixels: pixels, space: space, image: made), forKey: drawing, cost: width * height * 4)
+        return made
+    }
+}
+
 final class PetView: NSView {
     weak var owner: PetApp?
-    var image: NSImage? { didSet { needsDisplay = true } }
+    /// Set on every frame tick; only a different drawing asks for a repaint.
+    var image: NSImage? { didSet { if image !== oldValue { needsDisplay = true } } }
+    let frames = ScaledFrames()
     /// Smoke of the display bridge, drawn over the character while a pose family changes.
     var overlay: NSImage? { didSet { if overlay !== oldValue { needsDisplay = true } } }
     /// What floats beside her (the yin-yang orbs), drawn in the same rectangle as her own drawing.
@@ -524,12 +561,22 @@ final class PetView: NSView {
     override var isOpaque: Bool { false }
     override func draw(_ dirtyRect: NSRect) {
         NSColor.clear.setFill(); dirtyRect.fill(using: .copy)
-        NSGraphicsContext.current?.imageInterpolation = .high
-        image?.draw(in: artworkRect(in: bounds, artwork: owner?.drawnArtwork ?? .standing), from: .zero, operation: .sourceOver, fraction: 1,
-                    respectFlipped: false, hints: nil)
-        companion?.draw(in: artworkRect(in: bounds, artwork: owner?.drawnArtwork ?? .standing), from: .zero, operation: .sourceOver,
-                        fraction: companionAlpha, respectFlipped: false, hints: nil)
-        overlay?.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: false, hints: nil)
+        let rect = artworkRect(in: bounds, artwork: owner?.drawnArtwork ?? .standing)
+        let layers: [(NSImage?, NSRect, CGFloat)] = [(image, rect, 1), (companion, rect, companionAlpha), (overlay, bounds, 1)]
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        let device = context.userSpaceToDeviceSpaceTransform
+        let pixels = CGSize(width: (bounds.width * hypot(device.a, device.b)).rounded(),
+                            height: (bounds.height * hypot(device.c, device.d)).rounded())
+        let space = context.colorSpace ?? window?.colorSpace?.cgColorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!
+        for case let (drawing?, place, alpha) in layers {
+            if let scaled = frames.image(drawing, in: place, bounds: bounds, pixels: pixels, space: space) {
+                context.saveGState(); context.setAlpha(alpha); context.interpolationQuality = .none
+                context.draw(scaled, in: bounds); context.restoreGState()
+            } else {
+                NSGraphicsContext.current?.imageInterpolation = .high
+                drawing.draw(in: place, from: .zero, operation: .sourceOver, fraction: alpha, respectFlipped: false, hints: nil)
+            }
+        }
         // Her words are drawn by SpeechBalloonController in its own window beside her head.
     }
     override func mouseDown(with event: NSEvent) {
@@ -942,7 +989,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         if let frame = guestFrame, let scene = guest, GuestVisit.isWholeScene(frame) { view.image = scene; guest = nil }
         view.companionAlpha = orbs != nil ? CGFloat(output.orbAlpha) : 1; view.companion = orbs ?? guest
         let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : (displayedArtwork == .breakDango ? "收工吃花见团子" : (displayedArtwork == .breakIce ? "收工吃刨冰" : (displayedArtwork == .breakPotato ? "收工吃烤红薯" : (displayedArtwork == .breakSake ? "收工晚酌" : (displayedArtwork == .omikuji ? "摇签" : (displayedArtwork == .rebattle ? "抽出符札再战" : (displayedArtwork == .workInterlude ? "干活间隙" : "吃饭坐姿")))))))))))))))))))))))
-        view.setAccessibilityLabel("灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单")
+        let label = "灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单"
+        if view.accessibilityLabel() != label { view.setAccessibilityLabel(label) }
         if playing && !output.wantsAnimation && bridgeStarted == nil {
             playing = false; timer?.invalidate(); timer = nil
         }
