@@ -1,5 +1,13 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 10:41 阴阳玉：用户确认（没有新的安装）
+
+- 做阴阳玉的对话里挂着的「阴阳玉这版（1.39）可以安装吗？」，用户回复「可以，安装」。玉夜里已装（1.39，现为 1.46 / build 48），这次没有安装任何东西；账本 `REIMU-YINYANG-ORBS-001` 视觉改为 approved。
+- **下一次构建时要做**：`build/reimu-work-orbs-v1/export_package.py` 的 `APPROVAL_MOTION` / `STATUS` 改成用户确认的说法，重新导出 `yinyang_orbs-v1`，`build.py` 的 `--orbs` 改钉新哈希（现在是 `e474c912…`）。这次没做，因为另一个对话正在做魔理沙第二版，不想同时动构建。
+- 真实应用：10:39 两次在 4 项档掷点（0.765、0.503），都没中；玉还没上过屏。
+- 记录在 `docs/decisions/2026-11-12-reimu-yinyang-orbs.md` 末尾「用户确认」。
+
+
 ## 2026-11-12 1.46 / build 48：阴阳玉开关（夜里由我决定安装）
 
 - 「行为」加「活多时身边浮出阴阳玉」（偏好 `noOrbs`，默认开）。原生自检 67 项。回退包 `build/reimu-1.46-install-20261112/rollback-1.45-build47.zip`。

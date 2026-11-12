@@ -2470,11 +2470,11 @@
           "note": "Harness 0.8.0 validation and pixel gates (no orb pixel overlaps any frame of either work table), 452 behavior checks, 63 native checks including a real 160 px drawing of the view, 24 package and status tests, 14 observer tests, the repository gate and strict signatures passed on the installed 1.39/build 41 bundle."
         },
         "visual": {
-          "status": "in_review",
+          "status": "approved",
           "evidence": [
             "docs/decisions/2026-11-12-reimu-yinyang-orbs.md"
           ],
-          "note": "Review images were sent to the maintainer, who went to sleep before answering and left install and publication to the designer for the night. The designer looked at them and installed; the maintainer's own verdict is still owed."
+          "note": "The maintainer answered the pending question about this version (\"\u9634\u9633\u7389\u8fd9\u7248\uff081.39\uff09\u53ef\u4ee5\u5b89\u88c5\u5417\uff1f\") with \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" at 10:41 on 2026-11-12, after the review images (two composited GIFs and the host's own 160 px drawing) and the morning summary. The orbs had already been installed overnight on the designer's call; the answer is taken as the maintainer's approval of the look. Nobody has yet watched them turn on the real screen."
         },
         "consumer": {
           "status": "in_progress",
@@ -2482,7 +2482,7 @@
             "docs/decisions/2026-11-12-reimu-yinyang-orbs.md",
             "https://github.com/lyw-ops/gensokyo-codex-pets/commit/3a602ec61040ecef238a5d18f821690b0fd90bdd"
           ],
-          "note": "Installed as 1.39/build 41 at 04:17 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: the orbs on screen, which needs four or more observed tasks."
+          "note": "Installed as 1.39/build 41 at 04:17 on 2026-11-12 (now running inside 1.46/build 48); every asset reason is none and the launch is logged. The roll is seen in the real app: twice at four tasks on 2026-11-12 10:39 (0.765 and 0.503 against 0.5), both missed. Still to be seen: the orbs actually out on screen."
         },
         "publication": {
           "status": "published",

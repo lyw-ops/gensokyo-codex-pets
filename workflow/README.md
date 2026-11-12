@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **30 complete** · **4 consumer integration** · **2 implementation** · **8 visual review**
+**2 blocked** · **30 complete** · **5 consumer integration** · **2 implementation** · **7 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -73,7 +73,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-WAITING-SLOUCH-001`](STATUS.md#reimu-waiting-slouch-001) | **visual review** | visual review |
 | [`REIMU-WORK-START-VARIETY-001`](STATUS.md#reimu-work-start-variety-001) | **visual review** | visual review |
 | [`REIMU-WORK-TRANSITIONS-001`](STATUS.md#reimu-work-transitions-001) | **implementation** | implementation |
-| [`REIMU-YINYANG-ORBS-001`](STATUS.md#reimu-yinyang-orbs-001) | **visual review** | visual review |
+| [`REIMU-YINYANG-ORBS-001`](STATUS.md#reimu-yinyang-orbs-001) | **consumer integration** | consumer integration |
 <!-- END GENERATED TASKS -->
 
 ## Dependency view
@@ -129,7 +129,7 @@ flowchart LR
     N_REIMU_WAITING_SLOUCH_001["◐ REIMU-WAITING-SLOUCH-001<br/>Slouch at the low table while the observed work waits for input<br/>stage: visual review"]
     N_REIMU_WORK_START_VARIETY_001["◐ REIMU-WORK-START-VARIETY-001<br/>More ways to say the most frequent remarks, and a night set for work that starts in the small hours<br/>stage: visual review"]
     N_REIMU_WORK_TRANSITIONS_001["◐ REIMU-WORK-TRANSITIONS-001<br/>Author transitions around native workload eating<br/>stage: implementation"]
-    N_REIMU_YINYANG_ORBS_001["◐ REIMU-YINYANG-ORBS-001<br/>Yin-yang orbs floating beside her while four or more tasks run<br/>stage: visual review"]
+    N_REIMU_YINYANG_ORBS_001["◐ REIMU-YINYANG-ORBS-001<br/>Yin-yang orbs floating beside her while four or more tasks run<br/>stage: consumer integration"]
     N_REIMU_GUEST_MARISA_001 --> N_REIMU_CHANCE_TABLE_001
     N_REIMU_SCENE_REACTIONS_001 --> N_REIMU_DIALOGUE_ACTIONS_001
     N_REIMU_TIER_FACE_LOOPS_RUNTIME_001 --> N_REIMU_EATING_KEYFRAMES_INTAKE_001
