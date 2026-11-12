@@ -518,7 +518,7 @@ let failedRest=PetBehavior(now:0); failedRest.setBase("failed",now:0);failedRest
 check("slouch respects failure priority") { failedRest.presentation(now:2).node == "failed" }
 let draggedRest=PetBehavior(now:0);draggedRest.previewSlouch(now:1);draggedRest.beginDrag(now:2)
 check("drag interrupts slouch") { draggedRest.presentation(now:2).node == "drag_float" }
-check("slouch does not change approved autonomous weights") { PoolEntry.production.prefix(3).map(\.action) == [.idleMeal,.idleMeal,.tableSlouch] && PoolEntry.production.count == 4 && PoolEntry.production[3].action == .sweep && abs(PoolEntry.production.filter{$0.action == .idleMeal}.reduce(0){$0+$1.weight}-0.25)<0.0000001 }
+check("slouch does not change approved autonomous weights") { PoolEntry.production.prefix(4).map(\.action) == [.idleMeal,.idleMeal,.idleMeal,.tableSlouch] && PoolEntry.production.count == 5 && PoolEntry.production[4].action == .sweep && PoolEntry.production[3].weight == 0.05 && abs(PoolEntry.production.filter{$0.action == .idleMeal}.reduce(0){$0+$1.weight}-0.25)<0.0000001 }
 print("Slouch integration checks passed; total \(checks.count)")
 
 func autoRest() -> PetBehavior {
@@ -550,7 +550,7 @@ let pausedRest=autoRest(); _=pausedRest.presentation(now:180); pausedRest.cancel
 check("pause discards automatic slouch") { pausedRest.presentation(now:10000,motionAllowed:false).artwork == .standing && pausedRest.action == nil }
 let interacted=autoRest(); interacted.click(now:170); _=interacted.presentation(now:171)
 check("interaction resets slouch quiet period") { interacted.presentation(now:340).artwork == .standing }
-check("meals and slouch keep thirty percent of the draw; the sweep adds six when its drawings exist") { abs(PoolEntry.production.prefix(3).reduce(0){$0+$1.weight}-0.30)<0.0000001 && abs(PoolEntry.production[3].weight-0.06)<0.0000001 }
+check("meals and slouch keep thirty percent of the draw; the sweep adds six when its drawings exist") { abs(PoolEntry.production.prefix(4).reduce(0){$0+$1.weight}-0.30)<0.0000001 && abs(PoolEntry.production[4].weight-0.06)<0.0000001 }
 let sleepy=PetBehavior(now:0); sleepy.setBase("idle",now:0); sleepy.previewSleep(now:1)
 check("sleep preview holds selected still") { sleepy.presentation(now:20).artwork == .sleeping && sleepy.presentation(now:20).frame == 0 }
 check("reduced sleep preview holds the same drawing") { sleepy.presentation(now:21,motionAllowed:false).artwork == .sleeping }
@@ -617,9 +617,30 @@ check("task_2 answers with its own line") {
     let m=eatingAt(2); m.click(now:1); return m.presentation(now:1.1,availableWorkTiers:all).caption == "嗯？等我咽下去"
 }
 let riceAngry=eatingAt(3); for t in [1.0,1.1,1.2,1.3] { riceAngry.click(now:t) }
-check("four clicks while eating keep the eating complaint and the authored frown") {
+check("four clicks while eating keep her bowl on screen and say the eating complaint, without the onigiri frown") {
     let p=riceAngry.presentation(now:1.4,availableWorkTiers:all)
-    return p.node == "react_annoyed" && p.usesAnnoyedArt && p.caption == "先让我吃完！"
+    return p.node == "react_annoyed" && !p.usesAnnoyedArt && p.artwork == .workEatingTier3 && p.caption == "先让我吃完！" && p.balloon == .shout
+}
+check("four clicks over the tea keep the cup in her hands") {
+    let m=PetBehavior(now:0); m.setBase("idle",now:0); m.setWorkStatus("working",activeTaskCount:2,now:10); m.setBase("round_ended",now:100)
+    _ = m.presentation(now:100.5,teaAllowed:true); for t in [101.0,101.1,101.2,101.3] { m.click(now:t) }
+    let p=m.presentation(now:101.4,teaAllowed:true); return p.node == "react_annoyed" && !p.usesAnnoyedArt && p.artwork == .teaBreak
+}
+// The onigiri frown now ends an idle meal now and then, as part of her idle activities.
+check("a third of the plain meals end in the frown; the chewing pause, the slouch and the sweep keep their draws") {
+    let pool = PoolEntry.production
+    return pool.count == 5 && pool[0].then == nil && abs(pool[0].weight - 0.10) < 0.000001
+        && pool[1].action == .idleMeal && pool[1].then == .mealFrown && abs(pool[1].weight - 0.05) < 0.000001
+        && pool[2].then == .pauseChew && pool[3].action == .tableSlouch && pool[4].action == .sweep
+}
+check("an idle meal can end in the onigiri frown with her own words, then she stands again") {
+    let m=PetBehavior(now:0, randomUnit:{ 0.12 }); m.setBase("idle",now:0); _ = m.presentation(now:0.1)
+    var t = 0.1; var meal: PetPresentation? = nil
+    while t < 400, meal == nil { t += 1; let p = m.presentation(now:t); if p.node == "idle_meal" { meal = p } }
+    guard meal != nil else { return false }
+    let frown = m.presentation(now:t + 8.1), after = m.presentation(now:t + 10.6)
+    return frown.node == "idle_meal_frown" && frown.usesAnnoyedArt && frown.artwork == .eating && PetLines.mealFrown.contains(frown.caption)
+        && m.presentation(now:t + 8.1, motionAllowed:false).usesAnnoyedArt == false && after.node == "idle_relaxed"
 }
 let idleAngry=PetBehavior(now:0); idleAngry.setBase("idle",now:0); for t in [1.0,1.1,1.2,1.3] { idleAngry.click(now:t) }
 check("four clicks while standing never claim she was eating") {

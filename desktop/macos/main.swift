@@ -2171,7 +2171,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
             try require(PetBehavior.autonomousEpisodeNodes == [PetAction.idleMeal.rawValue,
                                                                PetAction.pauseChew.rawValue, PetAction.tableSlouch.rawValue,
-                                                               PetAction.sweep.rawValue],
+                                                               PetAction.sweep.rawValue, PetAction.mealFrown.rawValue],
                         "挂机动作集合与动作池不一致")
             behaviorNode = "idle_relaxed"
             _=summaryModel

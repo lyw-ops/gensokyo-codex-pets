@@ -72,6 +72,8 @@ enum PetAction: String, CaseIterable {
     case yawn = "react_yawn"
     case feed = "eat_onigiri", idleMeal = "idle_meal", landing = "drag_land"
     case pauseChew = "pause_chew"
+    /// Idle, at the end of a meal: the onigiri frown, as if she caught you eyeing her food.
+    case mealFrown = "idle_meal_frown"
     case tableSlouch = "idle_table_slouch"
     case sleepPreview = "sleep_table_preview"
     case sleepChainPreview = "sleep_chain_preview"
@@ -207,6 +209,10 @@ enum PetAction: String, CaseIterable {
                                globalRest: 180, frames: .table([4, 4, 5, 5, 6, 6, 7, 7,
                                                27, 27, 27, 27, 27, 27,
                                                31, 31, 0, 0, 0, 0], fps: 10)),
+        // The approved onigiri frown, held after an idle meal. It used to answer the fourth click at the work
+        // table, where it cut away from her bowl; it belongs with the onigiri, so it lives here now.
+        .mealFrown: ActionSpec(duration: 2.4, priority: 28, artwork: .eating, cooldown: 180,
+                               globalRest: 180, usesReactionArt: true, frames: .still(0)),
     ]
 }
 
@@ -422,6 +428,8 @@ enum PetLines {
     /// where she really was eating.
     static let annoyed: [PetScene: [String]] = [.idle: ["啧，再闹就退治你", "再闹就梦想封印"]]
     static let annoyedEating = ["先让我吃完！", "吃饭都不安生"]
+    /// The onigiri frown at the end of an idle meal: nobody clicked, she just caught someone looking.
+    static let mealFrown = ["看什么看，没你的", "饭团里没梅干？", "别盯着我吃饭"]
     /// The execution: her last warning while the gohei comes up, the spell's name, and the verdict afterwards.
     static let executionDraw = ["事不过三", "你自找的", "说了别闹"]
     static let executionSpell = "灵符！梦想封印！"
@@ -584,7 +592,7 @@ enum PetLines {
         lines += annoyedEating + drag + landing + feed + yawn + stretch + sleepyStandUp
         lines += roundEndedSeasonal.values.joined()
         lines += stretchSeasonal.values
-        lines += executionDraw + [executionSpell] + executionDone
+        lines += executionDraw + [executionSpell] + executionDone + mealFrown
         lines += [fortuneShake, fortuneSelf] + rebattle + rebattleSerious + flight + guest + guestAsks + guestPours + guestThanks + guestBye
         lines += PetAction.interludes.flatMap { interlude[$0]! } + [dozing]
         lines += fortune.values.joined()
@@ -660,7 +668,9 @@ struct PoolEntry {
     /// a meal that trails off into a chewing pause adds a beat without making Reimu eat more
     /// often, and costs no extra random draw.
     static let production: [PoolEntry] = [
-        PoolEntry(action: .idleMeal, weight: 0.15),
+        PoolEntry(action: .idleMeal, weight: 0.10),
+        // A third of the plain meals end in the onigiri frown (2026-11-12); the meals' 25% total is unchanged.
+        PoolEntry(action: .idleMeal, weight: 0.05, then: .mealFrown),
         PoolEntry(action: .idleMeal, weight: 0.10, then: .pauseChew),
         PoolEntry(action: .tableSlouch, weight: 0.05, minimumQuiet: 180),
         // Appended last, so the meals and the slouch keep exactly the draws they had.
@@ -850,7 +860,7 @@ final class PetBehavior {
     /// Since when nobody has clicked, fed or carried her and the observed state has not changed.
     private var undisturbedSince: Double
     /// Actions she starts on her own; finishing one is not a disturbance.
-    static let selfStarted: Set<PetAction> = [.idleMeal, .pauseChew, .tableSlouch, .sweep, .stretch, .delight, .sleepyYawn, .selfOmikuji,
+    static let selfStarted: Set<PetAction> = [.idleMeal, .pauseChew, .mealFrown, .tableSlouch, .sweep, .stretch, .delight, .sleepyYawn, .selfOmikuji,
                                               .workTalisman, .workCoins, .workDoze]
     private(set) var autonomousEpisodeActive = false
     private let randomUnit: () -> Double
@@ -1036,7 +1046,11 @@ final class PetBehavior {
         autonomousEpisodeActive = false
         pendingChain = nil
         // A continuation starts from here, so the episode never flashes back to standing.
-        if let successor, start(successor, now: now) { autonomousEpisodeActive = true; return }
+        if let successor, start(successor, now: now) {
+            autonomousEpisodeActive = true
+            if successor == .mealFrown { reactionLine = PetLines.mealFrown[nextTurn("meal_frown") % PetLines.mealFrown.count] }
+            return
+        }
         resetQuiet(now: now, disturbed: !ranItsCourse)
         baseStarted = now // Direct return begins on the approved open-eye standing pose.
         trace("quiet_reset", ["reason": reason, "meal_eta": PetBehavior.seconds(mealEta(now: now))])
@@ -1458,7 +1472,7 @@ final class PetBehavior {
     /// The scene on screen right now, before any reaction replaces it.
     private func currentScene() -> PetScene {
         if let current = action {
-            if [.feed, .idleMeal, .pauseChew].contains(current) { return .meal }
+            if [.feed, .idleMeal, .pauseChew, .mealFrown].contains(current) { return .meal }
             if current == .tableSlouch { return .slouch }
         }
         if base == "working" {
@@ -1696,9 +1710,9 @@ final class PetBehavior {
                                        caption: text, wantsAnimation: !asleep || (motionAllowed && elapsed < PetAction.sleepSettles + 4.2),
                                        artwork: .sleeping)
             }
-            // A light reaction while she is eating at work keeps the bowl on screen: the words
+            // A reaction while she is eating at work keeps the bowl on screen, the fourth click's complaint included: the words
             // answer the click, and her meal loop simply carries on underneath them.
-            if [.notice, .poke, .stare].contains(current), base == "working", let held = reactionScene.heldArtwork,
+            if [.notice, .poke, .stare, .annoyed].contains(current), base == "working", let held = reactionScene.heldArtwork,
                case .tier(let tier) = reactionScene, tier == displayedFoodTier, availableWorkTiers.contains(tier) {
                 let elapsed = max(0, now - baseStarted)
                 return PetPresentation(node: current.rawValue,
@@ -1706,19 +1720,19 @@ final class PetBehavior {
                                        caption: caption, wantsAnimation: true, artwork: held)
             }
             // Waiting for the user she rests her chin at the table, and answers from there.
-            if [.notice, .poke, .stare].contains(current), reactionScene == .waiting, base == "needs_input", waitSlouchAllowed {
+            if [.notice, .poke, .stare, .annoyed].contains(current), reactionScene == .waiting, base == "needs_input", waitSlouchAllowed {
                 return PetPresentation(node: current.rawValue,
                                        frame: motionAllowed ? Int(max(0, now - baseStarted) * 20) % PetBehavior.waitSlouchFrames : 0,
                                        caption: caption, wantsAnimation: true, artwork: .slouch)
             }
             // In the kotatsu, or over any seasonal snack, she answers without leaving it.
-            if [.notice, .poke, .stare].contains(current), case .seasonal(let kind) = reactionScene, base == "round_ended", teaBreak, activeBreak == kind {
+            if [.notice, .poke, .stare, .annoyed].contains(current), case .seasonal(let kind) = reactionScene, base == "round_ended", teaBreak, activeBreak == kind {
                 return PetPresentation(node: current.rawValue,
                                        frame: motionAllowed ? Int(max(0, now - baseStarted) * 10) % reactionScene.heldFrameCount : 0,
                                        caption: caption, wantsAnimation: true, artwork: kind.artwork)
             }
             // The same holds for her tea: the cup stays in her hands while she answers.
-            if [.notice, .poke, .stare].contains(current), reactionScene == .tea, base == "round_ended", teaBreak, teaAllowed {
+            if [.notice, .poke, .stare, .annoyed].contains(current), reactionScene == .tea, base == "round_ended", teaBreak, teaAllowed {
                 return PetPresentation(node: current.rawValue,
                                        frame: motionAllowed ? Int(max(0, now - baseStarted) * 10) % PetScene.tea.heldFrameCount : 0,
                                        caption: caption, wantsAnimation: true, artwork: .teaBreak)
