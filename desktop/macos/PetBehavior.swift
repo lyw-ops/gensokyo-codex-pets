@@ -457,16 +457,16 @@ enum PetLines {
     /// Marisa dropping in on her tea after work. Reimu's word when the guest who never comes in by the gate sits down,
     /// what Marisa asks for, Reimu pouring anyway, Marisa's verdict, and Reimu's word after she has flown off.
     static let guest = ["魔理沙？又来蹭茶", "走正门啊，魔理沙", "我可没备你的份", "又来借东西了？", "来了就坐会儿"]
-    static let guestAsks = ["也给我来一杯嘛", "我的那杯呢？", "路过，顺便喝茶"]
+    static let guestAsks = ["给我满上！", "我的那杯呢？", "路过，顺便喝茶"]
     static let guestPours = ["就这一杯啊", "真拿你没办法", "喝完记得投赛钱"]
     static let guestThanks = ["嗯～这茶不错", "好喝！谢啦", "还是这里的茶香"]
-    static let guestBye = ["下次带香火钱来", "来去一阵风", "杯子还没洗呢"]
+    static let guestBye = ["下次带赛钱来", "来去一阵风", "杯子还没洗呢"]
     /// The work interludes: what she says over each (the talisman while she writes and holds it up, the coins once she
     /// sees how few there are, the doze once she jolts awake), and the doze itself.
     static let interlude: [PetAction: [String]] = [
-        .workTalisman: ["多写几张备着", "符不够用了", "这张能镇住吧"],
-        .workCoins: ["…才这么点？", "赛钱箱又空了", "就这么几文…"],
-        .workDoze: ["没、没睡！", "我醒着呢！", "刚才谁说话？"]]
+        .workTalisman: ["多写几张备着", "符不够用了", "写符真费事"],
+        .workCoins: ["…才这么点？", "连茶叶都买不起", "就这么几文…"],
+        .workDoze: ["没、没睡！", "我醒着呢！", "嗯？到哪儿了？"]]
     static let dozing = "呼……"
     /// Flying back to her corner on her own, when the menu sends her there.
     static let flight = ["我自己飞过去", "回老地方", "嗖——"]
