@@ -15,6 +15,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-EATING-KEYFRAMES-INTAKE-001` · Author hand and mouth eating keyframes for the work tiers | animation-delivery | **complete** | specification, implementation, technical, visual | `REIMU-TIER-FACE-LOOPS-RUNTIME-001` |
 | `REIMU-EATING-KEYFRAMES-RUNTIME-001` · Play the eating keyframe loops in the native pet (all five work tiers) | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-EATING-KEYFRAMES-INTAKE-001`, `REIMU-TIER-FACE-LOOPS-RUNTIME-001` |
 | `REIMU-EVENING-SAKE-001` · An evening drink of sake as a break after work, and interruptions counted as setbacks for the talismans | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-REBATTLE-FLIGHT-001` |
+| `REIMU-EXECUTION-001` · The Fantasy Seal now and then on the fourth quick click of her standing pose | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-WORK-INTERLUDES-001` |
 | `REIMU-FAILURE-DROOP-001` · Hanging her head and sighing once when the observed work fails | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STANDING-YAWN-001` |
 | `REIMU-GOHEI-FLOAT-SWEEP-001` · Gohei on the fourth standing click, floating while dragged, sweeping; and the Codex review of every line | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-FAILURE-DROOP-001`, `REIMU-NIGHT-SLEEP-001` |
 | `REIMU-GUEST-MARISA-001` · The first guest: Marisa flies past the break after work | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-YINYANG-ORBS-001` |
@@ -154,6 +155,20 @@ Derived stage: **consumer integration**.
 | visual | yes | `approved` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md) | With three review images delivered and told the known limits, the maintainer replied "可以，安装" on 2026-11-12. The images were offline composites. |
 | consumer | yes | `in_progress` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/4fd0277de25d07adff4b8cdf5d419a4c62098fb0) | Installed as 1.38/build 40, identical to the build; every asset reason is none and the launch is logged. Still to be seen: the sake on screen, which can only happen when a round ends after 19:00. |
 | publication | yes | `published` | [2026-11-12-reimu-evening-sake.md](../docs/decisions/2026-11-12-reimu-evening-sake.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/4fd0277de25d07adff4b8cdf5d419a4c62098fb0) | The commit is on origin/main. The maintainer said on 2026-11-12 that commits and pushes after an approved install need no asking. |
+
+<a id="reimu-execution-001"></a>
+## `REIMU-EXECUTION-001` · The Fantasy Seal now and then on the fourth quick click of her standing pose
+
+Derived stage: **consumer integration**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-11-12-reimu-execution.md](../docs/decisions/2026-11-12-reimu-execution.md) | The maintainer asked for an execution animation that sometimes follows repeated clicks once she is annoyed ("多次点击生气的时候我们可以做一个处决动画，偶尔多次点击的时候概率触发"). Trigger, chances, standing-only scope, timeline, lines, shake and switch are written down. |
+| implementation | yes | `ready` | [2026-11-12-reimu-execution.md](../docs/decisions/2026-11-12-reimu-execution.md) | execution-v1, PetAction.execution with its roll, the shake, the menu switch, build.py --execution and test_execution.py are in the working tree, to be published with this record. |
+| technical | yes | `passed` | [2026-11-12-reimu-execution.md](../docs/decisions/2026-11-12-reimu-execution.md) | Harness 0.8.0 validation, the pose gates (frames 0 and 7 the standing still, 1-3 the approved gohei bytes, reduced motion all standing), 486 behavior checks, 71 native checks, 27 package and status tests, the repository gate and strict signatures passed on the 1.51/build 53 bundle. |
+| visual | yes | `approved` | [2026-11-12-reimu-execution.md](../docs/decisions/2026-11-12-reimu-execution.md) | With review GIFs at 320 and 160 px composited offline on the runtime table and a sheet of all seven poses delivered, and the known limits told (orbs small at 160 px, lines not reviewed, offline composites), the maintainer replied "可以，安装" on 2026-11-12. |
+| consumer | yes | `in_progress` | [2026-11-12-reimu-execution.md](../docs/decisions/2026-11-12-reimu-execution.md) | Installed as 1.51/build 53 at 17:42 on 2026-11-12; the launch and the 8-frame table are in the log and the asset report. Not yet seen: an execution log line with chosen true, which needs four quick clicks on her standing pose and a winning roll. |
+| publication | yes | `pending` | [2026-11-12-reimu-execution.md](../docs/decisions/2026-11-12-reimu-execution.md) | To be pushed after the maintainer's "可以，安装" under their standing word that commits and pushes need no asking. |
 
 <a id="reimu-failure-droop-001"></a>
 ## `REIMU-FAILURE-DROOP-001` · Hanging her head and sighing once when the observed work fails

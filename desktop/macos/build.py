@@ -2,6 +2,8 @@
 from pathlib import Path
 import argparse,hashlib,json,plistlib,shutil,subprocess
 from import_standing import verify_package, BASE_SHA
+# The execution-v1 manifest carrying the maintainer's approval (2026-11-12).
+EXECUTION_MANIFEST='fa4632767ba71939a4fdbb81e04ffe7972848e4cc4329dbcfe1e82da4a52be88'
 
 def main():
     p=argparse.ArgumentParser()
@@ -30,6 +32,7 @@ def main():
     p.add_argument('--delight',type=Path,help='Exact 1254px standing delight-v1 pose table shown for a milestone visitor of the day')
     p.add_argument('--omikuji',type=Path,help='Exact 1254px standing omikuji-v1 pose table for the fortune drawn by the first click of the day')
     p.add_argument('--rebattle',type=Path,help='Exact 1254px standing rebattle-v1 pose table shown when work restarts soon after a failure')
+    p.add_argument('--execution',type=Path,help='Exact 1254px standing execution-v1 pose table: the Fantasy Seal now and then on the fourth quick click (needs --gohei)')
     p.add_argument('--float',type=Path,help='Exact 1254px standing float-v1 pose table shown while she is dragged')
     p.add_argument('--sweep',type=Path,help='Exact 1254px standing sweep-v1 pose table for sweeping the grounds')
     p.add_argument('--sit',type=Path,help='Exact 1254px standing sit-v2 pose table shown by the display bridge before and after its smoke')
@@ -247,6 +250,24 @@ def main():
             assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
             assert sha(rebattle/record['file'])==record['sha256']
         assert rbm['frames'][0]['sha256']==BASE_SHA==rbm['frames'][-1]['sha256']
+    if a.execution:
+        assert a.gohei, 'The execution starts with the gohei poses; build it with --gohei'
+        execution=a.execution.resolve()
+        assert execution not in app.parents and app not in execution.parents
+        assert sha(execution/'source.json')==EXECUTION_MANIFEST, 'Unpinned execution manifest'
+        exm=json.loads((execution/'source.json').read_text())
+        assert exm['exact_frame_source_version']==1 and exm['character']=='reimu'
+        assert exm['state_set']=='standing_actions' and exm['state']=='execution'
+        assert exm['canvas']=={'width':1254,'height':1254}
+        assert exm['playback']=={'fps':10,'frame_count':8,'loop':True}
+        assert exm['base']=={'file':'base.png','sha256':BASE_SHA} and sha(execution/'base.png')==BASE_SHA, 'The execution must start from the approved standing still'
+        assert len(exm['frames'])==8
+        for i,record in enumerate(exm['frames']):
+            assert record['file']==f'frames/frame_{i:03d}.png' and record['duration_ms']==100
+            assert sha(execution/record['file'])==record['sha256']
+        assert exm['frames'][0]['sha256']==BASE_SHA==exm['frames'][-1]['sha256']
+        gohei_frames=json.loads((a.gohei.resolve()/'source.json').read_text())['frames']
+        assert [f['sha256'] for f in exm['frames'][1:4]]==[f['sha256'] for f in gohei_frames[1:4]], 'Execution poses 1-3 must be the approved gohei poses'
     if a.float:
         float=a.float.resolve()
         assert float not in app.parents and app not in float.parents
@@ -476,7 +497,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.50','52') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.51','53') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -517,6 +538,9 @@ def main():
     if a.gohei:
         shutil.copytree(a.gohei,resources/'Gohei',copy_function=shutil.copyfile)
         info.update(PetGoheiBaseSHA256=sha(resources/'Gohei/base.png'),PetGoheiManifestSHA256=sha(resources/'Gohei/source.json'))
+    if a.execution:
+        shutil.copytree(a.execution,resources/'Execution',copy_function=shutil.copyfile)
+        info.update(PetExecutionBaseSHA256=sha(resources/'Execution/base.png'),PetExecutionManifestSHA256=sha(resources/'Execution/source.json'))
     if a.rebattle:
         shutil.copytree(a.rebattle,resources/'Rebattle',copy_function=shutil.copyfile)
         info.update(PetRebattleBaseSHA256=sha(resources/'Rebattle/base.png'),PetRebattleManifestSHA256=sha(resources/'Rebattle/source.json'))

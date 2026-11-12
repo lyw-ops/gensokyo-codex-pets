@@ -354,6 +354,13 @@ struct ClipSpec {
                  baseKey:"PetRebattleBaseSHA256",manifestKey:"PetRebattleManifestSHA256",
                  placement:.full,supportEdge:1230.0/1254.0,
                  frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
+    ]) + (Bundle.main.object(forInfoDictionaryKey:"PetExecutionManifestSHA256") == nil ? [] : [
+        // The Fantasy Seal after one poke too many: 0 standing, 1–3 the approved gohei poses, 4 the spell, 5 the burst, 6 job done, 7 standing.
+        ClipSpec(artwork:.execution,directory:"Execution",option:"--execution-root",
+                 side:1254,frameCount:8,fps:10,stateSet:"standing_actions",state:"execution",
+                 baseKey:"PetExecutionBaseSHA256",manifestKey:"PetExecutionManifestSHA256",
+                 placement:.full,supportEdge:1230.0/1254.0,
+                 frameFile:{ index in String(format:"frames/frame_%03d.png",index) })
     ]) + (Bundle.main.object(forInfoDictionaryKey:"PetFloatManifestSHA256") == nil ? [] : [
         // The same kind of pose table for being carried: 0 standing, 1 and 2 floating with the cloth fluttering, 3 standing.
         ClipSpec(artwork:.float,directory:"Float",option:"--float-root",
@@ -556,6 +563,8 @@ final class PetView: NSView {
     /// What floats beside her (the yin-yang orbs), drawn in the same rectangle as her own drawing.
     var companion: NSImage? { didSet { if companion !== oldValue { needsDisplay = true } } }
     var companionAlpha: CGFloat = 1 { didSet { if companionAlpha != oldValue && companion != nil { needsDisplay = true } } }
+    /// Points the whole drawing is pushed sideways this tick (the Fantasy Seal's burst).
+    var shake: CGFloat = 0 { didSet { if shake != oldValue { needsDisplay = true } } }
     var dragging = false, pointerHeld = false
     var pointerStart = NSPoint.zero, windowStart = NSPoint.zero
     override var isOpaque: Bool { false }
@@ -568,6 +577,8 @@ final class PetView: NSView {
         let pixels = CGSize(width: (bounds.width * hypot(device.a, device.b)).rounded(),
                             height: (bounds.height * hypot(device.c, device.d)).rounded())
         let space = context.colorSpace ?? window?.colorSpace?.cgColorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!
+        context.saveGState(); defer { context.restoreGState() }
+        if shake != 0 { context.translateBy(x: shake, y: 0) }
         for case let (drawing?, place, alpha) in layers {
             if let scaled = frames.image(drawing, in: place, bounds: bounds, pixels: pixels, space: space) {
                 context.saveGState(); context.setAlpha(alpha); context.interpolationQuality = .none
@@ -685,6 +696,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var omikujiAvailable: Bool { clips.contains(.omikuji) && clips.isVerified(.omikuji) }
     /// Without the talisman drawings work restarting after a failure starts like any other.
     var rebattleAvailable: Bool { clips.contains(.rebattle) && clips.isVerified(.rebattle) }
+    /// Without the execution drawings, or with its switch off, the fourth quick click always ends with the gohei.
+    var executionAvailable: Bool { clips.contains(.execution) && clips.isVerified(.execution) && goheiAvailable }
+    var executionEnabled: Bool { !preferences.bool(forKey: "noExecution") }
+    var executionAllowed: Bool { executionAvailable && executionEnabled }
     /// Without the orb drawings nothing floats beside her however busy the work gets.
     var orbsAvailable: Bool { clips.contains(.orbs) && clips.isVerified(.orbs) }
     /// The menu switch for the orbs; on by default.
@@ -940,7 +955,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         return selected.images[min(output.frame,selected.images.count-1)]
     }
     func drawCurrent() {
-        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed,interludeAllowed:interludeAllowed)
+        let output = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed,interludeAllowed:interludeAllowed,executionAllowed:executionAllowed)
         behaviorNode = output.node
         // Marisa's line is shown only while she is really drawn: the guest overlay needs its drawings and no bridge.
         let guestSpeaks = output.caption.isEmpty && output.guestLine != nil && guestAvailable
@@ -980,6 +995,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             } else { bridgeStarted = nil; bridgeFrom = nil }
         }
         view.image = shown; view.overlay = puff
+        view.shake = bridgeStarted == nil ? CGFloat(output.shake) : 0
         // The orbs belong to the busy table itself: not over a bridge's outgoing pose, and not without their drawings.
         let orbs = (bridgeStarted == nil && orbsAllowed && shown === current) ? output.orbFrame.map { clips[.orbs].images[min($0,clips[.orbs].images.count-1)] } : nil
         // Marisa flies past the break the same way, over the table scene only.
@@ -988,7 +1004,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         // While she sits at the table the frame is the whole scene: it takes the tea's place instead of lying over it.
         if let frame = guestFrame, let scene = guest, GuestVisit.isWholeScene(frame) { view.image = scene; guest = nil }
         view.companionAlpha = orbs != nil ? CGFloat(output.orbAlpha) : 1; view.companion = orbs ?? guest
-        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : (displayedArtwork == .breakDango ? "收工吃花见团子" : (displayedArtwork == .breakIce ? "收工吃刨冰" : (displayedArtwork == .breakPotato ? "收工吃烤红薯" : (displayedArtwork == .breakSake ? "收工晚酌" : (displayedArtwork == .omikuji ? "摇签" : (displayedArtwork == .rebattle ? "抽出符札再战" : (displayedArtwork == .workInterlude ? "干活间隙" : "吃饭坐姿")))))))))))))))))))))))
+        let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : (displayedArtwork == .breakDango ? "收工吃花见团子" : (displayedArtwork == .breakIce ? "收工吃刨冰" : (displayedArtwork == .breakPotato ? "收工吃烤红薯" : (displayedArtwork == .breakSake ? "收工晚酌" : (displayedArtwork == .omikuji ? "摇签" : (displayedArtwork == .rebattle ? "抽出符札再战" : (displayedArtwork == .workInterlude ? "干活间隙" : (displayedArtwork == .execution ? "梦想封印" : "吃饭坐姿"))))))))))))))))))))))))
         let label = "灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单"
         if view.accessibilityLabel() != label { view.setAccessibilityLabel(label) }
         if playing && !output.wantsAnimation && bridgeStarted == nil {
@@ -1018,7 +1034,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func syncPlayback() {
         playing = false; timer?.invalidate(); timer = nil
-        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed,interludeAllowed:interludeAllowed).wantsAnimation
+        let wants = behavior.presentation(now:now,motionAllowed:!paused && !reduced && !suspended, mealsAllowed:clips.verified && !view.pointerHeld && !contextMenuOpen, slouchAllowed:ClipSpec.registry.contains(where:{$0.artwork == .slouch}) && clips[.slouch].fallback == nil, availableWorkTiers:availableWorkTiers, teaAllowed:teaAvailable, yawnAllowed:yawnAvailable, waitSlouchAllowed:slouchAvailable, droopAllowed:droopAvailable, nightSleepAllowed:nightSleepAllowed, goheiAllowed:goheiAvailable, floatAllowed:floatAvailable, sweepAllowed:sweepAvailable, stretchAllowed:stretchAvailable, delightAllowed:delightAvailable, seasonalAllowed:seasonalAvailable, omikujiAllowed:omikujiAvailable, rebattleAllowed:rebattleAvailable,orbsAllowed:orbsAllowed,guestAllowed:guestAllowed,interludeAllowed:interludeAllowed,executionAllowed:executionAllowed).wantsAnimation
         if !paused && !reduced && !suspended && clips.animated && wants {
             playing = true
             timer = Timer(timeInterval:0.05,repeats:true) { [weak self] _ in self?.drawCurrent() }
@@ -1130,7 +1146,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         for (artwork, text) in [(PetArtwork.gohei, "御币不可用，第四下点击用原来的生气图"), (.float, "飘浮不可用，拖动时保持站姿"),
                                 (.sweep, "扫地不可用，早晨问候和待机都不扫地"), (.sit, "坐下和站起不可用，换姿势只冒烟"),
                                 (.stretch, "伸懒腰不可用，收工后直接站着"), (.delight, "喜色不可用，参拜客多了也只伸懒腰"),
-                                (.omikuji, "御神签不可用，每天第一下点击不抽签"), (.rebattle, "符札不可用，失败后重来时直接坐下")] {
+                                (.omikuji, "御神签不可用，每天第一下点击不抽签"), (.rebattle, "符札不可用，失败后重来时直接坐下"),
+                                (.execution, "梦想封印不可用，连点只举御币")] {
             if clips.contains(artwork), let reason = clips[artwork].fallback {
                 let warning = item(text,nil); warning.toolTip = reason; warning.isEnabled = false; warnings.append(warning)
             }
@@ -1185,6 +1202,12 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             interludes.isEnabled = interludeAvailable
             interludes.toolTip = clips[.workInterlude].fallback ?? "1到3项任务时，干了一分半钟后每分钟三成机会放下饭碗做点别的，六秒；夜里多半是打瞌睡；两次之间至少四分钟"
             habits.addItem(interludes)
+        }
+        if clips.contains(.execution) {
+            let execution = item("被戳烦了偶尔梦想封印", #selector(toggleExecution)); execution.state = executionEnabled && executionAvailable ? .on : .off
+            execution.isEnabled = executionAvailable
+            execution.toolTip = clips[.execution].fallback ?? "站着时连点四下，四分之一的机会不只举御币，而是放一发梦想封印；三分钟内又被惹恼，六成机会"
+            habits.addItem(execution)
         }
         if clips.contains(.guestMarisa) {
             let guests = item("收工时偶尔有人来串门", #selector(toggleGuests)); guests.state = guestEnabled && guestAvailable ? .on : .off
@@ -1255,6 +1278,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     @objc func toggleInterludes() {
         preferences.set(interludeEnabled, forKey: "noInterludes")
         log("gate",["gate":"interludes","value":interludeEnabled ? "true" : "false"])
+        syncPlayback()
+    }
+    @objc func toggleExecution() {
+        preferences.set(executionEnabled, forKey: "noExecution")
+        log("gate",["gate":"execution","value":executionEnabled ? "true" : "false"])
         syncPlayback()
     }
     @objc func toggleGuests() {
@@ -1643,9 +1671,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 try require(artworkRect(in:box,artwork:.droop) == artworkRect(in:box,artwork:.standing), "垂头与站姿的位置不一致")
                 checks.append("failure droop native identity, pose selection, reduced motion, return and the standing placement")
             }
-            for (artwork, label) in [(PetArtwork.gohei, "御币"), (.float, "飘浮"), (.sweep, "扫地"), (.sit, "坐下"), (.stretch, "伸懒腰"), (.delight, "喜色"), (.omikuji, "御神签"), (.rebattle, "符札")] where clips.contains(artwork) {
+            for (artwork, label) in [(PetArtwork.gohei, "御币"), (.float, "飘浮"), (.sweep, "扫地"), (.sit, "坐下"), (.stretch, "伸懒腰"), (.delight, "喜色"), (.omikuji, "御神签"), (.rebattle, "符札"), (.execution, "梦想封印")] where clips.contains(artwork) {
                 let table = clips[artwork], box = NSRect(x:0,y:0,width:160,height:160)
-                try require(table.fallback == nil && table.images.count == (artwork == .gohei || artwork == .sit || artwork == .stretch || artwork == .delight || artwork == .omikuji || artwork == .rebattle ? 5 : 4) && table.images.first === table.images.last
+                try require(table.fallback == nil && table.images.count == (artwork == .gohei || artwork == .sit || artwork == .stretch || artwork == .delight || artwork == .omikuji || artwork == .rebattle ? 5 : (artwork == .execution ? 8 : 4)) && table.images.first === table.images.last
                             && table.images[1] !== table.images[0] && table.images[2] !== table.images[1], label + "资源无效")
                 try require(artworkRect(in:box,artwork:artwork) == artworkRect(in:box,artwork:.standing), label + "与站姿的位置不一致")
             }
@@ -1722,6 +1750,37 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 try require(image(for:cross.presentation(now:1.8,motionAllowed:false,goheiAllowed:true)) === standing.images[0], "减弱动态下御币仍在动")
                 checks.append("gohei native identity, fourth-click selection, reduced motion and the standing placement")
             }
+            if clips.contains(.execution) {
+                let caster = PetBehavior(now:0, executionUnit: { 0 }); caster.setBase("idle",now:0)
+                _ = caster.presentation(now:0.1,goheiAllowed:true,executionAllowed:true)
+                for t in [1.0,1.1,1.2,1.3] { caster.click(now:t) }
+                let table = clips[.execution], gohei = clips[.gohei]
+                func at(_ t: Double, motion: Bool = true) -> PetPresentation { caster.presentation(now:t,motionAllowed:motion,goheiAllowed:true,executionAllowed:true) }
+                let spell = at(2.8), burst = at(3.35), done = at(4.3)
+                try require(spell.node == "react_execution" && image(for:spell) === table.images[4] && image(for:burst) === table.images[5]
+                            && image(for:done) === table.images[6] && burst.shake != 0, "第四下点击掷中后没有放梦想封印")
+                try require(image(for:at(2.8,motion:false)) === standing.images[0], "减弱动态下梦想封印仍在动")
+                // Poses 1–3 are the approved gohei drawings, pixel for pixel.
+                for i in 1...3 {
+                    try require(table.images[i].tiffRepresentation == gohei.images[i].tiffRepresentation, "梦想封印第\(i)格不是批准的御币图")
+                }
+                // Drawn for real at 160 px: the burst shakes the picture sideways and nothing else.
+                let sample = PetView(frame:NSRect(x:0,y:0,width:160,height:160)); sample.owner = self
+                let keptArtwork = drawnArtwork; drawnArtwork = .execution; defer { drawnArtwork = keptArtwork }
+                sample.image = table.images[5]
+                func render() -> NSBitmapImageRep { let b = sample.bitmapImageRepForCachingDisplay(in:sample.bounds)!; sample.cacheDisplay(in:sample.bounds,to:b); return b }
+                let still = render(); sample.shake = 3; let shaken = render(); sample.shake = 0
+                let scale = CGFloat(still.pixelsWide) / 160, dx = Int(3 * scale)
+                var same = 0, total = 0
+                for y in stride(from:0, to:still.pixelsHigh, by:3) { for x in stride(from:0, to:still.pixelsWide - dx, by:3) {
+                    total += 1; if still.colorAt(x:x,y:y) == shaken.colorAt(x:x + dx,y:y) { same += 1 }
+                } }
+                try require(Double(same) / Double(total) > 0.99, "梦想封印的震动不是整幅平移")
+                if let reportPath = option("--qa-report") {
+                    try? still.representation(using:.png,properties:[:])?.write(to:URL(fileURLWithPath:reportPath).deletingLastPathComponent().appendingPathComponent("native-execution-burst-160.png"))
+                }
+                checks.append("execution native identity: the fourth click's roll casts the seal, poses 1-3 are the gohei's, reduced motion, and the burst shake is a whole-picture shift")
+            }
             if clips.contains(.float) {
                 let carried = PetBehavior(now:0); carried.setBase("idle",now:0); carried.beginDrag(now:1)
                 try require(image(for:carried.presentation(now:1.1,floatAllowed:true)) === clips[.float].images[1]
@@ -1786,6 +1845,12 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 toggleGuests(); try require(guestEnabled && guestAllowed, "来客开关打不开")
                 checks.append("the guest switch under 行为 is on by default and really turns Marisa's visits off and on")
             } else if guestAvailable { throw NSError(domain:"ReimuPet",code:1,userInfo:[NSLocalizedDescriptionKey:"行为菜单里没有来客开关"]) }
+            if executionAvailable, let index = folded[0].items.firstIndex(where: { $0.action == #selector(toggleExecution) }) {
+                try require(folded[0].items[index].state == .on && executionAllowed, "梦想封印开关默认没有打开")
+                folded[0].performActionForItem(at: index); try require(!executionEnabled && !executionAllowed, "梦想封印开关关不掉")
+                toggleExecution(); try require(executionEnabled && executionAllowed, "梦想封印开关打不开")
+                checks.append("the execution switch under 行为 is on by default and really turns it off and on")
+            } else if executionAvailable { throw NSError(domain:"ReimuPet",code:1,userInfo:[NSLocalizedDescriptionKey:"行为菜单里没有梦想封印开关"]) }
             if orbsAvailable, let index = folded[0].items.firstIndex(where: { $0.action == #selector(toggleOrbs) }) {
                 try require(folded[0].items[index].state == .on && orbsAllowed, "阴阳玉开关默认没有打开")
                 folded[0].performActionForItem(at: index); try require(!orbsEnabled && !orbsAllowed, "阴阳玉开关关不掉")
@@ -2148,7 +2213,7 @@ do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
                 manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
-        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .breakDango || spec.artwork == .breakIce || spec.artwork == .breakPotato || spec.artwork == .breakSake || spec.artwork == .orbs || spec.artwork == .guestMarisa || spec.artwork == .workInterlude || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || spec.artwork == .delight || spec.artwork == .omikuji || spec.artwork == .rebattle || (nightSleepBuild && spec.artwork == .sleeping) {
+        } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .breakDango || spec.artwork == .breakIce || spec.artwork == .breakPotato || spec.artwork == .breakSake || spec.artwork == .orbs || spec.artwork == .guestMarisa || spec.artwork == .workInterlude || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || spec.artwork == .delight || spec.artwork == .omikuji || spec.artwork == .rebattle || spec.artwork == .execution || (nightSleepBuild && spec.artwork == .sleeping) {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
                                            durations:[0],fallback:error.localizedDescription)
@@ -2221,6 +2286,8 @@ do {
             "yawn_reason":clips.contains(.yawn) ? (clips[.yawn].fallback ?? "none") : "not packaged",
             "droop_frames":clips.contains(.droop) ? clips[.droop].images.count : 0,
             "droop_reason":clips.contains(.droop) ? (clips[.droop].fallback ?? "none") : "not packaged",
+            "execution_frames":clips.contains(.execution) ? clips[.execution].images.count : 0,
+            "execution_reason":clips.contains(.execution) ? (clips[.execution].fallback ?? "none") : "not packaged",
             "rebattle_frames":clips.contains(.rebattle) ? clips[.rebattle].images.count : 0,
             "rebattle_reason":clips.contains(.rebattle) ? (clips[.rebattle].fallback ?? "none") : "not packaged",
             "orbs_frames":clips.contains(.orbs) ? clips[.orbs].images.count : 0,

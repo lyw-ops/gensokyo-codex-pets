@@ -1,7 +1,7 @@
 import Foundation
 
 // Behavior owns only timing/input arbitration. Work observation and food tiers stay outside.
-enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle, breakSake, orbs, guestMarisa, workInterlude }
+enum PetArtwork: String { case standing, eating, workEatingTier1, workEatingTier2, workEatingTier3, workEatingTier4, workEatingTier5, slouch, sleeping, teaBreak, yawn, droop, gohei, float, sweep, sit, stretch, kotatsu, delight, breakDango, breakIce, breakPotato, omikuji, rebattle, breakSake, orbs, guestMarisa, workInterlude, execution }
 
 /// Frame selection is data, not code. A new action declares the program it plays
 /// instead of adding another branch to the presentation switch.
@@ -84,6 +84,8 @@ enum PetAction: String, CaseIterable {
     case omikuji = "react_omikuji"
     case selfOmikuji = "idle_self_omikuji"
     case rebattle = "work_rebattle"
+    /// Poked past her patience: now and then the fourth quick click ends in the Fantasy Seal instead of the gohei.
+    case execution = "react_execution"
     /// Light work, now and then: she puts the food down and writes talismans, counts the offerings, or nods off.
     case workTalisman = "work_talisman", workCoins = "work_coins", workDoze = "work_doze"
     static let interludes: [PetAction] = [.workTalisman, .workCoins, .workDoze]
@@ -135,6 +137,12 @@ enum PetAction: String, CaseIterable {
         // seated onigiri frown, which only fits when she really is eating.
         .gohei: ActionSpec(duration: 1.4, priority: 73, artwork: .gohei, locked: true,
                            frames: .table([1, 1, 2, 2] + Array(repeating: 3, count: 8) + [2, 1], fps: 10)),
+        // Poked past her patience: the gohei comes up as usual, then the Fantasy Seal — six orbs around her —
+        // bursts at the viewer, and she stands there pleased with herself. Frames index the execution clip's pose table
+        // (0 standing, 1–3 the approved gohei poses, 4 the spell, 5 the burst, 6 job done, 7 standing).
+        .execution: ActionSpec(duration: PetBehavior.executionBeats.done + 1.6, priority: 74, artwork: .execution, locked: true,
+                               frames: .table([1, 1, 2, 2] + Array(repeating: 3, count: 6) + Array(repeating: 4, count: 10)
+                                              + Array(repeating: 5, count: 5) + Array(repeating: 6, count: 14) + [0, 0], fps: 10)),
         // Sweeping the shrine grounds: four two-beat strokes (0 standing, 1 broom to one side,
         // 2 broom to the other). Self-started only when idle activities are switched on, or as
         // the morning greeting.
@@ -414,6 +422,10 @@ enum PetLines {
     /// where she really was eating.
     static let annoyed: [PetScene: [String]] = [.idle: ["啧，再闹就退治你", "再闹就梦想封印"]]
     static let annoyedEating = ["先让我吃完！", "吃饭都不安生"]
+    /// The execution: her last warning while the gohei comes up, the spell's name, and the verdict afterwards.
+    static let executionDraw = ["事不过三", "你自找的", "说了别闹"]
+    static let executionSpell = "灵符！梦想封印！"
+    static let executionDone = ["退治完毕", "这下老实了吧", "哼，收工"]
 
     // She can fly, so being carried is an indignity rather than a ride.
     static let drag = ["喂，要带我去哪", "我自己会飞啦", "轻点，别晃", "放我下来啦"]
@@ -572,6 +584,7 @@ enum PetLines {
         lines += annoyedEating + drag + landing + feed + yawn + stretch + sleepyStandUp
         lines += roundEndedSeasonal.values.joined()
         lines += stretchSeasonal.values
+        lines += executionDraw + [executionSpell] + executionDone
         lines += [fortuneShake, fortuneSelf] + rebattle + rebattleSerious + flight + guest + guestAsks + guestPours + guestThanks + guestBye
         lines += PetAction.interludes.flatMap { interlude[$0]! } + [dozing]
         lines += fortune.values.joined()
@@ -671,6 +684,8 @@ final class PetBehavior {
     /// Scene and words of the current click reaction, fixed when it starts.
     private var reactionScene = PetScene.idle
     private var reactionLine: String?
+    /// The execution's first and last words, chosen when it starts; the spell's name sits between them.
+    private var executionLines = ("", "")
     /// Each list rotates on its own counter, so every scene starts from its first line.
     private var lineTurns = [String: Int]()
     private var dragLine = PetLines.drag[0]
@@ -773,6 +788,14 @@ final class PetBehavior {
     /// After one failure she draws the talismans most of the time; after two in a row, always.
     static let rebattleChance = 0.7
     private let rebattleUnit: () -> Double
+    private var executionVisible = false
+    /// When her patience last ran out (the fourth quick click), for the second time in a short while.
+    private var lastAnnoyed = -Double.infinity
+    /// The fourth quick click ends in the Fantasy Seal now and then; poked that far again soon after, more likely than not.
+    static let executionChance = 0.25, executionAgainChance = 0.6, executionAgainWithin = 180.0
+    /// Seconds into the execution: the spell is cast, the orbs burst, the job is done.
+    static let executionBeats = (spell: 1.0, burst: 2.0, done: 2.5)
+    private let executionUnit: () -> Double
     /// True while she flies somewhere on her own rather than being carried.
     private var flying = false
     /// Today's fortune, drawn by the first click of the day on her standing pose.
@@ -845,8 +868,10 @@ final class PetBehavior {
          orbUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          guestUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
          standUpUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
-         interludeUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
+         interludeUnit: @escaping () -> Double = { Double.random(in: 0..<1) },
+         executionUnit: @escaping () -> Double = { Double.random(in: 0..<1) }) {
         self.interludeUnit = interludeUnit
+        self.executionUnit = executionUnit
         self.guestUnit = guestUnit
         self.standUpUnit = standUpUnit
         self.breakUnit = breakUnit
@@ -1400,14 +1425,29 @@ final class PetBehavior {
                 }
             }
         }
-        // Standing, the fourth click draws the gohei instead of the seated onigiri frown.
-        let shown: PetAction = yawned != nil ? .yawn : (next == .annoyed && scene == .idle && goheiVisible ? .gohei : next)
+        // Standing, the fourth click draws the gohei instead of the seated onigiri frown; now and then it goes further.
+        var shown: PetAction = yawned != nil ? .yawn : (next == .annoyed && scene == .idle && goheiVisible ? .gohei : next)
+        if next == .annoyed {
+            let again = now - lastAnnoyed <= PetBehavior.executionAgainWithin
+            lastAnnoyed = now
+            if shown == .gohei, executionVisible {
+                let p = again ? PetBehavior.executionAgainChance : PetBehavior.executionChance, roll = executionUnit()
+                if roll < p { shown = .execution }
+                trace("execution", ["again": again ? "true" : "false", "p": PetBehavior.seconds(p), "roll": PetBehavior.seconds(roll),
+                                    "chosen": shown == .execution ? "true" : "false"])
+            }
+        }
         if start(shown, now: now) {
             reactionScene = scene
             remark = nil // She answers the click; the earlier remark is over.
             let lines = yawned == nil ? PetLines.lines(for: next, scene: scene, clock: clock?()) : []
             reactionLine = yawned ?? (lines.isEmpty ? nil
                 : lines[nextTurn("\(next.rawValue)/\(scene)") % lines.count])
+            if shown == .execution {
+                reactionLine = nil
+                executionLines = (PetLines.executionDraw[nextTurn("execution_draw") % PetLines.executionDraw.count],
+                                  PetLines.executionDone[nextTurn("execution_done") % PetLines.executionDone.count])
+            }
             if next == .annoyed {
                 clickBlockedUntil = now + (spec(shown).duration ?? 0) + 2
                 clickCount = 0
@@ -1515,8 +1555,10 @@ final class PetBehavior {
                       stretchAllowed: Bool = false, kotatsuAllowed: Bool = false,
                       delightAllowed: Bool = false, seasonalAllowed: Set<SeasonalBreak> = [],
                       omikujiAllowed: Bool = false, rebattleAllowed: Bool = false,
-                      orbsAllowed: Bool = false, guestAllowed: Bool = false, interludeAllowed: Bool = false) -> PetPresentation {
+                      orbsAllowed: Bool = false, guestAllowed: Bool = false, interludeAllowed: Bool = false,
+                      executionAllowed: Bool = false) -> PetPresentation {
         orbsVisible = orbsAllowed
+        executionVisible = executionAllowed
         guestVisible = guestAllowed
         interludeVisible = interludeAllowed
         planInterlude(now: now, motionAllowed: motionAllowed)
@@ -1612,6 +1654,18 @@ final class PetBehavior {
             // Drawing a fortune: the invitation while the box is shaken, the result once the slip is out.
             if current == .omikuji, motionAllowed, now - actionStarted < 1.2 { caption = PetLines.fortuneShake }
             if current == .selfOmikuji, motionAllowed, now - actionStarted < 2.0 { caption = PetLines.fortuneSelf }
+            if current == .execution {
+                let elapsed = now - actionStarted, beats = PetBehavior.executionBeats
+                caption = elapsed < beats.spell ? executionLines.0 : (elapsed < beats.done ? PetLines.executionSpell : executionLines.1)
+                // The burst shakes her on the spot, a few points left and right, dying away.
+                if motionAllowed, elapsed >= beats.burst, elapsed < beats.done {
+                    let step = Int((elapsed - beats.burst) * 20 + 0.000_001)
+                    var shown = PetPresentation(node: current.rawValue, frame: plan.frames.index(at: elapsed), caption: caption,
+                                                wantsAnimation: true, artwork: plan.artwork)
+                    shown.shake = [3, -3, 2, -2, 1, -1, 1, 0, 0, 0][min(step, 9)]
+                    return shown
+                }
+            }
             // An interlude speaks for itself: the talisman throughout, the coins once there are so few, the doze once awake.
             if PetAction.interludes.contains(current), reactionLine == nil, !interludeLine.isEmpty {
                 let elapsed = now - actionStarted
@@ -1722,6 +1776,8 @@ struct PetPresentation {
     /// when they are not out, and how far they have faded in (0 to 1).
     var orbFrame: Int? = nil
     var orbAlpha: Double = 1
+    /// Points the drawing is pushed sideways this tick (the burst of the Fantasy Seal); 0 almost always.
+    var shake: Double = 0
     /// Marisa's visit over the tea: the frame of the guest overlay, or nil; and what she is saying, drawn in a balloon over her.
     var guestFrame: Int? = nil
     var guestLine: String? = nil
@@ -1777,7 +1833,7 @@ enum PoseFamily {
     case desk
     init(_ artwork: PetArtwork) {
         switch artwork {
-        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit, .stretch, .delight, .omikuji, .rebattle: self = .standing
+        case .standing, .yawn, .droop, .gohei, .float, .sweep, .sit, .stretch, .delight, .omikuji, .rebattle, .execution: self = .standing
         case .eating: self = .floor
         case .workInterlude: self = .desk
         default: self = .table
@@ -1845,7 +1901,7 @@ enum BalloonStyle: String {
     case flat
 
     static func pick(text: String, node: String) -> BalloonStyle {
-        if node == PetAction.annoyed.rawValue || node == PetAction.gohei.rawValue || text.contains("！") { return .shout }
+        if node == PetAction.annoyed.rawValue || node == PetAction.gohei.rawValue || node == PetAction.execution.rawValue || text.contains("！") { return .shout }
         if node == PetAction.stare.rawValue || text.contains("…") || text.contains("——") { return .thought }
         if ["failed", "interrupted", "drag_float"].contains(node) { return .flat }
         return .speech

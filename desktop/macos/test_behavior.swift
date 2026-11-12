@@ -1037,6 +1037,54 @@ check("reduced motion answers the fourth click from the standing pose") {
     for t in [1.0,1.1,1.2,1.3] { m.click(now:t) }
     let p=m.presentation(now:1.5,motionAllowed:false,goheiAllowed:true); return p.node == "react_gohei" && p.artwork == .standing && p.frame == 0
 }
+// The execution: now and then the fourth quick click on her standing pose ends in the Fantasy Seal.
+final class Rolls { var queue: [Double]; init(_ q: [Double]) { queue = q } }
+func executioner(_ rolls: [Double], motion: Bool = true) -> PetBehavior {
+    let box = Rolls(rolls)
+    let m = PetBehavior(now:0, executionUnit: { box.queue.isEmpty ? 0.99 : box.queue.removeFirst() })
+    m.setBase("idle",now:0); _ = m.presentation(now:0.1,motionAllowed:motion,goheiAllowed:true,executionAllowed:true); return m
+}
+func poke4(_ m: PetBehavior, at t: Double) { for d in [0.0,0.1,0.2,0.3] { m.click(now:t + d) } }
+func ex(_ m: PetBehavior, _ t: Double, motion: Bool = true) -> PetPresentation { m.presentation(now:t,motionAllowed:motion,goheiAllowed:true,executionAllowed:true) }
+check("a low roll on the fourth quick click casts the Fantasy Seal: gohei, spell, burst with a shake, job done, standing") {
+    let m = executioner([0.2]); poke4(m, at:1); let s = 1.3
+    let draw = ex(m,s+0.05), spell = ex(m,s+1.5), burst = ex(m,s+2.05), late = ex(m,s+2.45), done = ex(m,s+3.0), after = ex(m,s+4.2)
+    return draw.node == "react_execution" && draw.artwork == .execution && draw.frame == 1 && draw.caption == PetLines.executionDraw[0] && draw.balloon == .shout
+        && spell.frame == 4 && spell.caption == PetLines.executionSpell && burst.frame == 5 && burst.shake != 0 && late.shake == 0
+        && done.frame == 6 && done.caption == PetLines.executionDone[0] && done.shake == 0
+        && after.node == "idle_relaxed" && after.artwork == .standing
+}
+check("a high roll keeps the plain gohei; poked that far again within three minutes the chance rises to 0.6") {
+    let m = executioner([0.3, 0.3]); poke4(m, at:1)
+    let first = ex(m,1.4); poke4(m, at:10); let second = ex(m,10.4)
+    return first.node == "react_gohei" && second.node == "react_execution"
+}
+check("after three quiet minutes the chance is back to a quarter") {
+    let m = executioner([0.3, 0.3]); poke4(m, at:1); _ = ex(m,1.4); poke4(m, at:200)
+    return ex(m,200.4).node == "react_gohei"
+}
+check("the execution is locked and clicks rest two seconds after it") {
+    let m = executioner([0.0]); poke4(m, at:1); m.click(now:2); let held = ex(m,2.1)
+    m.click(now:6.5); let rested = ex(m,6.6); m.click(now:7.6)
+    return held.node == "react_execution" && rested.node == "idle_relaxed" && ex(m,7.7).node == "react_notice"
+}
+check("without the switch or the drawings there is no roll and the gohei plays") {
+    let m = PetBehavior(now:0, executionUnit: { 0 }); m.setBase("idle",now:0); _ = m.presentation(now:0.1,goheiAllowed:true)
+    for t in [1.0,1.1,1.2,1.3] { m.click(now:t) }
+    return m.presentation(now:1.4,goheiAllowed:true).node == "react_gohei"
+}
+check("under reduced motion the execution keeps the standing pose and its words, without a shake") {
+    let m = executioner([0.0], motion:false); poke4(m, at:1)
+    let a = ex(m,1.35,motion:false), b = ex(m,3.35,motion:false), c = ex(m,4.4,motion:false)
+    return a.node == "react_execution" && a.artwork == .standing && a.frame == 0 && b.shake == 0 && b.caption == PetLines.executionSpell
+        && c.caption == PetLines.executionDone[0]
+}
+check("at the work table the fourth click is still the eating frown, never the execution") {
+    let m = PetBehavior(now:0, executionUnit: { 0 }); m.setWorkStatus("working",activeTaskCount:2,now:0)
+    _ = m.presentation(now:0.1,availableWorkTiers:[2],goheiAllowed:true,executionAllowed:true)
+    for t in [1.0,1.1,1.2,1.3] { m.click(now:t) }
+    return m.presentation(now:1.4,availableWorkTiers:[2],goheiAllowed:true,executionAllowed:true).node == "react_annoyed"
+}
 check("without the gohei drawings the fourth click keeps the old frown") {
     let m=PetBehavior(now:0); m.setBase("idle",now:0); for t in [1.0,1.1,1.2,1.3] { m.click(now:t) }
     return m.presentation(now:1.5).node == "react_annoyed"

@@ -1,5 +1,17 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-12 17:42 1.51 / build 53：梦想封印「处决」（用户「可以，安装」）
+
+- 用户要连点生气时偶尔触发处决动画。站着快速连点四下时掷点：四分之一放 `react_execution`，三分钟内再被惹恼到第四下六成；没中照旧举御币。坐着时不触发。
+- 4.1 秒：举御币三格（已批准图）→ 放法术（指向画面、两指夹符、怒筋、六色光球）→ 炸开（画面左右抖）→ 闭眼得意收工；台词「事不过三」类 →「灵符！梦想封印！」→「退治完毕」类。
+- `execution-v1`（`pets/reimu/animations/standing/sources/`，8 格，1–3 格是 `gohei-v2` 原字节），`build.py --execution`（要同时带 `--gohei`）钉 `fa463276…`；工具包 `build/reimu-standing-execution-v1/`。
+  构建命令现在还要带 `--execution "$C/pets/reimu/animations/standing/sources/execution-v1"`（或已安装资源里的 `Execution`）。
+- 右键「行为」开关「被戳烦了偶尔梦想封印」（`noExecution`）。行为 486 项、原生 71 项、27 个资源包与状态测试、门禁、严格签名通过。
+- 这次仍是只换程序本体的构建（在 1.50 包上加 `Execution`）。回退包 `build/reimu-1.51-install-20261112/rollback-1.50-build52.zip`。
+- **还没验证**：日志里还没有 chosen 为 true 的 `execution`；6 句新台词没送审；阴阳玉的导出说法仍待下一次完整构建。
+
+记录见 `docs/decisions/2026-11-12-reimu-execution.md`。
+
 ## 2026-11-12 15:52 1.50 / build 52：绘制提速（用户「可以，安装」）
 
 - 用户要先给 App 做个优化，没说哪方面，我选了性能。原来每秒 20 帧，每帧都把 596/1254 px 的 PNG 重新解码、转色、缩到窗口大小（`sample` 里 CPU 大多在这）；
