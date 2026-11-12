@@ -2539,12 +2539,12 @@
           "note": "Review GIFs are in build/reimu-guest-marisa-v1/review. The maintainer was asleep and left install and publication to the designer for the night; the look itself is not yet reviewed."
         },
         "consumer": {
-          "status": "in_progress",
+          "status": "verified",
           "evidence": [
             "docs/decisions/2026-11-12-reimu-guest-marisa.md",
             "https://github.com/lyw-ops/gensokyo-codex-pets/commit/ab820311978b85b4b6d17d7ddcdfda34dc35c8bf"
           ],
-          "note": "Installed as 1.40/build 42 at 04:22 on 2026-11-12, identical to the build; every asset reason is none and the launch is logged. Still to be seen: a visit on screen (a quarter of breaks between 9 and 22 h)."
+          "note": "Installed as 1.40/build 42 and carried through 1.46/build 48. The first real visit is in the behavior log at 09:06 on 2026-11-12: the third break after 9 h rolled 0.138 against 0.25, she was drawn 6 s later, Reimu said her guest line, the visit completed in 4.1 s and guestDay was saved. Read from the log, not watched on screen; the look stays with the visual gate."
         },
         "publication": {
           "status": "published",
