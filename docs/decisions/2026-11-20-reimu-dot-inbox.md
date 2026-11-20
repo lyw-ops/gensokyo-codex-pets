@@ -77,3 +77,5 @@ Dot 是 Codex 应用里那个常驻的云端助手（应用内部叫 aeon；用�
 行为日志有 `dot`（new 1，info，6 字，first_run true）和 `dot_alert`（「Dot捎话来了」，shown remark）；收件箱目录和文件已建（0600），已读位置已存。
 到我看日志时没有 `dot_panel`，也就是面板还没被真实的点击打开过。Dot 自己留言仍未发生。
 
+发布：提交 [2d93168](https://github.com/lyw-ops/gensokyo-codex-pets/commit/2d93168b8c79d5f285e641ba00884ff3328d41af) 已推送到 origin/main（1.53、1.54、1.55 合在这一个提交里，因为三版改的是同一批文件）；没有打标签。
+提交前仓库门禁和观察器测试通过。git 恢复的经过见 `HANDOFF.md` 2026-11-20 19:15。

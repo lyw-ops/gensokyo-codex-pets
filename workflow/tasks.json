@@ -3078,16 +3078,17 @@
         "implementation": {
           "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-20-reimu-macops-alerts.md"
+            "docs/decisions/2026-11-20-reimu-macops-alerts.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/2d93168b8c79d5f285e641ba00884ff3328d41af"
           ],
-          "note": "MacOps.swift, PetBehavior.alert and PetLines.macops, the host polling, panel, menu entries and switch are in the working tree; not yet committed because git cannot read the iCloud-offloaded pack."
+          "note": "MacOps.swift, PetBehavior.alert and PetLines.macops, the host polling, panel, menu entries and switch are in the working tree; published in the commit."
         },
         "technical": {
           "status": "passed",
           "evidence": [
             "docs/decisions/2026-11-20-reimu-macops-alerts.md"
           ],
-          "note": "494 behavior checks, 72 native checks (one for the MacOps feed), 27 package tests (rebattle through an equivalent copy, its file being offloaded) and an end-to-end run on a preview copy against a temporary copy of the state folder passed on the 1.53/build 55 bundle. The repository gate could not run: it blocks on offloaded files."
+          "note": "494 behavior checks, 72 native checks (one for the MacOps feed), 27 package tests (rebattle through an equivalent copy, its file being offloaded) and an end-to-end run on a preview copy against a temporary copy of the state folder passed on the 1.53/build 55 bundle. The repository gate, which could not run while files were offloaded, passed before the commit."
         },
         "visual": {
           "status": "approved",
@@ -3106,11 +3107,12 @@
           "note": "Installed as 1.53/build 55 at 18:07 on 2026-11-20. On its first run the installed app read the real events.jsonl and said \"\u989d\u5ea6\u5feb\u7528\u5b8c\u4e86\uff01\" for the Codex weekly 94% event (macops and macops_alert lines in the behavior log); the read position was saved. Not yet seen: the panel opened by a real click. At 18:13 the installed 1.53 announced a real session_over event (warn) with \"\u8be5\u6362\u4e2a\u5bf9\u8bdd\u6846\u4e86\". The panel was rebuilt as SwiftUI cards in 1.54/build 56, installed at 18:38 after \"\u53ef\u4ee5\uff0c\u5b89\u88c5\"."
         },
         "publication": {
-          "status": "pending",
+          "status": "published",
           "evidence": [
-            "docs/decisions/2026-11-20-reimu-macops-alerts.md"
+            "docs/decisions/2026-11-20-reimu-macops-alerts.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/2d93168b8c79d5f285e641ba00884ff3328d41af"
           ],
-          "note": "Waiting for git: 1406 files of the repository, the main pack among them, are offloaded to iCloud."
+          "note": "The commit is on origin/main. It was pushed on 2026-11-20 once git worked again: the pack came back from iCloud on request, and 48 tracked files that iCloud would not deliver were restored from git's own objects after a size check. 1.53, 1.54 and 1.55 share this one commit because they overlap in the same files."
         }
       }
     },
@@ -3139,16 +3141,17 @@
         "implementation": {
           "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-20-reimu-dot-inbox.md"
+            "docs/decisions/2026-11-20-reimu-dot-inbox.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/2d93168b8c79d5f285e641ba00884ff3328d41af"
           ],
-          "note": "Dot.swift, PetLines.dot, the alert source, the --dot-say mode, polling, panel, menu entries and switch are in the working tree; not committed because git cannot read the iCloud-offloaded pack."
+          "note": "Dot.swift, PetLines.dot, the alert source, the --dot-say mode, polling, panel, menu entries and switch are in the working tree; published in the commit."
         },
         "technical": {
           "status": "passed",
           "evidence": [
             "docs/decisions/2026-11-20-reimu-dot-inbox.md"
           ],
-          "note": "497 behavior checks, 73 native checks (one for the Dot inbox), 27 package and status tests, the command line tried three ways and an end-to-end run on a preview copy against a temporary inbox passed on the 1.55/build 57 bundle. The repository gate could not run: it blocks on offloaded files."
+          "note": "497 behavior checks, 73 native checks (one for the Dot inbox), 27 package and status tests, the command line tried three ways and an end-to-end run on a preview copy against a temporary inbox passed on the 1.55/build 57 bundle. The repository gate, which could not run while files were offloaded, passed before the commit."
         },
         "visual": {
           "status": "approved",
@@ -3166,11 +3169,12 @@
           "note": "Installed as 1.55/build 57 at 18:54 on 2026-11-20, identical to the build; every asset reason is none and the launch is logged. At 18:58 the user ran --dot-say by hand: the installed app read it and said \"Dot\u634e\u8bdd\u6765\u4e86\" (dot and dot_alert lines in the behavior log), and saved the read position. Still to be seen: Dot itself leaving a message from the cloud, and the panel opened by a real click, which needs the user to paste build/reimu-dot-inbox-v1/dot-instruction.md into Dot's custom instructions."
         },
         "publication": {
-          "status": "pending",
+          "status": "published",
           "evidence": [
-            "docs/decisions/2026-11-20-reimu-dot-inbox.md"
+            "docs/decisions/2026-11-20-reimu-dot-inbox.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/2d93168b8c79d5f285e641ba00884ff3328d41af"
           ],
-          "note": "Waiting for the install and for git: the repository pack is offloaded by iCloud."
+          "note": "The commit is on origin/main. It was pushed on 2026-11-20 once git worked again: the pack came back from iCloud on request, and 48 tracked files that iCloud would not deliver were restored from git's own objects after a size check. 1.53, 1.54 and 1.55 share this one commit because they overlap in the same files."
         }
       }
     }

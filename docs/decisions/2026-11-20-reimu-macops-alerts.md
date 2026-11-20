@@ -77,3 +77,6 @@
 - 原生 72 项、行为 494 项、27 个资源包测试（rebattle 用等价副本）通过。回退包 `build/reimu-1.54-install-20261120/rollback-1.53-build55.zip`（`de74f244…`）。
 - 1.53 运行期间（18:13）已经真实提醒过一次：session_over（warn）说「该换个对话框了」。1.54 启动后没有重复。
 - 真实窗口（毛玻璃、滚动）没有在屏幕上看过。仍未提交（iCloud）。
+
+发布：提交 [2d93168](https://github.com/lyw-ops/gensokyo-codex-pets/commit/2d93168b8c79d5f285e641ba00884ff3328d41af) 已推送到 origin/main（1.53、1.54、1.55 合在这一个提交里，因为三版改的是同一批文件）；没有打标签。
+提交前仓库门禁和观察器测试通过。git 恢复的经过见 `HANDOFF.md` 2026-11-20 19:15。
