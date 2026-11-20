@@ -2068,5 +2068,24 @@ check("an ordinary message from Dot lets her sleep; an urgent one wakes her") {
     m.alert(PetLines.dot[2], level:2, now:1303, source:"dot"); let woke = m.presentation(now:1303.5,nightSleepAllowed:true)
     return still && woke.node == "night_wake" && woke.caption == "Dot说有急事！"
 }
+check("a standing notice fills the silence until it is cleared, and never changes the scene") {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.remarksEnabled=true; m.setBase("idle",now:0); _ = m.presentation(now:0.5,goheiAllowed:true)
+    m.alert(PetLines.dot[0], level:0, now:1, source:"dot"); m.standingNotice = PetLines.dot[0]
+    let said=m.presentation(now:2,goheiAllowed:true), later=m.presentation(now:600,goheiAllowed:true)
+    m.click(now:601); let poked=m.presentation(now:601.2,goheiAllowed:true), after=m.presentation(now:640,goheiAllowed:true)
+    m.standingNotice = nil; let gone=m.presentation(now:641,goheiAllowed:true)
+    return said.caption == "Dot捎话来了" && later.caption == "Dot捎话来了" && later.node == said.node && later.artwork == said.artwork
+        && !poked.caption.isEmpty && poked.caption != "Dot捎话来了" && after.caption == "Dot捎话来了" && gone.caption.isEmpty
+}
+check("a standing notice waits while she eats and says something else, and while she sleeps") {
+    let m=eatingAt(3); m.standingNotice = "Dot留了2条话"
+    let quiet=m.presentation(now:2,availableWorkTiers:all); m.alert("磁盘快满了！", level:1, now:3)
+    let other=m.presentation(now:4,availableWorkTiers:all), back=m.presentation(now:20,availableWorkTiers:all)
+    let s=PetBehavior(now:0); s.idleAutonomy=false; s.clock = { PetClock(hour:2,month:6,day:15) }; s.setBase("idle",now:0)
+    var t = 0.5; while t < 1300 { _ = s.presentation(now:t,nightSleepAllowed:true); t += 1 }
+    s.standingNotice = PetLines.dot[0]; let asleep = s.presentation(now:1302,nightSleepAllowed:true)
+    return quiet.node == "work_eating_task_3" && quiet.caption == "Dot留了2条话" && other.caption == "磁盘快满了！" && back.caption == "Dot留了2条话"
+        && asleep.node == "night_sleep" && asleep.caption != PetLines.dot[0]
+}
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

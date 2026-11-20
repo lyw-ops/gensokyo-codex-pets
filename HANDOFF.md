@@ -1,5 +1,14 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-20 19:23 1.56 / build 58：Dot 的通报留到被点为止（用户「可以，安装」）
+
+- **已安装**（19:23）。回退包 `build/reimu-1.56-install-20261120/rollback-1.55-build57.zip`。加载器 31 项正常，启动日志 1.56 / build 58。
+
+- 用户没看到 5 秒的气泡，要求「改成一直留到我点它为之吧」。`PetBehavior.standingNotice`（没有别的话、没睡着时显示）；宿主按未读消息设置它，点她或开面板才收；
+  未读 id 存偏好 `dotUnreadIDs`，重启找回。Dot 的 30 秒点击窗口取消。`--render-balloons` 变成 5 列。
+- 构建方式：只换可执行文件的 1.55 副本。行为 499、原生 73、27 个资源测试通过；预览副本实跑通过（含一次真实点击和一次重启）。
+- 记录在 `docs/decisions/2026-11-20-reimu-dot-inbox.md` 末尾。
+
 ## 2026-11-20 19:15 git 恢复，1.53–1.55 已发布：提交 `2d93168`
 
 - 用户：「Icloud的问题我希望你直接解决掉？你来下载吧」。`brctl download` 把 git 的数据包和 `multi-pack-index` 拿回来了（几秒）；

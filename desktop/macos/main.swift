@@ -725,7 +725,15 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     lazy var dotPanel = MacOpsPanelController.forDot()
     /// The switch for announcing Dot's messages; on by default. Off, nothing is said, but the panel and the unread count stay.
     var dotEnabled: Bool { !preferences.bool(forKey: "noDot") }
-    var dotUnread = [MacOpsEvent]()
+    /// Messages not yet opened, newest last. They are remembered across restarts, and while there are any her announcement
+    /// stays over her head until she is clicked.
+    var dotUnread = [MacOpsEvent]() {
+        didSet {
+            if dotUnread.map(\.id) != oldValue.map(\.id) { preferences.set(dotUnread.map(\.id), forKey: "dotUnreadIDs") }
+            syncDotNotice()
+        }
+    }
+    func syncDotNotice() { behavior.standingNotice = dotEnabled && !dotUnread.isEmpty ? DotInbox.line(for: dotUnread).text : nil }
     var dotPending = [MacOpsEvent]()
     var dotAlertedAt = -Double.infinity
     var dotTick = 0
@@ -959,7 +967,9 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     func clicked() {
         // Right after she has told you something from MacOps, a click opens the details instead of poking her.
         // The same for a message from Dot; when both spoke, the click goes to whoever spoke last.
-        let aboutMacOps = !macopsUnread.isEmpty && now - macopsAlertedAt < 30, aboutDot = !dotUnread.isEmpty && now - dotAlertedAt < 30
+        // Dot's announcement stays up until it is answered, so its click has no time limit while the words are there.
+        let aboutMacOps = !macopsUnread.isEmpty && now - macopsAlertedAt < 30
+        let aboutDot = !dotUnread.isEmpty && (behavior.standingNotice != nil || now - dotAlertedAt < 30)
         if aboutDot, !aboutMacOps || dotAlertedAt >= macopsAlertedAt { log("input",["source":"click","opens":"dot"]); showDot(); return }
         if aboutMacOps { log("input",["source":"click","opens":"macops"]); showMacOps(); return }
         log("input",["source":"click"]); behavior.click(now:now); syncPlayback()
@@ -1023,6 +1033,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             if let newest = tail.last, newest.id != lastID {
                 preferences.set(newest.id, forKey: "dotLastID"); preferences.set(newest.time, forKey: "dotLastTime")
             }
+            // After a restart, what was unread before is unread again (and her words come back), without being announced twice.
+            if force, dotUnread.isEmpty, let kept = preferences.stringArray(forKey: "dotUnreadIDs"), !kept.isEmpty {
+                let ids = Set(kept); dotUnread = tail.filter { ids.contains($0.id) }
+                if !dotUnread.isEmpty { log("dot",["restored":String(dotUnread.count)]); updateStatusTitle() }
+            }
             if !fresh.isEmpty {
                 dotUnread = Array((dotUnread + fresh).suffix(50)); dotPending += fresh
                 log("dot",["new":String(fresh.count),"level":fresh.map(\.level).max()?.name ?? "info",
@@ -1034,7 +1049,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         // One balloon at a time: MacOps news said a moment ago is left to be read first.
         guard !dotPending.isEmpty, dotEnabled, !suspended, now - macopsAlertedAt >= 8 else { return }
         let batch = dotPending; dotPending = []
-        let (line, level) = DotInbox.line(for: batch)
+        // She counts everything still unread, so the words she says are the words that stay.
+        let level = DotInbox.line(for: batch).level, line = DotInbox.line(for: dotUnread.isEmpty ? batch : dotUnread).text
         behavior.alert(line, level: level.rawValue, now: now, source: "dot")
         dotAlertedAt = now
         syncPlayback()
@@ -1046,7 +1062,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         dotUnread = []; dotPending = []; updateStatusTitle()
     }
     @objc func toggleDot() {
-        preferences.set(dotEnabled, forKey: "noDot")
+        preferences.set(dotEnabled, forKey: "noDot"); syncDotNotice()
         log("gate",["gate":"dot","value":dotEnabled ? "true" : "false"])
     }
     func beginInteractionDrag() { cancelFlight(); log("input",["source":"drag_begin"]); behavior.beginDrag(now:now); syncPlayback() }
@@ -1336,7 +1352,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         let macopsSwitch = item("MacOps 提醒时说一声", #selector(toggleMacOps)); macopsSwitch.state = macopsEnabled ? .on : .off
         macopsSwitch.toolTip = "MacOps 记下额度、磁盘、对话超线等事件时，她用对话框提醒；关掉后只在状态面板里看"; habits.addItem(macopsSwitch)
         let dotSwitch = item("Dot 捎话时说一声", #selector(toggleDot)); dotSwitch.state = dotEnabled ? .on : .off
-        dotSwitch.toolTip = "Dot 把话写进 " + dot.eventsURL.path + " 时，她说一声，点她看全文；关掉后只在「更多 › Dot 的话」里看"; habits.addItem(dotSwitch)
+        dotSwitch.toolTip = "Dot 把话写进 " + dot.eventsURL.path + " 时，她说一声，这句话一直留到你点她为止，点她看全文；关掉后只在「更多 › Dot 的话」里看"; habits.addItem(dotSwitch)
         let remarks = item("工作状态变化时说一句", #selector(toggleRemarks)); remarks.state = behavior.remarksEnabled ? .on : .off; habits.addItem(remarks)
         habits.addItem(.separator())
         let motion = item(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? "减弱动态（系统已开启）" : "减弱动态", #selector(toggleReduced))
@@ -2050,8 +2066,19 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 // Right after she announced it a click opens the panel; later a click is a click; after both spoke, the later one wins.
                 dotUnread = [all[0]]; dotAlertedAt = now
                 clicked(); try require(dotPanel.isOpen && dotUnread.isEmpty, "Dot 捎话后单击没有打开面板")
-                dotPanel.window.orderOut(nil); dotUnread = [all[0]]; dotAlertedAt = now - 60
-                clicked(); try require(!dotPanel.isOpen && dotUnread.count == 1, "捎话过后很久单击仍打开了面板")
+                // Her words stay until she is clicked, however long that takes; with the switch off there are no words and a late click is a click.
+                dotPanel.window.orderOut(nil); dotUnread = [all[0]]; dotAlertedAt = now - 3600
+                let waiting = behavior.presentation(now:now, motionAllowed:false)
+                try require(behavior.standingNotice == "Dot捎话来了" && waiting.caption == "Dot捎话来了", "Dot 的话没有留在头上")
+                clicked(); try require(dotPanel.isOpen && dotUnread.isEmpty && behavior.standingNotice == nil, "留着的话被点后没有打开面板或没有收起")
+                dotPanel.window.orderOut(nil)
+                let wasOff = preferences.bool(forKey:"noDot"); preferences.set(true, forKey:"noDot")
+                dotUnread = [all[0], all[1]]; dotAlertedAt = now - 3600
+                try require(behavior.standingNotice == nil, "开关关掉后话仍留在头上")
+                clicked(); try require(!dotPanel.isOpen && dotUnread.count == 2, "开关关掉时很久之后的单击仍打开了面板")
+                preferences.set(wasOff, forKey:"noDot"); syncDotNotice()
+                try require(behavior.standingNotice == "Dot留了2条话" && preferences.stringArray(forKey:"dotUnreadIDs") == [first, second], "未读的话没有合成一句或没有记下来")
+                dotUnread = [all[0]]
                 let news = MacOpsEvent(id:"m",time:"",kind:"quota",level:.warn,title:"",text:"")
                 macopsUnread = [news]; macopsAlertedAt = now - 5; dotAlertedAt = now - 1
                 clicked(); try require(dotPanel.isOpen && !macopsPanel.isOpen && macopsUnread.count == 1, "两边都说过话时单击没有打开后说的那个")
@@ -2059,7 +2086,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 clicked(); try require(macopsPanel.isOpen && !dotPanel.isOpen && dotUnread.count == 1, "两边都说过话时单击没有打开后说的那个")
                 macopsPanel.window.orderOut(nil); macopsUnread = []; dotUnread = []; macopsAlertedAt = -.infinity; dotAlertedAt = -.infinity
                 updateStatusTitle(); behavior.cancelTransient(now:now)
-                checks.append("Dot inbox: missing file, empty message refused, one line per message, cut to size, read position, her lines, panel text, click opens the panel of whoever spoke last")
+                checks.append("Dot inbox: missing file, empty message refused, one line per message, cut to size, read position, her lines, panel text, her words stay until clicked and are remembered, click opens the panel of whoever spoke last")
             }
             let menu = makeMenu()
             let rows = menu.items.filter { !$0.isSeparatorItem }, folded = menu.items.compactMap(\.submenu)
@@ -2480,8 +2507,10 @@ do {
             ("嗯？来参拜的？", "react_notice", .standing, 0), ("……你很闲吗", "react_stare", .standing, 96),
             ("啧，再闹就退治你", "react_annoyed", .eating, 0), ("我自己会飞啦", "drag_float", .standing, 0),
             ("告一段落，喝茶", "idle_relaxed", .standing, 97), ("面汤要洒了！", "react_poke", .workEatingTier4, 0),
-            ("有饭吃就是好日子", "react_notice", .workEatingTier3, 0), ("啧，出岔子了", "failed", .standing, 97)]
-        let cell = NSSize(width: 300, height: 290), columns = 4, rows = 2, scale = 2
+            ("有饭吃就是好日子", "react_notice", .workEatingTier3, 0), ("啧，出岔子了", "failed", .standing, 97),
+            // Dot's announcement, which stays until she is clicked: standing, and over the bowl.
+            (PetLines.dot[0], "idle_relaxed", .standing, 0), (PetLines.dotBatch(3, critical: true), "work_eating_task_3", .workEatingTier3, 0)]
+        let cell = NSSize(width: 300, height: 290), columns = 5, rows = 2, scale = 2
         let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(cell.width) * columns * scale,
                                    pixelsHigh: Int(cell.height) * rows * scale, bitsPerSample: 8, samplesPerPixel: 4,
                                    hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!

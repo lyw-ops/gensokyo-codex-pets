@@ -777,6 +777,11 @@ final class PetBehavior {
     private var orbsVisible = false
     /// True while the yin-yang orbs are out: decided when the work grows to four tasks or more.
     private(set) var orbsOut = false
+    /// Words that stay until the user answers them (Dot left a message). They fill the silence: shown whenever she has
+    /// nothing else to say and is awake, and they never change what she is doing. The host sets and clears them.
+    var standingNotice: String? {
+        didSet { if standingNotice != oldValue { trace("notice", ["line": standingNotice ?? "", "up": standingNotice == nil ? "false" : "true"]) } }
+    }
     /// When the orbs were last drawn after not being drawn, for the fade-in.
     private var orbsShownSince: Double?
     /// At four tasks they come out half the time; at five, always.
@@ -1626,6 +1631,7 @@ final class PetBehavior {
                          stretchAllowed: stretchAllowed, kotatsuAllowed: kotatsuAllowed, delightAllowed: delightAllowed,
                          seasonalAllowed: seasonalAllowed, omikujiAllowed: omikujiAllowed, rebattleAllowed: rebattleAllowed)
         addGuest(to: &shown, now: now, motionAllowed: motionAllowed)
+        if let standingNotice, shown.caption.isEmpty, shown.guestLine == nil, !isSleeping { shown.caption = standingNotice }
         // The orbs float over the two busiest tables only; they wait out anything else she is shown doing.
         guard orbsOut, shown.artwork == .workEatingTier4 || shown.artwork == .workEatingTier5, !shown.usesAnnoyedArt else {
             orbsShownSince = nil; return shown
@@ -1824,7 +1830,7 @@ final class PetBehavior {
 struct PetPresentation {
     let node: String
     let frame: Int
-    let caption: String
+    var caption: String
     let wantsAnimation: Bool
     var usesAnnoyedArt: Bool = false
     var artwork: PetArtwork = .standing
