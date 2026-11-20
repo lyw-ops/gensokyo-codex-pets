@@ -2,7 +2,7 @@
 
 ## 2026-11-20 19:23 1.56 / build 58：Dot 的通报留到被点为止（用户「可以，安装」）
 
-- **已安装**（19:23）。回退包 `build/reimu-1.56-install-20261120/rollback-1.55-build57.zip`。加载器 31 项正常，启动日志 1.56 / build 58。
+- **已安装**（19:23）。回退包 `build/reimu-1.56-install-20261120/rollback-1.55-build57.zip`。 已发布：提交 `129ebd9`。加载器 31 项正常，启动日志 1.56 / build 58。
 
 - 用户没看到 5 秒的气泡，要求「改成一直留到我点它为之吧」。`PetBehavior.standingNotice`（没有别的话、没睡着时显示）；宿主按未读消息设置它，点她或开面板才收；
   未读 id 存偏好 `dotUnreadIDs`，重启找回。Dot 的 30 秒点击窗口取消。`--render-balloons` 变成 5 列。
