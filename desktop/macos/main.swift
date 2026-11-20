@@ -433,7 +433,7 @@ struct Clip {
         }
         return 0
     }
-    static func load(root: URL, spec: ClipSpec, baseSHA: String, manifestSHA: String) throws -> Clip {
+    static func load(root: URL, spec: ClipSpec, baseSHA: String, manifestSHA: String, patchesSHA: String? = nil) throws -> Clip {
         let side = spec.side, count = spec.frameCount, fps = spec.fps
         let baseData = try Data(contentsOf: root.appendingPathComponent("base.png"))
         try require(digest(baseData) == baseSHA, "静态基准校验失败")
@@ -450,11 +450,38 @@ struct Clip {
             try require(m.canvas.width == side && m.canvas.height == side && m.playback.frame_count == count &&
                 m.frames.count == count && m.playback.loop && m.playback.fps == Double(fps), "动画规格不匹配")
             try require(m.base.file == "base.png" && m.base.sha256 == baseSHA, "基准绑定不匹配")
+            // A slimmed package ships most frames as their changed rectangle only (see FramePatches.swift).
+            var table: FramePatchTable?
+            if let patchesSHA {
+                let bytes = try Data(contentsOf: root.appendingPathComponent("patches.json"))
+                try require(digest(bytes) == patchesSHA, "补丁表校验失败")
+                table = try JSONDecoder().decode(FramePatchTable.self, from: bytes)
+                try require(table?.frame_patch_version == 1, "补丁表版本不匹配")
+            }
             var cache = [baseSHA: base], images = [NSImage](), durations = [Double]()
             for (i, frame) in m.frames.enumerated() {
                 let expectedFile = spec.frameFile(i)
                 try require(frame.file == expectedFile && frame.duration_ms == 1000 / fps, "帧路径或时序不匹配")
+                if table?.shared.contains(frame.file) == true {
+                    // A shared frame is never shipped; a file at its path means the package was altered.
+                    try require(!FileManager.default.fileExists(atPath: root.appendingPathComponent(frame.file).path),
+                                "第 \(i + 1) 帧不应存在")
+                    guard let same = cache[frame.sha256] else { throw AssetFailure(message: "第 \(i + 1) 帧共用的图不在它之前") }
+                    images.append(same); durations.append(Double(frame.duration_ms) / 1000); continue
+                }
                 let data = try Data(contentsOf: root.appendingPathComponent(frame.file))
+                if let patch = table?.patches[frame.file] {
+                    try require(digest(data) == patch.patch_sha256, "第 \(i + 1) 帧补丁校验失败")
+                    if cache[frame.sha256] == nil {
+                        guard let rep = NSBitmapImageRep(data: data), rep.pixelsWide == patch.width, rep.pixelsHigh == patch.height,
+                              rep.hasAlpha, patch.x >= 0, patch.y >= 0, patch.x + patch.width <= side, patch.y + patch.height <= side else {
+                            throw AssetFailure(message: "第 \(i + 1) 帧补丁不是有效透明 PNG")
+                        }
+                        cache[frame.sha256] = PatchedFrame(baseData: baseData, patchData: data, x: patch.x, y: patch.y, side: side,
+                                                           pixelsSHA: patch.pixels_sha256, label: "\(spec.directory)/\(frame.file)")
+                    }
+                    images.append(cache[frame.sha256]!); durations.append(Double(frame.duration_ms) / 1000); continue
+                }
                 try require(digest(data) == frame.sha256, "第 \(i + 1) 帧校验失败")
                 if cache[frame.sha256] == nil {
                     guard let image = NSImage(data: data), let rep = NSBitmapImageRep(data: data),
@@ -2478,6 +2505,14 @@ if let path = option("--status-snapshot") {
     print(String(data:try! JSONSerialization.data(withJSONObject:result,options:.sortedKeys),encoding:.utf8)!)
     exit(0)
 }
+if let path = option("--pack-frames") {
+    // Build step only: slim the frames of an unsigned bundle whose Info.plist already pins its manifests.
+    do {
+        let pins = try FramePatches.pack(resources: URL(fileURLWithPath: path)) { FileHandle.standardError.write(Data(($0 + "\n").utf8)) }
+        print(String(data: try JSONSerialization.data(withJSONObject: pins, options: .sortedKeys), encoding: .utf8)!)
+        exit(0)
+    } catch { FileHandle.standardError.write(Data("ReimuPet --pack-frames: \(error.localizedDescription)\n".utf8)); exit(1) }
+}
 let qa = CommandLine.arguments.contains("--self-test")
 let resources = Bundle.main.resourceURL!
 let reactionRoot = option("--reaction-root").map { URL(fileURLWithPath:$0) } ?? resources.appendingPathComponent("Reactions")
@@ -2492,7 +2527,8 @@ do {
         do {
             loaded[spec.artwork] = try Clip.load(root:root,spec:spec,
                 baseSHA:Bundle.main.object(forInfoDictionaryKey:spec.baseKey) as? String ?? "",
-                manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "")
+                manifestSHA:Bundle.main.object(forInfoDictionaryKey:spec.manifestKey) as? String ?? "",
+                patchesSHA:FramePatches.pinned(spec.directory))
         } catch where spec.artwork == .workEatingTier1 || spec.artwork == .workEatingTier2 || spec.artwork == .workEatingTier3 || spec.artwork == .workEatingTier4 || spec.artwork == .workEatingTier5 || spec.artwork == .teaBreak || spec.artwork == .kotatsu || spec.artwork == .breakDango || spec.artwork == .breakIce || spec.artwork == .breakPotato || spec.artwork == .breakSake || spec.artwork == .orbs || spec.artwork == .guestMarisa || spec.artwork == .workInterlude || spec.artwork == .yawn || spec.artwork == .droop || spec.artwork == .gohei || spec.artwork == .float || spec.artwork == .sweep || spec.artwork == .sit || spec.artwork == .stretch || spec.artwork == .delight || spec.artwork == .omikuji || spec.artwork == .rebattle || spec.artwork == .execution || (nightSleepBuild && spec.artwork == .sleeping) {
             guard let standing = loaded[.standing] else { throw error }
             loaded[spec.artwork] = Clip(base:standing.base,alpha:standing.alpha,images:[standing.base],
@@ -2543,7 +2579,7 @@ do {
         try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: sheet))
         print(sheet)
     } else if CommandLine.arguments.contains("--validate-assets") {
-        let report:[String:Any] = ["status":clip.fallback == nil ? "animated" : "static-fallback","frames":clip.images.count,"duration":clip.total,"reason":clip.fallback ?? "none", "annoyed":reaction.image == nil ? "unavailable" : "verified", "annoyed_reason":reaction.failure ?? "none",
+        var report:[String:Any] = ["status":clip.fallback == nil ? "animated" : "static-fallback","frames":clip.images.count,"duration":clip.total,"reason":clip.fallback ?? "none", "annoyed":reaction.image == nil ? "unavailable" : "verified", "annoyed_reason":reaction.failure ?? "none",
             "sleep_frames":ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) ? clips[.sleeping].images.count : 0,
             "sleep_reason":ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) ? (clips[.sleeping].fallback ?? "none") : "not packaged",
             "slouch_frames":ClipSpec.registry.contains(where:{$0.artwork == .slouch}) ? clips[.slouch].images.count : 0,
@@ -2607,6 +2643,10 @@ do {
             "tea_break_duration":clips.contains(.teaBreak) ? clips[.teaBreak].total : 0,
             "tea_break_reason":clips.contains(.teaBreak) ? (clips[.teaBreak].fallback ?? "none") : "not packaged",
             "standing_frames":standing.images.count,"standing_duration":standing.total,"standing_reason":standing.fallback ?? "none"]
+        if CommandLine.arguments.contains("--verify-frame-patches") {
+            let (count, failures) = FramePatches.verify(clips)
+            report["patched_frames"] = count; report["patch_reason"] = failures.isEmpty ? "none" : failures.joined(separator: "; ")
+        }
         print(String(data:try JSONSerialization.data(withJSONObject:report,options:[.sortedKeys]),encoding:.utf8)!)
     } else {
         let prefs = qa ? UserDefaults(suiteName:option("--qa-domain") ?? appID + ".qa")! : UserDefaults.standard

@@ -1,5 +1,13 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-21 01:37 1.57 / build 59：应用瘦身 242 MB → 86 MB（用户「可以，安装」）
+
+- **已安装**（01:37）。回退包 `build/reimu-1.57-install-20261121/rollback-1.56-build58.zip`。加载器 31 项正常，启动日志 1.57 / build 59。
+- 帧只存与基准不同的矩形（`patches.json`，摘要钉在 Info.plist 的 `PetFramePatches` 字典），与基准或前面帧相同的帧不存。画面逐像素不变：打包时逐帧证明，原生自检里画着她的渲染图与 1.56 逐字节相同。
+- 新文件 `desktop/macos/FramePatches.swift`；swiftc 现在是八个文件。`build.py` 编译后自动 `--pack-frames`。**只换可执行文件的构建也要打包**：已装的就是打过包的，再打一次会报「已经打过包」——直接复制已装资源即可，钉住的字典也在 Info.plist 里。
+- 之前的行为日志在安装时已经不在了（`~/Library/Logs/ReimuPet/` 是 1.57 启动时新建的），原因没查到。
+- 记录在 `docs/decisions/2026-11-21-reimu-slim-frames.md`，账本 `REIMU-SLIM-FRAMES-001`。
+
 ## 2026-11-20 19:45 两个仓库搬出 iCloud（用户「可以，迁」）
 
 - 新位置：`~/gensokyo-codex-pets`、`~/Spirite harness`（不在 iCloud 里，不会再被卸载成占位文件）。

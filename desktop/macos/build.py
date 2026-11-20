@@ -602,8 +602,13 @@ def main():
     (app/'Contents/Info.plist').write_bytes(plistlib.dumps(info))
     root=Path(__file__).parent
     subprocess.run(['xcrun','swiftc','-swift-version','5','-O','-target','arm64-apple-macosx13.0',
-                    str(root/'main.swift'),str(root/'WorkStatus.swift'),str(root/'PetBehavior.swift'),str(root/'StatusBubble.swift'),str(root/'SpeechBalloon.swift'),str(root/'MacOps.swift'),str(root/'Dot.swift'),'-o',str(binary/'ReimuPet'),
+                    str(root/'main.swift'),str(root/'WorkStatus.swift'),str(root/'PetBehavior.swift'),str(root/'StatusBubble.swift'),str(root/'SpeechBalloon.swift'),str(root/'MacOps.swift'),str(root/'Dot.swift'),str(root/'FramePatches.swift'),'-o',str(binary/'ReimuPet'),
                     '-framework','AppKit','-framework','CryptoKit'],check=True)
+    # Ship each frame as the rectangle that differs from its base; the binary itself proves every patch
+    # rebuilds the approved pixels and draws them identically, then the patch tables are pinned.
+    packed=subprocess.run([str(binary/'ReimuPet'),'--pack-frames',str(resources)],check=True,capture_output=True,text=True)
+    info['PetFramePatches']=json.loads(packed.stdout)
+    (app/'Contents/Info.plist').write_bytes(plistlib.dumps(info))
     # Finder can tag a newly created .app even when copyfile preserved only bytes.
     # Remove only signing-incompatible metadata from this new output, never sources.
     subprocess.run(['xattr','-cr',str(app)],check=True)
