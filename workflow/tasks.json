@@ -3052,6 +3052,127 @@
           "note": "The commit is on origin/main, pushed after the maintainer's \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" under their standing word that commits and pushes need no asking."
         }
       }
+    },
+    "REIMU-MACOPS-001": {
+      "title": "Reimu announces MacOps events and shows its status panel",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-EXECUTION-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-macops-alerts.md"
+          ],
+          "note": "The MacOps session relayed the user's request (\"\u8fd9\u4e2a\u9879\u76ee\u91cc\u7684\u6240\u6709\u529f\u80fd\u90fd\u53ef\u4ee5\u5f80\u7075\u68a6\u684c\u5ba0\u91cc\u9762\u585e\uff0c\u8ba9\u4ed6\u901a\u77e5\u6211\"): read events.jsonl and summary.json read-only, announce new events by level, merge batches, open a status panel."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-macops-alerts.md"
+          ],
+          "note": "MacOps.swift, PetBehavior.alert and PetLines.macops, the host polling, panel, menu entries and switch are in the working tree; not yet committed because git cannot read the iCloud-offloaded pack."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-macops-alerts.md"
+          ],
+          "note": "494 behavior checks, 72 native checks (one for the MacOps feed), 27 package tests (rebattle through an equivalent copy, its file being offloaded) and an end-to-end run on a preview copy against a temporary copy of the state folder passed on the 1.53/build 55 bundle. The repository gate could not run: it blocks on offloaded files."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-macops-alerts.md",
+            "build/reimu-macops-v1/macops-panel-review.png",
+            "build/reimu-macops-v1/macops-panel-v2-light.png"
+          ],
+          "note": "No new artwork. The panel was shown to the user as a render from a copy of the real data; the user replied \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-20."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-macops-alerts.md"
+          ],
+          "note": "Installed as 1.53/build 55 at 18:07 on 2026-11-20. On its first run the installed app read the real events.jsonl and said \"\u989d\u5ea6\u5feb\u7528\u5b8c\u4e86\uff01\" for the Codex weekly 94% event (macops and macops_alert lines in the behavior log); the read position was saved. Not yet seen: the panel opened by a real click. At 18:13 the installed 1.53 announced a real session_over event (warn) with \"\u8be5\u6362\u4e2a\u5bf9\u8bdd\u6846\u4e86\". The panel was rebuilt as SwiftUI cards in 1.54/build 56, installed at 18:38 after \"\u53ef\u4ee5\uff0c\u5b89\u88c5\"."
+        },
+        "publication": {
+          "status": "pending",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-macops-alerts.md"
+          ],
+          "note": "Waiting for git: 1406 files of the repository, the main pack among them, are offloaded to iCloud."
+        }
+      }
+    },
+    "REIMU-DOT-INBOX-001": {
+      "title": "Reimu relays messages that Dot leaves in a local inbox",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [
+        "REIMU-MACOPS-001"
+      ],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-dot-inbox.md"
+          ],
+          "note": "The user asked whether the messages of Codex's Dot could go into the pet and, told that their text exists only in the cloud, chose the inbox approach (\"\u505a\u5427\" on 2026-11-20): Dot runs `ReimuPet --dot-say`, the pet reads the inbox like MacOps events, announces in her own words and shows the text in a panel."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-dot-inbox.md"
+          ],
+          "note": "Dot.swift, PetLines.dot, the alert source, the --dot-say mode, polling, panel, menu entries and switch are in the working tree; not committed because git cannot read the iCloud-offloaded pack."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-dot-inbox.md"
+          ],
+          "note": "497 behavior checks, 73 native checks (one for the Dot inbox), 27 package and status tests, the command line tried three ways and an end-to-end run on a preview copy against a temporary inbox passed on the 1.55/build 57 bundle. The repository gate could not run: it blocks on offloaded files."
+        },
+        "visual": {
+          "status": "approved",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-dot-inbox.md",
+            "build/reimu-dot-inbox-v1/review/dot-panel-light-dark.png"
+          ],
+          "note": "No new artwork. The panel was rendered by the host with made-up messages (light and dark) and sent to the user, who replied \"\u53ef\u4ee5\uff0c\u5b89\u88c5\" on 2026-11-20."
+        },
+        "consumer": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-dot-inbox.md"
+          ],
+          "note": "Installed as 1.55/build 57 at 18:54 on 2026-11-20, identical to the build; every asset reason is none and the launch is logged. At 18:58 the user ran --dot-say by hand: the installed app read it and said \"Dot\u634e\u8bdd\u6765\u4e86\" (dot and dot_alert lines in the behavior log), and saved the read position. Still to be seen: Dot itself leaving a message from the cloud, and the panel opened by a real click, which needs the user to paste build/reimu-dot-inbox-v1/dot-instruction.md into Dot's custom instructions."
+        },
+        "publication": {
+          "status": "pending",
+          "evidence": [
+            "docs/decisions/2026-11-20-reimu-dot-inbox.md"
+          ],
+          "note": "Waiting for the install and for git: the repository pack is offloaded by iCloud."
+        }
+      }
     }
   }
 }

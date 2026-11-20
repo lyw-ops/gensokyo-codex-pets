@@ -709,6 +709,26 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var guestAvailable: Bool { clips.contains(.guestMarisa) && clips.isVerified(.guestMarisa) }
     /// The menu switch for guests; on by default, like night sleep.
     var guestEnabled: Bool { !preferences.bool(forKey: "noGuests") }
+    /// MacOps news (~/.local/share/macops/state): she says it; the status panel shows the whole picture.
+    lazy var macops = MacOpsFeed(root: option("--macops-root").map { URL(fileURLWithPath: $0) } ?? MacOpsFeed.defaultRoot)
+    lazy var macopsPanel = MacOpsPanelController()
+    /// The switch for her MacOps news; on by default. Off, nothing is said, but the panel and the unread count stay.
+    var macopsEnabled: Bool { !preferences.bool(forKey: "noMacOps") }
+    /// Events read since the panel was last opened, newest last.
+    var macopsUnread = [MacOpsEvent]()
+    /// Events read while she could not say them (display asleep, switch off for a moment); said at the next chance.
+    var macopsPending = [MacOpsEvent]()
+    var macopsAlertedAt = -Double.infinity
+    var macopsTick = 0
+    /// Dot's messages (~/.local/share/reimu-pet/dot): Dot leaves them there with `--dot-say`; she announces them and the panel shows them.
+    lazy var dot = MacOpsFeed(root: option("--dot-root").map { URL(fileURLWithPath: $0) } ?? DotInbox.defaultRoot)
+    lazy var dotPanel = MacOpsPanelController.forDot()
+    /// The switch for announcing Dot's messages; on by default. Off, nothing is said, but the panel and the unread count stay.
+    var dotEnabled: Bool { !preferences.bool(forKey: "noDot") }
+    var dotUnread = [MacOpsEvent]()
+    var dotPending = [MacOpsEvent]()
+    var dotAlertedAt = -Double.infinity
+    var dotTick = 0
     var guestAllowed: Bool { guestAvailable && guestEnabled }
     var interludeAvailable: Bool { clips.contains(.workInterlude) && clips.isVerified(.workInterlude) }
     /// The menu switch for the work interludes; on by default.
@@ -776,11 +796,14 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         status.menu = makeMenu()
         if qa { behavior.setBase("idle",now:now) }
         restorePosition(); panel.orderFrontRegardless(); statusBubble.panel.orderFrontRegardless(); pollWorkState()
+        if !qa { pollMacOps(force: true); pollDot(force: true) }
         if !qa { behavior.greet(now:now, yawn:yawnAvailable && !paused && !reduced, sweep:sweepAvailable && !paused && !reduced) }
         syncPlayback()
         if !qa {
             workTimer = Timer(timeInterval:1,repeats:true) { [weak self] _ in
                 self?.pollWorkState()
+                self?.pollMacOps()
+                self?.pollDot()
                 if self?.playing == false { self?.drawCurrent() }
             }
             RunLoop.main.add(workTimer!,forMode:.common)
@@ -933,7 +956,99 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         guard !qa else { return }
         PetLog.shared.write(kind, detail)
     }
-    func clicked() { log("input",["source":"click"]); behavior.click(now:now); syncPlayback() }
+    func clicked() {
+        // Right after she has told you something from MacOps, a click opens the details instead of poking her.
+        // The same for a message from Dot; when both spoke, the click goes to whoever spoke last.
+        let aboutMacOps = !macopsUnread.isEmpty && now - macopsAlertedAt < 30, aboutDot = !dotUnread.isEmpty && now - dotAlertedAt < 30
+        if aboutDot, !aboutMacOps || dotAlertedAt >= macopsAlertedAt { log("input",["source":"click","opens":"dot"]); showDot(); return }
+        if aboutMacOps { log("input",["source":"click","opens":"macops"]); showMacOps(); return }
+        log("input",["source":"click"]); behavior.click(now:now); syncPlayback()
+    }
+    func updateStatusTitle() {
+        let name = previewBuild ? "灵梦预览" : "灵梦"
+        let tasks = workStatus.active > 0 ? " · \(workStatus.active)" : ""
+        status.button?.title = name + tasks + (macopsUnread.isEmpty ? "" : " ⚠︎\(macopsUnread.count)") + (dotUnread.isEmpty ? "" : " ✉︎\(dotUnread.count)")
+        status.button?.toolTip = workStatus.label + (macopsUnread.isEmpty ? "" : "\nMacOps：\(macopsUnread.count) 条提醒未看")
+            + (dotUnread.isEmpty ? "" : "\nDot：\(dotUnread.count) 条话未看")
+    }
+    /// Once a second from the work timer; the files are looked at every fifth second, and read only when they changed.
+    func pollMacOps(force: Bool = false) {
+        macopsTick += 1
+        if force || macopsTick % 5 == 0, macops.eventsChanged() || force {
+            let tail = macops.readTail()
+            let lastID = preferences.string(forKey: "macopsLastID"), lastTime = preferences.string(forKey: "macopsLastTime")
+            let fresh = MacOpsFeed.unread(tail, lastID: lastID, lastTime: lastTime)
+            // The read position is the newest event seen, read or not, so a restart never says the same thing twice.
+            if let newest = tail.last, newest.id != lastID {
+                preferences.set(newest.id, forKey: "macopsLastID"); preferences.set(newest.time, forKey: "macopsLastTime")
+            }
+            if !fresh.isEmpty {
+                macopsUnread = Array((macopsUnread + fresh).suffix(50)); macopsPending += fresh
+                log("macops",["new":String(fresh.count),"level":fresh.map(\.level).max()?.name ?? "info",
+                              "kinds":Set(fresh.map(\.kind)).sorted().joined(separator:"+"),"first_run":lastID == nil ? "true" : "false"])
+                updateStatusTitle()
+                if macopsPanel.isOpen { refreshMacOpsPanel() }
+            }
+        }
+        if macopsTick % 30 == 0, macopsPanel.isOpen { refreshMacOpsPanel() }
+        // One balloon at a time: a message from Dot said a moment ago is left to be read first.
+        guard !macopsPending.isEmpty, macopsEnabled, !suspended, now - dotAlertedAt >= 8 else { return }
+        let batch = macopsPending; macopsPending = []
+        let (line, level) = MacOpsFeed.line(for: batch)
+        behavior.alert(line, level: level.rawValue, now: now)
+        macopsAlertedAt = now
+        syncPlayback()
+    }
+    func macopsPanelModel() -> MacOpsPanelModel {
+        MacOpsPanelModel(summary: macops.loadSummary(), events: macops.readTail(), unread: Set(macopsUnread.map(\.id)), root: macops.root)
+    }
+    func refreshMacOpsPanel() { macopsPanel.update(macopsPanelModel()) }
+    @objc func showMacOps() {
+        macopsPanel.show(macopsPanelModel(), near: panel?.frame)
+        log("macops_panel",["unread":String(macopsUnread.count)])
+        macopsUnread = []; macopsPending = []; updateStatusTitle()
+    }
+    @objc func toggleMacOps() {
+        preferences.set(macopsEnabled, forKey: "noMacOps")
+        log("gate",["gate":"macops","value":macopsEnabled ? "true" : "false"])
+    }
+    /// Once a second from the work timer; Dot's inbox is looked at every other second, and read only when it changed.
+    /// The log gets counts only, never the words.
+    func pollDot(force: Bool = false) {
+        dotTick += 1
+        if force || dotTick % 2 == 0, dot.eventsChanged() || force {
+            let tail = dot.readTail()
+            let lastID = preferences.string(forKey: "dotLastID"), lastTime = preferences.string(forKey: "dotLastTime")
+            let fresh = MacOpsFeed.unread(tail, lastID: lastID, lastTime: lastTime)
+            if let newest = tail.last, newest.id != lastID {
+                preferences.set(newest.id, forKey: "dotLastID"); preferences.set(newest.time, forKey: "dotLastTime")
+            }
+            if !fresh.isEmpty {
+                dotUnread = Array((dotUnread + fresh).suffix(50)); dotPending += fresh
+                log("dot",["new":String(fresh.count),"level":fresh.map(\.level).max()?.name ?? "info",
+                           "chars":String(fresh.reduce(0) { $0 + $1.text.count }),"first_run":lastID == nil ? "true" : "false"])
+                updateStatusTitle()
+                if dotPanel.isOpen { dotPanel.updateDot(dotPanelModel()) }
+            }
+        }
+        // One balloon at a time: MacOps news said a moment ago is left to be read first.
+        guard !dotPending.isEmpty, dotEnabled, !suspended, now - macopsAlertedAt >= 8 else { return }
+        let batch = dotPending; dotPending = []
+        let (line, level) = DotInbox.line(for: batch)
+        behavior.alert(line, level: level.rawValue, now: now, source: "dot")
+        dotAlertedAt = now
+        syncPlayback()
+    }
+    func dotPanelModel() -> DotPanelModel { DotPanelModel(events: dot.readTail(), unread: Set(dotUnread.map(\.id)), root: dot.root) }
+    @objc func showDot() {
+        dotPanel.showDot(dotPanelModel(), near: panel?.frame)
+        log("dot_panel",["unread":String(dotUnread.count)])
+        dotUnread = []; dotPending = []; updateStatusTitle()
+    }
+    @objc func toggleDot() {
+        preferences.set(dotEnabled, forKey: "noDot")
+        log("gate",["gate":"dot","value":dotEnabled ? "true" : "false"])
+    }
     func beginInteractionDrag() { cancelFlight(); log("input",["source":"drag_begin"]); behavior.beginDrag(now:now); syncPlayback() }
     func endInteractionDrag() { log("input",["source":"drag_end"]); behavior.endDrag(now:now); finishDrag(); syncPlayback() }
     @objc func previewSleepChain() {
@@ -1026,9 +1141,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             workStatus = next
             statusBubble.update(next)
             behavior.setWorkStatus(next.state,activeTaskCount:next.active,now:now)
-            let name = previewBuild ? "灵梦预览" : "灵梦"
-            status.button?.title = next.active > 0 ? "\(name) · \(next.active)" : name
-            status.button?.toolTip = next.label
+            updateStatusTitle()
             syncPlayback()
         }
     }
@@ -1048,7 +1161,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     func makeMenu() -> NSMenu {
         let menu = NSMenu(); menu.delegate = self; menu.autoenablesItems = false
         let headingText = displayedArtwork == .workEatingTier1 ? "灵梦 · 1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "灵梦 · 2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "灵梦 · 3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "灵梦 · 4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "灵梦 · 5项以上任务吃饭" : (displayedArtwork == .teaBreak ? "灵梦 · 收工喝茶" : (displayedArtwork == .kotatsu ? "灵梦 · 被炉蜜柑" : (displayedArtwork == .breakDango ? "灵梦 · 花见团子" : (displayedArtwork == .breakIce ? "灵梦 · 刨冰" : (displayedArtwork == .breakPotato ? "灵梦 · 烤红薯" : (displayedArtwork == .breakSake ? "灵梦 · 晚酌" : (displayedArtwork == .slouch ? "灵梦 · 双手托腮" : (displayedArtwork == .sleeping ? "灵梦 · 伏桌睡觉" : "灵梦 · 常态站姿"))))))))))))
-        // The top level stays short: one status line, three actions, three submenus and Quit.
+        // The top level stays short: one status line, four actions, three submenus and Quit.
         // Everything that is only read, never clicked, lives under 更多.
         var details = [NSMenuItem](), warnings = [NSMenuItem]()
         let heading = item(headingText, nil); heading.isEnabled = false; details.append(heading)
@@ -1166,6 +1279,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         menu.addItem(feed)
         let pause = item(paused ? "继续播放" : "暂停动画", #selector(togglePause)); pause.isEnabled = clips.animated && !reduced; menu.addItem(pause)
         menu.addItem(item(statusBubble?.expanded == false ? "展开任务状态框" : "收起任务状态框", #selector(toggleStatusBubble)))
+        let macopsItem = item(macopsUnread.isEmpty ? "MacOps 状态…" : "MacOps 状态…（\(macopsUnread.count) 条新提醒）", #selector(showMacOps))
+        macopsItem.toolTip = "额度、磁盘、各项目大脑和超线对话；数据来自 " + macops.root.path; menu.addItem(macopsItem)
+        // Dot's messages sit in 更多; while some are unread they also come up here.
+        if !dotUnread.isEmpty { menu.addItem(item("Dot 的话…（\(dotUnread.count) 条新的）", #selector(showDot))) }
         if previewBuild, ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) {
             if sleepChainPreview {
                 let chain=item("入睡/醒来短链（12秒）",#selector(previewSleepChain))
@@ -1216,6 +1333,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         }
         let smoke = item("换姿势时冒一团烟", #selector(toggleBridge)); smoke.state = bridgeEnabled && bridgeAvailable ? .on : .off
         smoke.isEnabled = bridgeAvailable; habits.addItem(smoke)
+        let macopsSwitch = item("MacOps 提醒时说一声", #selector(toggleMacOps)); macopsSwitch.state = macopsEnabled ? .on : .off
+        macopsSwitch.toolTip = "MacOps 记下额度、磁盘、对话超线等事件时，她用对话框提醒；关掉后只在状态面板里看"; habits.addItem(macopsSwitch)
+        let dotSwitch = item("Dot 捎话时说一声", #selector(toggleDot)); dotSwitch.state = dotEnabled ? .on : .off
+        dotSwitch.toolTip = "Dot 把话写进 " + dot.eventsURL.path + " 时，她说一声，点她看全文；关掉后只在「更多 › Dot 的话」里看"; habits.addItem(dotSwitch)
         let remarks = item("工作状态变化时说一句", #selector(toggleRemarks)); remarks.state = behavior.remarksEnabled ? .on : .off; habits.addItem(remarks)
         habits.addItem(.separator())
         let motion = item(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? "减弱动态（系统已开启）" : "减弱动态", #selector(toggleReduced))
@@ -1235,6 +1356,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         // 更多: what is only read (pose, providers, the idle timer, how clicks work, missing art), the log and About.
         let more = NSMenu(); more.autoenablesItems = false
         details.forEach(more.addItem)
+        let dotItem = item("Dot 的话…", #selector(showDot)); dotItem.toolTip = "Dot 留在这台 Mac 上的消息：" + dot.eventsURL.path; more.addItem(dotItem)
         if !qa {
             let autonomy = item(idleMealSummary(),nil)
             autonomy.toolTip = "打开这个菜单本身会暂停并重置安静计时；行为日志是不打扰的观察方式。"
@@ -1826,13 +1948,132 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             }
             try require(clip.index(at: 0.6) == 6 && clip.index(at: 2.9) == 29 && clip.index(at: 4.0) == 0, "播放时间轴失败"); checks.append("chew, blink and loop timestamps")
             if !reduced { try require(frameIndex > 0 && timer != nil, "原生计时器未播放"); checks.append("actual timer advances animation") }
+            // MacOps: the files may be missing, huge, half written or from a newer MacOps; none of that may hurt her.
+            do {
+                let dir = URL(fileURLWithPath:NSTemporaryDirectory()).appendingPathComponent("reimu-macops-qa-\(UUID().uuidString)")
+                try FileManager.default.createDirectory(at:dir, withIntermediateDirectories:true); defer { try? FileManager.default.removeItem(at:dir) }
+                let feed = MacOpsFeed(root:dir)
+                try require(feed.readTail().isEmpty && feed.loadSummary() == nil && !feed.eventsChanged(), "MacOps 文件不存在时读取不安全")
+                try require(!MacOpsPanelModel(summary:nil, events:[], unread:[], root:dir).hasSummary, "MacOps 无数据时面板没有说明")
+                func ev(_ id: String, _ time: String, _ kind: String, _ level: String) throws -> String {
+                    let object: [String: Any] = ["id":id,"time":time,"source":"qa","kind":kind,"level":level,"title":"标题\(id)","text":"内容\(id)","ref":NSNull()]
+                    return String(data:try JSONSerialization.data(withJSONObject:object),encoding:.utf8)!
+                }
+                let iso = ISO8601DateFormatter(), fresh = iso.string(from:Date()), old = iso.string(from:Date().addingTimeInterval(-86400))
+                try ([try ev("a",old,"quota","warn"), "这一行不是 JSON", try ev("b",fresh,"quota","warn"), try ev("c",fresh,"cleanup_report","info")]
+                     .joined(separator:"\n") + "\n").write(to:feed.eventsURL, atomically:true, encoding:.utf8)
+                try require(feed.eventsChanged() && !feed.eventsChanged(), "MacOps 事件文件的变化检测不对")
+                let all = feed.readTail()
+                try require(all.map(\.id) == ["a","b","c"], "MacOps 事件解析不对（坏行应跳过）")
+                try require(MacOpsFeed.unread(all,lastID:nil,lastTime:nil).map(\.id) == ["b","c"], "第一次运行应只算 12 小时内的事件")
+                try require(MacOpsFeed.unread(all,lastID:"b",lastTime:fresh).map(\.id) == ["c"] && MacOpsFeed.unread(all,lastID:"c",lastTime:fresh).isEmpty,
+                            "按已读 id 取新事件不对")
+                try require(MacOpsFeed.unread(all,lastID:"轮转掉了",lastTime:old).map(\.id) == ["b","c"], "已读 id 不在尾部时应按时间取")
+                let single = MacOpsFeed.line(for:[all[1]]), unknown = MacOpsFeed.line(for:[all[2]]), both = MacOpsFeed.line(for:[all[1],all[2]])
+                let urgent = MacOpsFeed.line(for:[MacOpsEvent(id:"x",time:fresh,kind:"disk",level:.critical,title:"",text:""), all[2]])
+                try require(single == ("额度快用完了！", .warn) && unknown == ("有条新消息", .info) && both == ("攒了2条提醒", .warn)
+                            && urgent == ("2条提醒，有急的！", .critical), "MacOps 台词或合并不对")
+                var big = ""; for i in 0..<12000 { big += try ev("pad\(i)",old,"disk","info") + "\n" }
+                big += try ev("last",fresh,"disk","critical") + "\n"
+                try big.write(to:feed.eventsURL, atomically:true, encoding:.utf8)
+                let tail = feed.readTail()
+                try require(big.utf8.count > 1_000_000 && tail.last?.id == "last" && tail.count < 12000 && tail.allSatisfy { $0.id.hasPrefix("pad") || $0.id == "last" },
+                            "大文件没有只读尾部或尾部第一行没有丢弃")
+                let summary: [String: Any] = ["updatedAt":fresh,"quota":["claude":["fiveHourPct":26,"weeklyPct":38],"codex":["primaryPct":94.0]],
+                                              "roots":[["project":"Lean4Terria","id":"x","pct":21.1]],
+                                              "projects":["Paley":["claude":6,"codex":68,"over":18,"maxPct":88.9]],
+                                              "over":[["tool":"claude","id":"y","title":"某个对话","project":"Paley","pct":69.8,"limitPct":40]],
+                                              "disk":["freeGiB":404.5,"totalGiB":926.4]]
+                try JSONSerialization.data(withJSONObject:summary).write(to:feed.summaryURL)
+                let shown = MacOpsPanelModel(summary:feed.loadSummary(), events:all, unread:["b"], root:dir)
+                try require(shown.hasSummary && shown.quotas.map(\.pct) == [26, 38, 94] && shown.disk?.free == 404.5 && shown.brains.first?.label == "Lean4Terria"
+                            && shown.brains.first?.pct == 21.1 && shown.over.count == 1 && shown.over[0].tool == "Claude" && shown.projects.first?.over == 18
+                            && shown.unreadCount == 1 && shown.events.first?.id == "c" && shown.events.contains { $0.id == "b" && $0.unread && $0.text == "内容b" },
+                            "MacOps 面板内容不全")
+                // The real panel window holds the SwiftUI view.
+                macopsPanel.set(shown); try require(macopsPanel.hosting.fittingSize.height > 300, "MacOps 面板没有排版")
+                // For review: the panel as the user would see it, light and dark, from the feed she was started with.
+                if let reportPath = option("--qa-report") {
+                    let review = MacOpsFeed(root:option("--macops-root").map { URL(fileURLWithPath:$0) } ?? MacOpsFeed.defaultRoot)
+                    let model = MacOpsPanelModel(summary:review.loadSummary(), events:review.readTail(), unread:Set(review.readTail().suffix(1).map(\.id)), root:review.root)
+                    for dark in [false, true] {
+                        try? MainActor.assumeIsolated { MacOpsPanelController.render(model, dark:dark) }?.representation(using:.png,properties:[:])?
+                            .write(to:URL(fileURLWithPath:reportPath).deletingLastPathComponent().appendingPathComponent(dark ? "native-macops-panel-dark.png" : "native-macops-panel.png"))
+                    }
+                }
+                // Right after an alert a click opens the panel and clears the unread count; later, a click is a click again.
+                macopsUnread = [all[1]]; macopsAlertedAt = now
+                clicked(); try require(macopsPanel.isOpen && macopsUnread.isEmpty, "提醒后单击没有打开 MacOps 面板")
+                macopsPanel.window.orderOut(nil); macopsUnread = [all[1]]; macopsAlertedAt = now - 60
+                clicked(); try require(!macopsPanel.isOpen && macopsUnread.count == 1, "提醒过后很久单击仍打开了面板")
+                macopsUnread = []; updateStatusTitle(); behavior.cancelTransient(now:now)
+                checks.append("MacOps feed: missing files, change detection, read position by id then time, first-run window, bad lines, 1 MB+ tail, merged lines, panel text, click opens the panel only right after an alert")
+            }
+            // Dot: its messages arrive only through `--dot-say`; the inbox is read like MacOps events and never logged.
+            do {
+                let dir = URL(fileURLWithPath:NSTemporaryDirectory()).appendingPathComponent("reimu-dot-qa-\(UUID().uuidString)")
+                defer { try? FileManager.default.removeItem(at:dir) }
+                let feed = MacOpsFeed(root:dir)
+                try require(feed.readTail().isEmpty && DotPanelModel(events:[], unread:[], root:dir).messages.isEmpty, "Dot 收件箱不存在时读取不安全")
+                var refused = false
+                do { try DotInbox.append(text:"  \n ", root:dir) } catch { refused = true }
+                try require(refused && !FileManager.default.fileExists(atPath:feed.eventsURL.path), "空消息没有被拒绝")
+                let first = try DotInbox.append(text:"论文第三节改完了，\n有两处\"引用\"要你确认。", title:"论文\n进度", level:nil, root:dir)
+                let second = try DotInbox.append(text:String(repeating:"长", count:5000), title:String(repeating:"题", count:100), level:"warning", root:dir)
+                let all = feed.readTail()
+                try require(all.map(\.id) == [first, second] && all[0].text == "论文第三节改完了，\n有两处\"引用\"要你确认。" && all[0].title == "论文 进度"
+                            && all[0].level == .info && all[0].source == "dot" && all[0].kind == "message" && all[0].date != nil
+                            && all[1].text.count == DotInbox.maxText && all[1].title.count == DotInbox.maxTitle && all[1].level == .warn, "Dot 消息写入或读回不对")
+                let written = try String(contentsOf:feed.eventsURL, encoding:.utf8)
+                try require(written.split(separator:"\n").count == 2 && written.hasSuffix("\n"), "一条消息应只占一行")
+                try require(MacOpsFeed.unread(all,lastID:nil,lastTime:nil).count == 2 && MacOpsFeed.unread(all,lastID:first,lastTime:nil).map(\.id) == [second]
+                            && MacOpsFeed.unread(all,lastID:second,lastTime:nil).isEmpty, "Dot 已读位置不对")
+                let one = DotInbox.line(for:[all[0]]), warned = DotInbox.line(for:[all[1]]), both = DotInbox.line(for:all)
+                try require(one == ("Dot捎话来了", .info) && warned == ("Dot有事找你", .warn) && both == ("Dot留了2条话", .warn), "Dot 台词或合并不对")
+                let shown = DotPanelModel(events:all, unread:[second], root:dir)
+                try require(shown.messages.map(\.id) == [second, first] && shown.unreadCount == 1 && shown.total == 2 && shown.messages[1].title == "论文 进度"
+                            && shown.path == feed.eventsURL.path, "Dot 面板内容不对")
+                dotPanel.setDot(shown)
+                try require(dotPanel.hosting.fittingSize.height > 150, "Dot 面板没有排版")
+                // For review: the panel with made-up messages, light and dark. The user's real inbox is not drawn into review files.
+                if let reportPath = option("--qa-report") {
+                    let stamp = ISO8601DateFormatter().string(from:Date())
+                    let sample = [MacOpsEvent(id:"s1",time:stamp,kind:"message",level:.info,title:"早上的整理",text:"昨天的三封邮件都回了；周五的评审改到下午三点。"),
+                                  MacOpsEvent(id:"s2",time:stamp,kind:"message",level:.info,title:"",text:"第三节的证明补完了，\n引理 3.2 还差一个边界情形，我下午接着做。"),
+                                  MacOpsEvent(id:"s3",time:stamp,kind:"message",level:.warn,title:"要你拿主意",text:"两种写法都能过审稿意见：A 改动小，B 更干净但要重跑实验。你定一个我就动手。")]
+                    for dark in [false, true] {
+                        try? MainActor.assumeIsolated { MacOpsPanelController.renderDot(DotPanelModel(events:sample, unread:["s3"], root:DotInbox.defaultRoot), dark:dark) }?
+                            .representation(using:.png,properties:[:])?
+                            .write(to:URL(fileURLWithPath:reportPath).deletingLastPathComponent().appendingPathComponent(dark ? "native-dot-panel-dark.png" : "native-dot-panel.png"))
+                    }
+                }
+                // Right after she announced it a click opens the panel; later a click is a click; after both spoke, the later one wins.
+                dotUnread = [all[0]]; dotAlertedAt = now
+                clicked(); try require(dotPanel.isOpen && dotUnread.isEmpty, "Dot 捎话后单击没有打开面板")
+                dotPanel.window.orderOut(nil); dotUnread = [all[0]]; dotAlertedAt = now - 60
+                clicked(); try require(!dotPanel.isOpen && dotUnread.count == 1, "捎话过后很久单击仍打开了面板")
+                let news = MacOpsEvent(id:"m",time:"",kind:"quota",level:.warn,title:"",text:"")
+                macopsUnread = [news]; macopsAlertedAt = now - 5; dotAlertedAt = now - 1
+                clicked(); try require(dotPanel.isOpen && !macopsPanel.isOpen && macopsUnread.count == 1, "两边都说过话时单击没有打开后说的那个")
+                dotPanel.window.orderOut(nil); dotUnread = [all[0]]; macopsAlertedAt = now - 1; dotAlertedAt = now - 5
+                clicked(); try require(macopsPanel.isOpen && !dotPanel.isOpen && dotUnread.count == 1, "两边都说过话时单击没有打开后说的那个")
+                macopsPanel.window.orderOut(nil); macopsUnread = []; dotUnread = []; macopsAlertedAt = -.infinity; dotAlertedAt = -.infinity
+                updateStatusTitle(); behavior.cancelTransient(now:now)
+                checks.append("Dot inbox: missing file, empty message refused, one line per message, cut to size, read position, her lines, panel text, click opens the panel of whoever spoke last")
+            }
             let menu = makeMenu()
             let rows = menu.items.filter { !$0.isSeparatorItem }, folded = menu.items.compactMap(\.submenu)
-            try require(rows.count <= 9 && folded.count == 3 && rows.last?.action == #selector(quit), "右键菜单顶层过长或缺少子菜单")
+            try require(rows.count <= 10 && folded.count == 3 && rows.last?.action == #selector(quit), "右键菜单顶层过长或缺少子菜单")
+            try require(menu.items.contains { $0.action == #selector(showMacOps) } && folded[0].items.contains { $0.action == #selector(toggleMacOps) }, "右键菜单缺少 MacOps 状态或提醒开关")
+            try require(!menu.items.contains { $0.action == #selector(showDot) } && folded[0].items.contains { $0.action == #selector(toggleDot) }
+                        && folded[2].items.contains { $0.action == #selector(showDot) }, "右键菜单缺少 Dot 的话或它的开关")
+            dotUnread = [MacOpsEvent(id:"menu",time:"",kind:"message",level:.info,title:"",text:"话")]
+            try require(makeMenu().items.contains { $0.action == #selector(showDot) && $0.title.contains("1 条新的") }, "有未读的话时顶层菜单没有 Dot 的话")
+            dotUnread = []
             try require(folded[0].items.contains { $0.action == #selector(toggleReduced) } && folded[0].items.contains { $0.action == #selector(toggleRemarks) }
                         && folded[1].items.contains { $0.action == #selector(resetPosition) } && folded[1].items.filter { $0.action == #selector(changeSize) }.count == 4
                         && folded[2].items.contains { $0.action == #selector(about) }, "右键子菜单内容不完整")
-            checks.append("short context menu: one status line, three actions, three submenus and Quit")
+            checks.append("short context menu: one status line, four actions (MacOps status among them), three submenus and Quit")
             if interludeAvailable, let index = folded[0].items.firstIndex(where: { $0.action == #selector(toggleInterludes) }) {
                 try require(folded[0].items[index].state == .on && interludeAllowed, "干活间隙开关默认没有打开")
                 folded[0].performActionForItem(at: index); try require(!interludeEnabled && !interludeAllowed, "干活间隙开关关不掉")
@@ -2190,6 +2431,18 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
 func option(_ name: String) -> String? {
     guard let i = CommandLine.arguments.firstIndex(of:name), i+1 < CommandLine.arguments.count else { return nil }
     return CommandLine.arguments[i+1]
+}
+// `ReimuPet --dot-say TEXT [--dot-title TITLE] [--dot-level info|warn|critical]` leaves a message for the running pet and
+// exits; `--dot-say -` takes the text from standard input. This is how Dot (or anything else on this Mac) talks to her.
+if let said = option("--dot-say") {
+    let text = said == "-" ? String(decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self) : said
+    do {
+        let id = try DotInbox.append(text: text, title: option("--dot-title"), level: option("--dot-level"),
+                                     root: option("--dot-root").map { URL(fileURLWithPath: $0) } ?? DotInbox.defaultRoot)
+        print(id); exit(0)
+    } catch {
+        FileHandle.standardError.write(Data("ReimuPet --dot-say: \(error.localizedDescription)\n".utf8)); exit(1)
+    }
 }
 if let path = option("--status-snapshot") {
     let now = option("--at").flatMap(Double.init) ?? Date().timeIntervalSince1970

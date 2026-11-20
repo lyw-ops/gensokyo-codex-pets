@@ -2016,5 +2016,57 @@ check("the menu can tell whether Marisa came today; a new day forgets it") {
     let after = m.guestCameToday(); day = 13
     return !before && after && !m.guestCameToday()
 }
+// MacOps news: she tells the user, and never changes the scene for it.
+check("a MacOps warning while she stands idle brings out the gohei, and the words outlast it") {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.setBase("idle",now:0); _ = m.presentation(now:0.5,goheiAllowed:true)
+    m.alert("额度快用完了！", level:1, now:1)
+    let a=m.presentation(now:1.6,goheiAllowed:true), b=m.presentation(now:5,goheiAllowed:true), c=m.presentation(now:9.5,goheiAllowed:true)
+    return a.node == "react_gohei" && a.artwork == .gohei && a.caption == "额度快用完了！" && a.balloon == .shout
+        && b.node == "idle_relaxed" && b.caption == "额度快用完了！" && c.caption.isEmpty
+}
+check("a MacOps warning while she eats at work is said over the bowl") {
+    let m=eatingAt(3); m.alert("磁盘快满了！", level:1, now:1)
+    let p=m.presentation(now:2,availableWorkTiers:all,goheiAllowed:true)
+    return p.node == "work_eating_task_3" && p.artwork == .workEatingTier3 && p.caption == "磁盘快满了！"
+}
+check("MacOps information is a short plain line, even with the work remarks switched off") {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.remarksEnabled=false; m.setBase("idle",now:0); _ = m.presentation(now:0.5,goheiAllowed:true)
+    m.alert("有条新消息", level:0, now:1)
+    let p=m.presentation(now:2,goheiAllowed:true)
+    return p.node == "idle_relaxed" && p.caption == "有条新消息" && p.balloon == .speech && m.presentation(now:6.5,goheiAllowed:true).caption.isEmpty
+}
+check("a MacOps warning wakes her from night sleep; information lets her sleep") {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.clock = { PetClock(hour:2,month:6,day:15) }; m.setBase("idle",now:0)
+    var t = 0.5; while t < 1300 { _ = m.presentation(now:t,nightSleepAllowed:true); t += 1 }
+    let asleep = m.presentation(now:1300,nightSleepAllowed:true).node == "night_sleep"
+    m.alert("有条新消息", level:0, now:1301); let still = m.presentation(now:1302,nightSleepAllowed:true).node == "night_sleep"
+    m.alert("额度见底了！", level:2, now:1303); let woke = m.presentation(now:1303.5,nightSleepAllowed:true)
+    return asleep && still && woke.node == "night_wake" && woke.caption == "额度见底了！"
+}
+check("MacOps lines and batches fit the balloon") {
+    PetLines.macops.values.joined().allSatisfy { $0.count <= 9 } && PetLines.macops.count == 4 && PetLines.macops["session_emergency"]?[1] == "这步做完就收尾！"
+        && PetLines.macopsBatch(3, critical: true) == "3条提醒，有急的！" && PetLines.macopsBatch(12, critical: false) == "攒了好多提醒！"
+}
+// Dot's messages: announced in her words, like MacOps news, under their own trace.
+check("Dot's lines and batches fit the balloon") {
+    PetLines.dot.count == 3 && PetLines.dot.allSatisfy { $0.count <= 9 }
+        && [2, 9, 10, 42].allSatisfy { PetLines.dotBatch($0, critical: false).count <= 9 && PetLines.dotBatch($0, critical: true).count <= 9 }
+        && PetLines.dotBatch(3, critical: false) == "Dot留了3条话" && PetLines.dotBatch(12, critical: true) == "一堆话，有急的！"
+}
+check("a message from Dot is said over the bowl without changing the scene, and is traced as dot_alert") {
+    let m=eatingAt(3); var traced=[String]()
+    m.onTrace = { kind, detail in if kind.hasSuffix("_alert") { traced.append(kind + ":" + (detail["shown"] ?? "")) } }
+    m.alert(PetLines.dot[0], level:0, now:1, source:"dot")
+    let p=m.presentation(now:2,availableWorkTiers:all,goheiAllowed:true)
+    m.alert("磁盘快满了！", level:1, now:20)
+    return p.node == "work_eating_task_3" && p.artwork == .workEatingTier3 && p.caption == "Dot捎话来了" && traced == ["dot_alert:remark", "macops_alert:remark"]
+}
+check("an ordinary message from Dot lets her sleep; an urgent one wakes her") {
+    let m=PetBehavior(now:0); m.idleAutonomy=false; m.clock = { PetClock(hour:2,month:6,day:15) }; m.setBase("idle",now:0)
+    var t = 0.5; while t < 1300 { _ = m.presentation(now:t,nightSleepAllowed:true); t += 1 }
+    m.alert(PetLines.dot[0], level:0, now:1301, source:"dot"); let still = m.presentation(now:1302,nightSleepAllowed:true).node == "night_sleep"
+    m.alert(PetLines.dot[2], level:2, now:1303, source:"dot"); let woke = m.presentation(now:1303.5,nightSleepAllowed:true)
+    return still && woke.node == "night_wake" && woke.caption == "Dot说有急事！"
+}
 print("Dialogue, remark, balloon, tea, yawn, bridge, waiting, droop, night sleep, gohei, float, sweep, sitting, stretch, wait reminder, occasion, kotatsu and tally checks passed; total \(checks.count)")
 print(String(data:try JSONSerialization.data(withJSONObject:["status":"pass","count":checks.count,"checks":checks],options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

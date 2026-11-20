@@ -430,6 +430,25 @@ enum PetLines {
     static let annoyedEating = ["先让我吃完！", "吃饭都不安生"]
     /// The onigiri frown at the end of an idle meal: nobody clicked, she just caught someone looking.
     static let mealFrown = ["看什么看，没你的", "饭团里没梅干？", "别盯着我吃饭"]
+    /// MacOps news, by kind, for the levels info, warn and critical. A kind MacOps adds later falls back to `macopsByLevel`.
+    static let macops: [String: [String]] = [
+        "quota": ["额度用了不少了", "额度快用完了！", "额度见底了！"],
+        "disk": ["磁盘有点挤了", "磁盘快满了！", "磁盘要满了！快！"],
+        "session_over": ["有对话该换了", "该换个对话框了", "对话撑不住了！"],
+        // Still running, but one task has run the context past the emergency line: finish this step, then wrap up.
+        "session_emergency": ["对话快撑满了", "这步做完就收尾！", "对话要爆了！"],
+    ]
+    static let macopsByLevel = ["有条新消息", "有事要你看看", "出事了！快看！"]
+    /// Several at once: one line for the lot.
+    static func macopsBatch(_ count: Int, critical: Bool) -> String {
+        count > 9 ? (critical ? "好多提醒，有急的！" : "攒了好多提醒！") : (critical ? "\(count)条提醒，有急的！" : "攒了\(count)条提醒")
+    }
+    /// Dot, the user's cloud agent in the Codex app, left a message: for the levels info, warn and critical. She only
+    /// announces it; Dot's own words are in the panel.
+    static let dot = ["Dot捎话来了", "Dot有事找你", "Dot说有急事！"]
+    static func dotBatch(_ count: Int, critical: Bool) -> String {
+        count > 9 ? (critical ? "一堆话，有急的！" : "Dot留了一堆话") : (critical ? "\(count)条话，有急的！" : "Dot留了\(count)条话")
+    }
     /// The execution: her last warning while the gohei comes up, the spell's name, and the verdict afterwards.
     static let executionDraw = ["事不过三", "你自找的", "说了别闹"]
     static let executionSpell = "灵符！梦想封印！"
@@ -593,6 +612,9 @@ enum PetLines {
         lines += roundEndedSeasonal.values.joined()
         lines += stretchSeasonal.values
         lines += executionDraw + [executionSpell] + executionDone + mealFrown
+        lines += macops.values.joined() + macopsByLevel
+        lines += [2, 9, 10, 42].flatMap { [macopsBatch($0, critical: false), macopsBatch($0, critical: true)] }
+        lines += dot + [2, 9, 10, 42].flatMap { [dotBatch($0, critical: false), dotBatch($0, critical: true)] }
         lines += [fortuneShake, fortuneSelf] + rebattle + rebattleSerious + flight + guest + guestAsks + guestPours + guestThanks + guestBye
         lines += PetAction.interludes.flatMap { interlude[$0]! } + [dozing]
         lines += fortune.values.joined()
@@ -1353,6 +1375,26 @@ final class PetBehavior {
         trace("action_start", ["action": next.rawValue, "base": base,
                                "duration": PetBehavior.seconds(spec(next).duration ?? 0)])
         return true
+    }
+
+    /// MacOps has news for the user (`level` 0 info, 1 warn, 2 critical). Standing with nothing going on, a warning brings out
+    /// the gohei; anywhere else she says it over what she is doing, so the scene never changes for it. A warning wakes her
+    /// from night sleep. It is not a work remark: the remark switch does not silence it.
+    /// Messages from Dot come the same way, under their own trace name (`source`).
+    func alert(_ line: String, level: Int, now: Double, source: String = "macops") {
+        expire(now: now)
+        let hold = level >= 1 ? 8.0 : 5.0
+        var shown = "remark"
+        if isSleeping {
+            guard level >= 1 else { trace(source + "_alert", ["level": String(level), "line": line, "shown": "asleep"]); return }
+            clickCount = 0; wake(now: now, line: line); shown = "wake"
+        } else if level >= 1, currentScene() == .idle, action == nil, goheiVisible, ["idle", "round_ended"].contains(base), !dragging,
+                  start(.gohei, now: now) {
+            reactionScene = .idle; reactionLine = line; shown = "gohei"
+        }
+        remark = (line, now, now + hold, nil)
+        lastRemark = now
+        trace(source + "_alert", ["level": String(level), "line": line, "shown": shown])
     }
 
     private func wake(now: Double, line: String?) {

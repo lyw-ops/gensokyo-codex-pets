@@ -20,7 +20,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 ## Current summary
 
 <!-- BEGIN GENERATED SUMMARY -->
-**2 blocked** · **31 complete** · **7 consumer integration** · **2 implementation** · **7 visual review**
+**2 blocked** · **31 complete** · **8 consumer integration** · **2 implementation** · **1 publication** · **7 visual review**
 <!-- END GENERATED SUMMARY -->
 
 ## Task register
@@ -32,6 +32,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-CHANCE-TABLE-001`](STATUS.md#reimu-chance-table-001) | **visual review** | visual review |
 | [`REIMU-CUTER-STANDING-INTAKE-001`](STATUS.md#reimu-cuter-standing-intake-001) | **blocked** | blocked |
 | [`REIMU-DIALOGUE-ACTIONS-001`](STATUS.md#reimu-dialogue-actions-001) | **complete** | — |
+| [`REIMU-DOT-INBOX-001`](STATUS.md#reimu-dot-inbox-001) | **consumer integration** | consumer integration |
 | [`REIMU-EATING-KEYFRAMES-INTAKE-001`](STATUS.md#reimu-eating-keyframes-intake-001) | **complete** | — |
 | [`REIMU-EATING-KEYFRAMES-RUNTIME-001`](STATUS.md#reimu-eating-keyframes-runtime-001) | **complete** | — |
 | [`REIMU-EVENING-SAKE-001`](STATUS.md#reimu-evening-sake-001) | **consumer integration** | consumer integration |
@@ -44,6 +45,7 @@ their decision records ([`docs/decisions/`](../docs/decisions/)).
 | [`REIMU-INBETWEENS-BREATH-001`](STATUS.md#reimu-inbetweens-breath-001) | **complete** | — |
 | [`REIMU-KOTATSU-001`](STATUS.md#reimu-kotatsu-001) | **complete** | — |
 | [`REIMU-LINE-REVIEW-2-001`](STATUS.md#reimu-line-review-2-001) | **visual review** | visual review |
+| [`REIMU-MACOPS-001`](STATUS.md#reimu-macops-001) | **publication** | publication |
 | [`REIMU-MANGA-BALLOONS-001`](STATUS.md#reimu-manga-balloons-001) | **complete** | — |
 | [`REIMU-NIGHT-SLEEP-001`](STATUS.md#reimu-night-sleep-001) | **complete** | — |
 | [`REIMU-OMIKUJI-001`](STATUS.md#reimu-omikuji-001) | **consumer integration** | consumer integration |
@@ -91,6 +93,7 @@ flowchart LR
     N_REIMU_CHANCE_TABLE_001["◐ REIMU-CHANCE-TABLE-001<br/>One table for every chance, the day's fortune leaning on the pleasant surprises, and a sleepy stand-up<br/>stage: visual review"]
     N_REIMU_CUTER_STANDING_INTAKE_001["! REIMU-CUTER-STANDING-INTAKE-001<br/>Prepare a cuter, more chibi standing figure<br/>stage: blocked"]
     N_REIMU_DIALOGUE_ACTIONS_001["✓ REIMU-DIALOGUE-ACTIONS-001<br/>Event remarks, a deeper click ladder and eyelid beats from Reimu's persona<br/>stage: complete"]
+    N_REIMU_DOT_INBOX_001["◐ REIMU-DOT-INBOX-001<br/>Reimu relays messages that Dot leaves in a local inbox<br/>stage: consumer integration"]
     N_REIMU_EATING_KEYFRAMES_INTAKE_001["✓ REIMU-EATING-KEYFRAMES-INTAKE-001<br/>Author hand and mouth eating keyframes for the work tiers<br/>stage: complete"]
     N_REIMU_EATING_KEYFRAMES_RUNTIME_001["✓ REIMU-EATING-KEYFRAMES-RUNTIME-001<br/>Play the eating keyframe loops in the native pet (all five work tiers)<br/>stage: complete"]
     N_REIMU_EVENING_SAKE_001["◐ REIMU-EVENING-SAKE-001<br/>An evening drink of sake as a break after work, and interruptions counted as setbacks for the talismans<br/>stage: consumer integration"]
@@ -103,6 +106,7 @@ flowchart LR
     N_REIMU_INBETWEENS_BREATH_001["✓ REIMU-INBETWEENS-BREATH-001<br/>In-between poses for four actions, a breathing pose for sleep, and README media<br/>stage: complete"]
     N_REIMU_KOTATSU_001["✓ REIMU-KOTATSU-001<br/>The winter kotatsu and mandarin orange in place of the tea break<br/>stage: complete"]
     N_REIMU_LINE_REVIEW_2_001["◐ REIMU-LINE-REVIEW-2-001<br/>Second line review: the 113 lines written since the 1.27 review, checked by Codex against Reimu's character<br/>stage: visual review"]
+    N_REIMU_MACOPS_001["◐ REIMU-MACOPS-001<br/>Reimu announces MacOps events and shows its status panel<br/>stage: publication"]
     N_REIMU_MANGA_BALLOONS_001["✓ REIMU-MANGA-BALLOONS-001<br/>Draw Reimu's lines as manga speech balloons<br/>stage: complete"]
     N_REIMU_NIGHT_SLEEP_001["✓ REIMU-NIGHT-SLEEP-001<br/>Sleeping at the low table late at night, with rules for falling asleep and waking<br/>stage: complete"]
     N_REIMU_OMIKUJI_001["◐ REIMU-OMIKUJI-001<br/>The day's paper fortune, drawn by the first click of the day<br/>stage: consumer integration"]
@@ -138,6 +142,7 @@ flowchart LR
     N_REIMU_YINYANG_ORBS_001["◐ REIMU-YINYANG-ORBS-001<br/>Yin-yang orbs floating beside her while four or more tasks run<br/>stage: consumer integration"]
     N_REIMU_GUEST_MARISA_001 --> N_REIMU_CHANCE_TABLE_001
     N_REIMU_SCENE_REACTIONS_001 --> N_REIMU_DIALOGUE_ACTIONS_001
+    N_REIMU_MACOPS_001 --> N_REIMU_DOT_INBOX_001
     N_REIMU_TIER_FACE_LOOPS_RUNTIME_001 --> N_REIMU_EATING_KEYFRAMES_INTAKE_001
     N_REIMU_EATING_KEYFRAMES_INTAKE_001 --> N_REIMU_EATING_KEYFRAMES_RUNTIME_001
     N_REIMU_TIER_FACE_LOOPS_RUNTIME_001 --> N_REIMU_EATING_KEYFRAMES_RUNTIME_001
@@ -154,6 +159,7 @@ flowchart LR
     N_REIMU_GOHEI_FLOAT_SWEEP_001 --> N_REIMU_INBETWEENS_BREATH_001
     N_REIMU_STRETCH_NAG_OCCASIONS_001 --> N_REIMU_KOTATSU_001
     N_REIMU_CHANCE_TABLE_001 --> N_REIMU_LINE_REVIEW_2_001
+    N_REIMU_EXECUTION_001 --> N_REIMU_MACOPS_001
     N_REIMU_DIALOGUE_ACTIONS_001 --> N_REIMU_MANGA_BALLOONS_001
     N_REIMU_POOF_BRIDGE_001 --> N_REIMU_NIGHT_SLEEP_001
     N_REIMU_STANDING_YAWN_001 --> N_REIMU_NIGHT_SLEEP_001
@@ -205,7 +211,7 @@ flowchart LR
     classDef active fill:#ffedd5,stroke:#c2410c,color:#431407;
     classDef blocked fill:#fee2e2,stroke:#b91c1c,color:#450a0a;
     class N_REIMU_DIALOGUE_ACTIONS_001,N_REIMU_EATING_KEYFRAMES_INTAKE_001,N_REIMU_EATING_KEYFRAMES_RUNTIME_001,N_REIMU_FAILURE_DROOP_001,N_REIMU_GOHEI_FLOAT_SWEEP_001,N_REIMU_INBETWEENS_BREATH_001,N_REIMU_KOTATSU_001,N_REIMU_MANGA_BALLOONS_001,N_REIMU_NIGHT_SLEEP_001,N_REIMU_POOF_BRIDGE_001,N_REIMU_SCENE_REACTIONS_001,N_REIMU_SHORT_MENU_001,N_REIMU_SILENT_SESSION_001,N_REIMU_SIT_BRIDGE_001,N_REIMU_STANDING_YAWN_001,N_REIMU_STRETCH_NAG_OCCASIONS_001,N_REIMU_TALLY_DELIGHT_001,N_REIMU_TEA_BREAK_001,N_REIMU_TIER_EMOTE_LOOPS_INTAKE_001,N_REIMU_TIER_EMOTE_LOOPS_RUNTIME_001,N_REIMU_TIER_FACE_LOOPS_INTAKE_001,N_REIMU_TIER_FACE_LOOPS_RUNTIME_001,N_REIMU_TIER1_INTAKE_001,N_REIMU_TIER1_RUNTIME_001,N_REIMU_TIER2_RUNTIME_001,N_REIMU_TIER3_RUNTIME_001,N_REIMU_TIER4_INTAKE_001,N_REIMU_TIER4_RUNTIME_001,N_REIMU_TIER5_INTAKE_001,N_REIMU_TIER5_RUNTIME_001,N_REIMU_WORK_INTERLUDES_001 complete;
-    class N_REIMU_ACTIONS_001,N_REIMU_CHANCE_TABLE_001,N_REIMU_EVENING_SAKE_001,N_REIMU_EXECUTION_001,N_REIMU_GUEST_MARISA_001,N_REIMU_GUEST_SWITCH_001,N_REIMU_GUEST_TEA_001,N_REIMU_LINE_REVIEW_2_001,N_REIMU_OMIKUJI_001,N_REIMU_REBATTLE_FLIGHT_001,N_REIMU_SEASONAL_BREAKS_001,N_REIMU_SELF_FORTUNE_001,N_REIMU_WAITING_SLOUCH_001,N_REIMU_WORK_START_VARIETY_001,N_REIMU_WORK_TRANSITIONS_001,N_REIMU_YINYANG_ORBS_001 active;
+    class N_REIMU_ACTIONS_001,N_REIMU_CHANCE_TABLE_001,N_REIMU_DOT_INBOX_001,N_REIMU_EVENING_SAKE_001,N_REIMU_EXECUTION_001,N_REIMU_GUEST_MARISA_001,N_REIMU_GUEST_SWITCH_001,N_REIMU_GUEST_TEA_001,N_REIMU_LINE_REVIEW_2_001,N_REIMU_MACOPS_001,N_REIMU_OMIKUJI_001,N_REIMU_REBATTLE_FLIGHT_001,N_REIMU_SEASONAL_BREAKS_001,N_REIMU_SELF_FORTUNE_001,N_REIMU_WAITING_SLOUCH_001,N_REIMU_WORK_START_VARIETY_001,N_REIMU_WORK_TRANSITIONS_001,N_REIMU_YINYANG_ORBS_001 active;
     class N_REIMU_CUTER_STANDING_INTAKE_001,N_REIMU_PROPS_OFFERING_BOX_INTAKE_001 blocked;
 ```
 <!-- END GENERATED TREE -->

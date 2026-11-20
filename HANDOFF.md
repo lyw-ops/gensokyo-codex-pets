@@ -1,5 +1,35 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-20 18:54 1.55 / build 57：Dot 的话由灵梦转告（用户「可以，安装」）
+
+- **已安装**（18:54）。回退包 `build/reimu-1.55-install-20261120/rollback-1.54-build56.zip`。加载器 31 项正常，启动日志 1.55 / build 57。
+- 没有往真实收件箱写测试消息；等 Dot 第一次留言时看日志里的 `dot` / `dot_alert`。
+
+- 用户问能不能把 Codex 的 Dot 的消息放进桌宠，听完做法说「做吧」。Dot 的正文只在云端，本机读不到；做法是 Dot 自己执行
+  `ReimuPet --dot-say 正文 [--dot-title …] [--dot-level …]`，写进 `~/.local/share/reimu-pet/dot/events.jsonl`，桌宠像读 MacOps 那样读。
+- 新文件 `desktop/macos/Dot.swift`；`PetLines.dot`、`alert(… source:)`；`main.swift` 的 `--dot-say`、`pollDot`、面板、菜单、开关 `noDot`；swiftc 现在七个文件。
+- 构建方式：只换可执行文件的 1.54 副本。行为 497、原生 73、27 个资源测试通过；预览副本实跑通报成功。门禁没跑（git 卡住）。
+- 给 Dot 的指令在 `build/reimu-dot-inbox-v1/dot-instruction.md`，要用户自己贴。**Dot 能否在本机执行并写文件还没验证。**
+- 记录 `docs/decisions/2026-11-20-reimu-dot-inbox.md`。未提交（iCloud，同下）。
+
+## 2026-11-20 18:38 1.54 / build 56：MacOps 面板重做（用户「可以，安装」）
+
+- 面板换成 SwiftUI 卡片（`MacOpsPanelView` / `MacOpsPanelModel`，在 `MacOps.swift`）：毛玻璃窗口、颜色条、圆体和等宽数字、超线对话单行。
+- 测试同 1.53，全部通过。回退包 `build/reimu-1.54-install-20261120/rollback-1.53-build55.zip`。审阅图 `build/reimu-macops-v1/macops-panel-v2-*.png`。
+- 1.53 已在 18:13 真实提醒过一次（session_over）。**仍未提交**（iCloud，同下）。
+
+## 2026-11-20 18:07 1.53 / build 55：灵梦接管 MacOps 的提醒（用户「可以，安装」）
+
+- MacOps 会话（「MacBook 管理项目」）转来用户的要求：MacOps 的提醒都由灵梦说，加一个状态面板。只读 `~/.local/share/macops/state/`。
+- 新文件 `desktop/macos/MacOps.swift`；`PetBehavior.alert()` 和 `PetLines.macops`（quota、disk、session_over、session_emergency + 通用句 + 合并句）；
+  `main.swift` 每 5 秒轮询、提醒后 30 秒内点她开面板、右键「MacOps 状态…」、「行为」开关 `noMacOps`、菜单栏 ⚠︎N；`build.py` 编进 MacOps.swift。
+- 构建命令里的 swiftc 现在是六个文件（多了 MacOps.swift）。可选参数 `--macops-root DIR`。
+- 行为 494 项、原生 72 项、27 个资源包测试通过；端到端在预览副本 + 状态目录临时副本上测过。回退包 `build/reimu-1.53-install-20261120/rollback-1.52-build54.zip`。
+- 正式运行：18:07 首次运行说了「额度快用完了！」（真实的 Codex 94%）。已告诉 MacOps 会话可以关掉它的系统通知。
+- **未提交**：仓库 1406 个文件（含 git 数据包）被 iCloud 移到云端，git 卡住；要用户让 iCloud 下载或把仓库移出 iCloud，之后提交 1.53 的改动和这些记录。
+
+记录见 `docs/decisions/2026-11-20-reimu-macops-alerts.md`。
+
 ## 2026-11-12 17:53 1.52 / build 54：坐着连点不再切图，皱眉图挪进挂机（用户「可以，安装」）
 
 - 用户觉得吃饭时连点切到饭团皱眉图格格不入，想把它当挂机的一部分。坐着（工作吃饭、收工茶、季节点心、托腮等回复）时第四下现在保留原画面，只换台词。

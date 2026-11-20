@@ -497,7 +497,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.52','54') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.55','57') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -602,7 +602,7 @@ def main():
     (app/'Contents/Info.plist').write_bytes(plistlib.dumps(info))
     root=Path(__file__).parent
     subprocess.run(['xcrun','swiftc','-swift-version','5','-O','-target','arm64-apple-macosx13.0',
-                    str(root/'main.swift'),str(root/'WorkStatus.swift'),str(root/'PetBehavior.swift'),str(root/'StatusBubble.swift'),str(root/'SpeechBalloon.swift'),'-o',str(binary/'ReimuPet'),
+                    str(root/'main.swift'),str(root/'WorkStatus.swift'),str(root/'PetBehavior.swift'),str(root/'StatusBubble.swift'),str(root/'SpeechBalloon.swift'),str(root/'MacOps.swift'),str(root/'Dot.swift'),'-o',str(binary/'ReimuPet'),
                     '-framework','AppKit','-framework','CryptoKit'],check=True)
     # Finder can tag a newly created .app even when copyfile preserved only bytes.
     # Remove only signing-incompatible metadata from this new output, never sources.
