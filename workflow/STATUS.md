@@ -38,7 +38,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-SHORT-MENU-001` · Shorter context menu: status line, three actions, three submenus and Quit | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001` |
 | `REIMU-SILENT-SESSION-001` · A silent session must not mask a finished round | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TALLY-DELIGHT-001` |
 | `REIMU-SIT-BRIDGE-001` · Drawn sit-down and stand-up poses inside the display bridge | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
-| `REIMU-SLIM-FRAMES-001` · Ship each frame as the rectangle that differs from its base so the app takes less disk space | consumer-vertical-slice | **publication** | specification, implementation, technical, visual, consumer, publication | — |
+| `REIMU-SLIM-FRAMES-001` · Ship each frame as the rectangle that differs from its base so the app takes less disk space | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | — |
 | `REIMU-STANDING-YAWN-001` · Standing yawn for sleepy clicks and late greetings | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
 | `REIMU-STRETCH-NAG-OCCASIONS-001` · A stretch after work, reminders while waiting, and dated occasion lines | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-INBETWEENS-BREATH-001` |
 | `REIMU-TALLY-DELIGHT-001` · The shrine's daily tally of visitors and her delight at a milestone | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-KOTATSU-001` |
@@ -484,16 +484,16 @@ Derived stage: **complete**.
 <a id="reimu-slim-frames-001"></a>
 ## `REIMU-SLIM-FRAMES-001` · Ship each frame as the rectangle that differs from its base so the app takes less disk space
 
-Derived stage: **publication**.
+Derived stage: **complete**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
 | specification | yes | `ready` | [2026-11-21-reimu-slim-frames.md](../docs/decisions/2026-11-21-reimu-slim-frames.md) | The user found the app too large (242 MB, 214 MB of it frame PNGs) and chose the changed-rectangle approach ("Slim the app" on 2026-11-20): pixels must stay exactly the approved ones. |
-| implementation | yes | `ready` | [2026-11-21-reimu-slim-frames.md](../docs/decisions/2026-11-21-reimu-slim-frames.md) | FramePatches.swift (packing, PatchedFrame, verification), Clip.load reads pinned patches.json tables, --pack-frames and --verify-frame-patches modes, build.py packs after compiling and pins PetFramePatches. |
+| implementation | yes | `ready` | [2026-11-21-reimu-slim-frames.md](../docs/decisions/2026-11-21-reimu-slim-frames.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/8bf56e8b31452a3d48bc21ae544658ff8cb254cb) | FramePatches.swift (packing, PatchedFrame, verification), Clip.load reads pinned patches.json tables, --pack-frames and --verify-frame-patches modes, build.py packs after compiling and pins PetFramePatches. |
 | technical | yes | `passed` | [2026-11-21-reimu-slim-frames.md](../docs/decisions/2026-11-21-reimu-slim-frames.md), [pack.log](../build/reimu-1.57-install-20261121/review/pack.log), [selftest-render-compare.txt](../build/reimu-1.57-install-20261121/review/selftest-render-compare.txt) | Packing proved every one of 399 patches rebuilds the decoded original byte for byte and draws identically at 160 and 400 points on a 2x screen. The asset report equals 1.56's, 27 package and status tests, the behavior tests and 73 native checks pass, and every self-test render that shows her is byte-identical to 1.56. |
 | visual | yes | `not_required` | [2026-11-21-reimu-slim-frames.md](../docs/decisions/2026-11-21-reimu-slim-frames.md) | No pixel of her drawings changes; the self-test renders of 1.56 and 1.57 that show her are byte-identical. |
 | consumer | yes | `verified` | [2026-11-21-reimu-slim-frames.md](../docs/decisions/2026-11-21-reimu-slim-frames.md), [installed-assets.json](../build/reimu-1.57-install-20261121/installed-assets.json) | Installed as 1.57/build 59 at 01:37 on 2026-11-21 after the user's "可以，安装": 86 MB instead of 242 MB, every asset reason none, the launch logged as 1.57 with animation verified, and the first minutes ran the tier-5 work meal from patched frames with no frame_patch_failed line. |
-| publication | yes | `pending` | [2026-11-21-reimu-slim-frames.md](../docs/decisions/2026-11-21-reimu-slim-frames.md) | To be pushed to origin/main. |
+| publication | yes | `published` | [2026-11-21-reimu-slim-frames.md](../docs/decisions/2026-11-21-reimu-slim-frames.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/8bf56e8b31452a3d48bc21ae544658ff8cb254cb) | The commit is on origin/main; the repository gate passed before it. |
 
 <a id="reimu-standing-yawn-001"></a>
 ## `REIMU-STANDING-YAWN-001` · Standing yawn for sleepy clicks and late greetings

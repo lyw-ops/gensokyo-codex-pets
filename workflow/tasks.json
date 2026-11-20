@@ -3202,7 +3202,8 @@
         "implementation": {
           "status": "ready",
           "evidence": [
-            "docs/decisions/2026-11-21-reimu-slim-frames.md"
+            "docs/decisions/2026-11-21-reimu-slim-frames.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/8bf56e8b31452a3d48bc21ae544658ff8cb254cb"
           ],
           "note": "FramePatches.swift (packing, PatchedFrame, verification), Clip.load reads pinned patches.json tables, --pack-frames and --verify-frame-patches modes, build.py packs after compiling and pins PetFramePatches."
         },
@@ -3231,11 +3232,12 @@
           "note": "Installed as 1.57/build 59 at 01:37 on 2026-11-21 after the user's \"\u53ef\u4ee5\uff0c\u5b89\u88c5\": 86 MB instead of 242 MB, every asset reason none, the launch logged as 1.57 with animation verified, and the first minutes ran the tier-5 work meal from patched frames with no frame_patch_failed line."
         },
         "publication": {
-          "status": "pending",
+          "status": "published",
           "evidence": [
-            "docs/decisions/2026-11-21-reimu-slim-frames.md"
+            "docs/decisions/2026-11-21-reimu-slim-frames.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/8bf56e8b31452a3d48bc21ae544658ff8cb254cb"
           ],
-          "note": "To be pushed to origin/main."
+          "note": "The commit is on origin/main; the repository gate passed before it."
         }
       }
     }
