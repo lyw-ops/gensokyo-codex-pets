@@ -1,5 +1,17 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-11-20 19:45 两个仓库搬出 iCloud（用户「可以，迁」）
+
+- 新位置：`~/gensokyo-codex-pets`、`~/Spirite harness`（不在 iCloud 里，不会再被卸载成占位文件）。
+  旧路径 `~/Documents/ChatGPT/gensokyo-codex-pets`、`~/Documents/ChatGPT/Spirite harness` 现在是指向新位置的链接（带 `com.apple.fileprovider.ignore#P`，iCloud 不同步链接本身），旧脚本和配置照常能用。
+- 搬法：逐个文件 APFS 克隆（不占新空间），云端占位文件跳过——iCloud 一直不送它们（下载请求挂了 40 多分钟）。
+  跳过的：本仓库 1244 个（都未被跟踪：`build/` 里的旧审阅素材和工具包、iCloud 生成的 ` 2` 重名副本 71 个），Harness 169 个（`.venv` 里的包文件和 `build/verification*`）。
+  它们留在改名后的旧文件夹 `~/Documents/ChatGPT/<名字>.icloud-old` 里，没删。清单在会话临时目录，没进仓库。
+- 核对：两边 `git fsck` 只有悬空对象、`git ls-files -s` 与旧位置一致、`main...origin/main`、工作区干净（重名副本没带过来，`git status` 不再列出它们）。
+- Harness 的 `.venv` 缺了真包文件（`attrs/__init__.py` 等），在新位置按原版本重建（`pip install '.[dev]' ./adapters/openai`，sprite-harness 0.8.0）；旧的移到 `~/Spirite harness/build/venv-before-move-20261120`。本仓库 `.venv` 是相对链接，照旧指向它。
+- 搬完：Harness 674 项测试、本仓库门禁、行为 499 项通过。已安装的应用和 launchd 任务不引用仓库路径，不用动。
+- 仓库里还写着旧路径的只有历史记录（交接、验证日志），没改。`~/.codex/config.toml` 的两个项目条目和 `~/.claude/settings.json` 的自动模式说明还写旧路径；靠链接仍然有效，改不改由用户定。
+
 ## 2026-11-20 19:23 1.56 / build 58：Dot 的通报留到被点为止（用户「可以，安装」）
 
 - **已安装**（19:23）。回退包 `build/reimu-1.56-install-20261120/rollback-1.55-build57.zip`。 已发布：提交 `129ebd9`。加载器 31 项正常，启动日志 1.56 / build 58。
