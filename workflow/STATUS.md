@@ -2,7 +2,7 @@
 
 > Generated from `workflow/tasks.json`; do not edit by hand.
 
-Ledger date: **2026-11-12**.
+Ledger date: **2026-12-08**.
 
 A gate records one claim only. In particular, `technical: passed` never supplies visual, consumer, installation, or publication evidence.
 
@@ -26,6 +26,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-KOTATSU-001` · The winter kotatsu and mandarin orange in place of the tea break | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-STRETCH-NAG-OCCASIONS-001` |
 | `REIMU-LINE-REVIEW-2-001` · Second line review: the 113 lines written since the 1.27 review, checked by Codex against Reimu's character | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | `REIMU-CHANCE-TABLE-001` |
 | `REIMU-MACOPS-001` · Reimu announces MacOps events and shows its status panel | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-EXECUTION-001` |
+| `REIMU-MACOPS-OPEN-001` · Open the conversation a MacOps reminder is about when it is clicked in the status panel | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | — |
 | `REIMU-MANGA-BALLOONS-001` · Draw Reimu's lines as manga speech balloons | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
 | `REIMU-NIGHT-SLEEP-001` · Sleeping at the low table late at night, with rules for falling asleep and waking | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-STANDING-YAWN-001` |
 | `REIMU-OMIKUJI-001` · The day's paper fortune, drawn by the first click of the day | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-SEASONAL-BREAKS-001` |
@@ -312,6 +313,20 @@ Derived stage: **complete**.
 | visual | yes | `approved` | [2026-11-20-reimu-macops-alerts.md](../docs/decisions/2026-11-20-reimu-macops-alerts.md), [macops-panel-review.png](../build/reimu-macops-v1/macops-panel-review.png), [macops-panel-v2-light.png](../build/reimu-macops-v1/macops-panel-v2-light.png) | No new artwork. The panel was shown to the user as a render from a copy of the real data; the user replied "可以，安装" on 2026-11-20. |
 | consumer | yes | `verified` | [2026-11-20-reimu-macops-alerts.md](../docs/decisions/2026-11-20-reimu-macops-alerts.md) | Installed as 1.53/build 55 at 18:07 on 2026-11-20. On its first run the installed app read the real events.jsonl and said "额度快用完了！" for the Codex weekly 94% event (macops and macops_alert lines in the behavior log); the read position was saved. Not yet seen: the panel opened by a real click. At 18:13 the installed 1.53 announced a real session_over event (warn) with "该换个对话框了". The panel was rebuilt as SwiftUI cards in 1.54/build 56, installed at 18:38 after "可以，安装". |
 | publication | yes | `published` | [2026-11-20-reimu-macops-alerts.md](../docs/decisions/2026-11-20-reimu-macops-alerts.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/2d93168b8c79d5f285e641ba00884ff3328d41af) | The commit is on origin/main. It was pushed on 2026-11-20 once git worked again: the pack came back from iCloud on request, and 48 tracked files that iCloud would not deliver were restored from git's own objects after a size check. 1.53, 1.54 and 1.55 share this one commit because they overlap in the same files. |
+
+<a id="reimu-macops-open-001"></a>
+## `REIMU-MACOPS-OPEN-001` · Open the conversation a MacOps reminder is about when it is clicked in the status panel
+
+Derived stage: **consumer integration**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-12-08-reimu-macops-open-conversation.md](../docs/decisions/2026-12-08-reimu-macops-open-conversation.md) | The user asked on 2026-12-08 that clicking a MacOps reminder jump to its conversation. Events carry ref {tool, id}; Codex opens codex://threads/<id>, Claude opens claude://code/continue?session=local_… |
+| implementation | yes | `ready` | [2026-12-08-reimu-macops-open-conversation.md](../docs/decisions/2026-12-08-reimu-macops-open-conversation.md) | MacOpsLink builds the link only for well-formed ids; reminder and over-the-line rows with a link get an arrow, hover highlight and first-click handling; the pet opens the link, closes the panel and logs macops_open. |
+| technical | yes | `passed` | [2026-12-08-reimu-macops-open-conversation.md](../docs/decisions/2026-12-08-reimu-macops-open-conversation.md) | 73 native checks (the MacOps check now covers links for Codex and Claude refs and refuses null refs and malformed ids), the behavior tests and strict signing pass; a manual codex:// open loaded the target thread in Codex. |
+| visual | yes | `not_required` | [2026-12-08-reimu-macops-open-conversation.md](../docs/decisions/2026-12-08-reimu-macops-open-conversation.md) | None of her drawings change; the panel rows only gain an arrow and a hover highlight, described to the user before the install was approved. |
+| consumer | yes | `in_progress` | [2026-12-08-reimu-macops-open-conversation.md](../docs/decisions/2026-12-08-reimu-macops-open-conversation.md), [installed-assets.json](../build/reimu-1.58-install-20261208/installed-assets.json) | Installed as 1.58/build 60 at 17:41 on 2026-12-08 after the user's "可以，安装": every asset reason none, 399 patched frames verified, launch logged as 1.58. Verified once a real click logs macops_open with opened true. |
+| publication | yes | `pending` | [2026-12-08-reimu-macops-open-conversation.md](../docs/decisions/2026-12-08-reimu-macops-open-conversation.md) | Committed and pushed after the install; the commit link is recorded in a follow-up commit. |
 
 <a id="reimu-manga-balloons-001"></a>
 ## `REIMU-MANGA-BALLOONS-001` · Draw Reimu's lines as manga speech balloons

@@ -738,7 +738,11 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var guestEnabled: Bool { !preferences.bool(forKey: "noGuests") }
     /// MacOps news (~/.local/share/macops/state): she says it; the status panel shows the whole picture.
     lazy var macops = MacOpsFeed(root: option("--macops-root").map { URL(fileURLWithPath: $0) } ?? MacOpsFeed.defaultRoot)
-    lazy var macopsPanel = MacOpsPanelController()
+    lazy var macopsPanel: MacOpsPanelController = {
+        let controller = MacOpsPanelController()
+        controller.onOpen = { [weak self] in self?.openMacOpsLink($0) }
+        return controller
+    }()
     /// The switch for her MacOps news; on by default. Off, nothing is said, but the panel and the unread count stay.
     var macopsEnabled: Bool { !preferences.bool(forKey: "noMacOps") }
     /// Events read since the panel was last opened, newest last.
@@ -1044,6 +1048,13 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         macopsPanel.show(macopsPanelModel(), near: panel?.frame)
         log("macops_panel",["unread":String(macopsUnread.count)])
         macopsUnread = []; macopsPending = []; updateStatusTitle()
+    }
+    /// A reminder or an over-the-line row was clicked: open that conversation in its app, and get the floating panel
+    /// out of its way.
+    func openMacOpsLink(_ link: MacOpsLink) {
+        let opened = NSWorkspace.shared.open(link.url)
+        log("macops_open",["tool":link.tool,"id":link.id,"opened":opened ? "true" : "false"])
+        if opened { macopsPanel.window.orderOut(nil) }
     }
     @objc func toggleMacOps() {
         preferences.set(macopsEnabled, forKey: "noMacOps")
@@ -2034,6 +2045,20 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                             && shown.unreadCount == 1 && shown.events.first?.id == "c" && shown.events.contains { $0.id == "b" && $0.unread && $0.text == "内容b" },
                             "MacOps 面板内容不全")
                 // The real panel window holds the SwiftUI view.
+                // A reminder about a conversation opens it: Codex threads in the Codex app, Claude Code sessions in the Claude app.
+                let refLines = [#"{"id":"r1","time":"\#(fresh)","kind":"session_over","level":"warn","title":"t","text":"x","ref":{"tool":"codex","id":"01a250bf-e1ca-7a70-bb30-469a50d3bf7b","project":null,"pct":54.6}}"#,
+                                #"{"id":"r2","time":"\#(fresh)","kind":"session_over","level":"warn","title":"t","text":"x","ref":{"tool":"claude","id":"local_309a21b5-496b-4aac-9ddb-e85f4979ea8a"}}"#,
+                                #"{"id":"r3","time":"\#(fresh)","kind":"quota","level":"warn","title":"t","text":"x","ref":null}"#,
+                                #"{"id":"r4","time":"\#(fresh)","kind":"session_over","level":"warn","title":"t","text":"x","ref":{"tool":"codex","id":"../settings?x=1"}}"#,
+                                #"{"id":"r5","time":"\#(fresh)","kind":"session_over","level":"warn","title":"t","text":"x","ref":{"tool":"claude","id":"309a21b5-496b"}}"#]
+                let refs = refLines.compactMap { MacOpsEvent(line: Substring($0)) }
+                try require(refs.count == 5 && refs[0].link?.url.absoluteString == "codex://threads/01a250bf-e1ca-7a70-bb30-469a50d3bf7b"
+                            && refs[1].link?.url.absoluteString == "claude://code/continue?session=local_309a21b5-496b-4aac-9ddb-e85f4979ea8a"
+                            && refs[2].link == nil && refs[3].link == nil && refs[4].link == nil, "MacOps 提醒没有正确连到对话")
+                let linked = MacOpsPanelModel(summary:feed.loadSummary(), events:refs, unread:[], root:dir)
+                try require(linked.events.first { $0.id == "r1" }?.link?.tool == "codex" && linked.events.first { $0.id == "r3" }?.link == nil
+                            && shown.over[0].link == nil && MacOpsLink(tool:"Claude", id:"local_abc-1")?.url.absoluteString == "claude://code/continue?session=local_abc-1",
+                            "MacOps 面板的对话链接不对")
                 macopsPanel.set(shown); try require(macopsPanel.hosting.fittingSize.height > 300, "MacOps 面板没有排版")
                 // For review: the panel as the user would see it, light and dark, from the feed she was started with.
                 if let reportPath = option("--qa-report") {
@@ -2050,7 +2075,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 macopsPanel.window.orderOut(nil); macopsUnread = [all[1]]; macopsAlertedAt = now - 60
                 clicked(); try require(!macopsPanel.isOpen && macopsUnread.count == 1, "提醒过后很久单击仍打开了面板")
                 macopsUnread = []; updateStatusTitle(); behavior.cancelTransient(now:now)
-                checks.append("MacOps feed: missing files, change detection, read position by id then time, first-run window, bad lines, 1 MB+ tail, merged lines, panel text, click opens the panel only right after an alert")
+                checks.append("MacOps feed: missing files, change detection, read position by id then time, first-run window, bad lines, 1 MB+ tail, merged lines, panel text, conversation links, click opens the panel only right after an alert")
             }
             // Dot: its messages arrive only through `--dot-say`; the inbox is read like MacOps events and never logged.
             do {

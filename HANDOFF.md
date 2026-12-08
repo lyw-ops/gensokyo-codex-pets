@@ -1,5 +1,14 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-12-08 17:41 1.58 / build 60：MacOps 面板里点提醒跳到对应对话（用户「可以，安装」）
+
+- **已安装**（17:41）。回退包 `build/reimu-1.58-install-20261208/rollback-1.57-build59.zip`。加载器 32 项正常，399 个补丁帧核对通过，启动日志 1.58 / build 60。
+- 「最近提醒」和「超线对话」里带 `ref` 的行可以点：Codex 用 `codex://threads/<id>`，Claude 用 `claude://code/continue?session=local_…`；点了收起面板，日志记 `macops_open`。
+- 命令行 `swiftc` 没有 SwiftUI 宏插件：SwiftUI 视图里不能用 `@State`，用 `ObservableObject` + `@StateObject`。
+- 待确认：用户第一次真点之后，日志里有 `macops_open`、`opened` 为 true。Claude 链接还没实际点过。
+- `~/Library/Logs/ReimuPet/` 又一次在运行中被删（第二次），原因未查。
+- 记录在 `docs/decisions/2026-12-08-reimu-macops-open-conversation.md`，账本 `REIMU-MACOPS-OPEN-001`。
+
 ## 2026-11-21 01:37 1.57 / build 59：应用瘦身 242 MB → 86 MB（用户「可以，安装」）
 
 - **已安装**（01:37）。回退包 `build/reimu-1.57-install-20261121/rollback-1.56-build58.zip`。加载器 31 项正常，启动日志 1.57 / build 59。

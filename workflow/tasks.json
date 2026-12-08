@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-12",
+  "updated": "2026-12-08",
   "policy": {
     "gate_order": [
       "specification",
@@ -3238,6 +3238,64 @@
             "https://github.com/lyw-ops/gensokyo-codex-pets/commit/8bf56e8b31452a3d48bc21ae544658ff8cb254cb"
           ],
           "note": "The commit is on origin/main; the repository gate passed before it."
+        }
+      }
+    },
+    "REIMU-MACOPS-OPEN-001": {
+      "title": "Open the conversation a MacOps reminder is about when it is clicked in the status panel",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-12-08-reimu-macops-open-conversation.md"
+          ],
+          "note": "The user asked on 2026-12-08 that clicking a MacOps reminder jump to its conversation. Events carry ref {tool, id}; Codex opens codex://threads/<id>, Claude opens claude://code/continue?session=local_\u2026"
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-12-08-reimu-macops-open-conversation.md"
+          ],
+          "note": "MacOpsLink builds the link only for well-formed ids; reminder and over-the-line rows with a link get an arrow, hover highlight and first-click handling; the pet opens the link, closes the panel and logs macops_open."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-12-08-reimu-macops-open-conversation.md"
+          ],
+          "note": "73 native checks (the MacOps check now covers links for Codex and Claude refs and refuses null refs and malformed ids), the behavior tests and strict signing pass; a manual codex:// open loaded the target thread in Codex."
+        },
+        "visual": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-12-08-reimu-macops-open-conversation.md"
+          ],
+          "note": "None of her drawings change; the panel rows only gain an arrow and a hover highlight, described to the user before the install was approved."
+        },
+        "consumer": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-12-08-reimu-macops-open-conversation.md",
+            "build/reimu-1.58-install-20261208/installed-assets.json"
+          ],
+          "note": "Installed as 1.58/build 60 at 17:41 on 2026-12-08 after the user's \"\u53ef\u4ee5\uff0c\u5b89\u88c5\": every asset reason none, 399 patched frames verified, launch logged as 1.58. Verified once a real click logs macops_open with opened true."
+        },
+        "publication": {
+          "status": "pending",
+          "evidence": [
+            "docs/decisions/2026-12-08-reimu-macops-open-conversation.md"
+          ],
+          "note": "Committed and pushed after the install; the commit link is recorded in a follow-up commit."
         }
       }
     }

@@ -4,8 +4,37 @@ import SwiftUI
 /// MacOps (~/Documents/MacOps) watches this Mac — AI sessions over their context line, quotas, the disk — and
 /// writes what it finds to ~/.local/share/macops/state/. Reimu tells the user about it. This file only reads
 /// those files; nothing here writes to MacOps.
+/// The conversation an event or an over-the-line entry is about, as a link that opens it in its own app:
+/// a Codex thread in the Codex app, a Claude Code session in the Claude app. Only ids of the shape each app
+/// accepts make a link; anything else (no ref, another tool, an odd id) is simply not clickable.
+struct MacOpsLink: Equatable {
+    let tool: String, id: String, url: URL
+    init?(tool: String?, id: String?) {
+        guard let tool = tool?.lowercased(), let id, id.count <= 80 else { return nil }
+        let plain = id.unicodeScalars.allSatisfy { ($0.isASCII && CharacterSet.alphanumerics.contains($0)) || $0 == "-" || $0 == "_" }
+        guard plain else { return nil }
+        switch tool {
+        case "codex":
+            guard !id.isEmpty, !id.contains("_"), let url = URL(string: "codex://threads/\(id)") else { return nil }
+            self.url = url
+        case "claude":
+            guard id.hasPrefix("local_"), id.count > 6, !id.dropFirst(6).contains("_"),
+                  let url = URL(string: "claude://code/continue?session=\(id)") else { return nil }
+            self.url = url
+        default: return nil
+        }
+        self.tool = tool; self.id = id
+    }
+    init?(ref: Any?) {
+        guard let d = ref as? [String: Any] else { return nil }
+        self.init(tool: d["tool"] as? String, id: d["id"] as? String)
+    }
+    var app: String { tool == "codex" ? "Codex" : "Claude" }
+}
+
 struct MacOpsEvent: Equatable {
     let id: String, time: String, source: String, kind: String, level: MacOpsLevel, title: String, text: String
+    var link: MacOpsLink? = nil
     var date: Date? { MacOpsFeed.date(time) }
 
     /// One line of events.jsonl, or nil when the line is not a usable event.
@@ -19,9 +48,10 @@ struct MacOpsEvent: Equatable {
         level = MacOpsLevel(d["level"] as? String)
         title = d["title"] as? String ?? ""
         text = d["text"] as? String ?? ""
+        link = MacOpsLink(ref: d["ref"])
     }
-    init(id: String, time: String, kind: String, level: MacOpsLevel, title: String, text: String) {
-        self.id = id; self.time = time; source = "test"; self.kind = kind; self.level = level; self.title = title; self.text = text
+    init(id: String, time: String, kind: String, level: MacOpsLevel, title: String, text: String, link: MacOpsLink? = nil) {
+        self.id = id; self.time = time; source = "test"; self.kind = kind; self.level = level; self.title = title; self.text = text; self.link = link
     }
 }
 
@@ -122,8 +152,8 @@ final class MacOpsFeed {
 struct MacOpsPanelModel {
     struct Meter: Identifiable { let id: String; let label: String; let pct: Double?; let warn: Double; let critical: Double; var note: String? = nil }
     struct Project: Identifiable { let id: String; let claude: Int; let codex: Int; let over: Int; let maxPct: Double? }
-    struct Over: Identifiable { let id: String; let tool: String; let project: String; let title: String; let pct: Double?; let limit: Double? }
-    struct Event: Identifiable { let id: String; let time: String; let level: MacOpsLevel; let title: String; let text: String; let unread: Bool }
+    struct Over: Identifiable { let id: String; let tool: String; let project: String; let title: String; let pct: Double?; let limit: Double?; var link: MacOpsLink? = nil }
+    struct Event: Identifiable { let id: String; let time: String; let level: MacOpsLevel; let title: String; let text: String; let unread: Bool; var link: MacOpsLink? = nil }
     var hasSummary = false
     var updated = "—", minutesAgo: Int? = nil
     var quotas = [Meter](), brains = [Meter](), projects = [Project](), over = [Over](), events = [Event]()
@@ -134,7 +164,8 @@ struct MacOpsPanelModel {
     init(summary: [String: Any]?, events tail: [MacOpsEvent], unread: Set<String>, root url: URL, now: Date = Date()) {
         root = url.path
         events = tail.suffix(12).reversed().map { Event(id: $0.id, time: MacOpsFeed.hhmm($0.time), level: $0.level,
-                                                         title: $0.title.isEmpty ? $0.kind : $0.title, text: $0.text, unread: unread.contains($0.id)) }
+                                                         title: $0.title.isEmpty ? $0.kind : $0.title, text: $0.text, unread: unread.contains($0.id),
+                                                         link: $0.link) }
         guard let summary else { return }
         hasSummary = true
         let n = MacOpsFeed.number
@@ -158,7 +189,8 @@ struct MacOpsPanelModel {
         }.sorted { ($0.maxPct ?? 0) > ($1.maxPct ?? 0) }
         over = (summary["over"] as? [[String: Any]] ?? []).enumerated().map { i, o in
             Over(id: (o["id"] as? String ?? "") + "#\(i)", tool: (o["tool"] as? String ?? "") == "codex" ? "Codex" : "Claude",
-                 project: o["project"] as? String ?? "?", title: o["title"] as? String ?? (o["id"] as? String ?? ""), pct: n(o["pct"]), limit: n(o["limitPct"]))
+                 project: o["project"] as? String ?? "?", title: o["title"] as? String ?? (o["id"] as? String ?? ""), pct: n(o["pct"]), limit: n(o["limitPct"]),
+                 link: MacOpsLink(tool: o["tool"] as? String, id: o["id"] as? String))
         }.sorted { ($0.pct ?? 0) > ($1.pct ?? 0) }
     }
 }
@@ -221,8 +253,43 @@ private struct MeterRow: View {
     }
 }
 
+/// A row that opens its conversation when clicked: highlighted under the pointer, with a small arrow saying where it goes.
+/// Without a link it is the plain row.
+/// (A plain class rather than `@State`: the command-line build has no SwiftUI macro plugin.)
+private final class Hover: ObservableObject { @Published var on = false }
+private struct Linked<Content: View>: View {
+    let link: MacOpsLink?, open: (MacOpsLink) -> Void
+    @ViewBuilder let content: Content
+    @StateObject private var hover = Hover()
+    var body: some View {
+        if let link {
+            Button { open(link) } label: {
+                HStack(alignment: .top, spacing: 6) {
+                    content
+                    Image(systemName: "arrow.up.forward.app").font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(hover.on ? Color.accentColor : Color.secondary.opacity(0.6)).padding(.top, 2)
+                }
+                .padding(.horizontal, 6).padding(.vertical, 4)
+                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(hover.on ? 0.08 : 0)))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, -6).padding(.vertical, -4)
+            .help("在 \(link.app) 里打开这个对话")
+            .onHover { inside in
+                hover.on = inside
+                (inside ? NSCursor.pointingHand : NSCursor.arrow).set()
+            }
+        } else {
+            content
+        }
+    }
+}
+
 struct MacOpsPanelView: View {
     let model: MacOpsPanelModel
+    /// What a click on a row with a conversation does; the panel itself never opens anything.
+    var open: (MacOpsLink) -> Void = { _ in }
     /// Off only for review images: the offscreen renderer draws nothing inside a ScrollView.
     var scrolls = true
     var body: some View {
@@ -298,7 +365,7 @@ struct MacOpsPanelView: View {
             if model.over.isEmpty { Text("没有").font(.system(size: 12)).foregroundStyle(.secondary) }
             VStack(spacing: 8) {
                 ForEach(model.over.prefix(10)) { o in
-                    HStack(alignment: .top, spacing: 10) {
+                    Linked(link: o.link, open: open) { HStack(alignment: .top, spacing: 10) {
                         Text(o.pct.map { MacOpsFeed.percent($0) } ?? "—").font(digits)
                             .foregroundStyle(tone(o.pct, warn: 0, critical: 85)).frame(width: 52, alignment: .leading)
                         VStack(alignment: .leading, spacing: 1) {
@@ -307,7 +374,7 @@ struct MacOpsPanelView: View {
                                 .font(.system(size: 11, design: .rounded)).monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
                         }
                         Spacer(minLength: 0)
-                    }
+                    } }
                 }
                 if model.over.count > 10 {
                     Text("另有 \(model.over.count - 10) 个").font(.system(size: 11)).foregroundStyle(.tertiary).frame(maxWidth: .infinity, alignment: .leading)
@@ -321,7 +388,7 @@ struct MacOpsPanelView: View {
             if model.events.isEmpty { Text("没有").font(.system(size: 12)).foregroundStyle(.secondary) }
             VStack(spacing: 8) {
                 ForEach(model.events) { e in
-                    HStack(alignment: .top, spacing: 8) {
+                    Linked(link: e.link, open: open) { HStack(alignment: .top, spacing: 8) {
                         Image(systemName: e.level == .critical ? "xmark.octagon.fill" : (e.level == .warn ? "exclamationmark.triangle.fill" : "info.circle.fill"))
                             .font(.system(size: 12))
                             .foregroundStyle(e.level == .critical ? Color(nsColor: .systemRed) : (e.level == .warn ? Color(nsColor: .systemOrange) : Color.secondary))
@@ -335,7 +402,7 @@ struct MacOpsPanelView: View {
                             }
                             if !e.text.isEmpty { Text(e.text).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2) }
                         }
-                    }
+                    } }
                 }
             }
         }
@@ -343,9 +410,16 @@ struct MacOpsPanelView: View {
 }
 
 /// A small translucent window above the others, like the pet; it closes like any window and its text can be selected.
+/// The panel floats and is usually not the key window; its rows must answer the first click, not spend it on focus.
+private final class FirstClickHostingView: NSHostingView<AnyView> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 final class MacOpsPanelController: NSObject {
     let window: NSPanel
     let hosting: NSHostingView<AnyView>
+    /// Called when a row with a conversation is clicked; the owner opens it.
+    var onOpen: ((MacOpsLink) -> Void)?
     override init() {
         window = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 600),
                          styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
@@ -355,14 +429,14 @@ final class MacOpsPanelController: NSObject {
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         window.minSize = NSSize(width: 340, height: 320)
         let blur = NSVisualEffectView(); blur.material = .popover; blur.blendingMode = .behindWindow; blur.state = .active
-        hosting = NSHostingView(rootView: AnyView(EmptyView()))
+        hosting = FirstClickHostingView(rootView: AnyView(EmptyView()))
         hosting.frame = blur.bounds; hosting.autoresizingMask = [.width, .height]
         blur.addSubview(hosting)
         window.contentView = blur
         super.init()
     }
     var isOpen: Bool { window.isVisible }
-    func set(_ model: MacOpsPanelModel) { hosting.rootView = AnyView(MacOpsPanelView(model: model)) }
+    func set(_ model: MacOpsPanelModel) { hosting.rootView = AnyView(MacOpsPanelView(model: model, open: { [weak self] in self?.onOpen?($0) })) }
     func show(_ model: MacOpsPanelModel, near pet: NSRect?) {
         set(model)
         if !window.isVisible, let pet, let screen = NSScreen.screens.first(where: { $0.frame.intersects(pet) }) ?? NSScreen.main {
