@@ -148,13 +148,7 @@ extension MacOpsPanelController {
     func setDot(_ model: DotPanelModel) { hosting.rootView = AnyView(DotPanelView(model: model)) }
     func showDot(_ model: DotPanelModel, near pet: NSRect?) {
         setDot(model)
-        if !window.isVisible, let pet, let screen = NSScreen.screens.first(where: { $0.frame.intersects(pet) }) ?? NSScreen.main {
-            let area = screen.visibleFrame, size = window.frame.size
-            var x = pet.minX - size.width - 12; if x < area.minX { x = pet.maxX + 12 }
-            let y = min(max(pet.midY - size.height / 2, area.minY), area.maxY - size.height)
-            window.setFrameOrigin(NSPoint(x: min(max(x, area.minX), area.maxX - size.width), y: y))
-        }
-        window.orderFrontRegardless()
+        showNear(pet)
     }
     func updateDot(_ model: DotPanelModel) { if window.isVisible { setDot(model) } }
     /// The panel drawn on a plain window background, for review images.

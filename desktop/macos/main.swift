@@ -674,6 +674,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var timer: Timer?, pointerTimer: Timer?
     var workTimer: Timer?
     var workStatus = WorkStatus()
+    var requestPanel: RequestPanel?
+    var openRequestURL: (URL) -> Bool = { NSWorkspace.shared.open($0) }
     let behavior = PetBehavior(now:ProcessInfo.processInfo.systemUptime)
     var contextMenuOpen = false
     var reactionCaption = ""
@@ -827,6 +829,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         panel.contentView = view; panel.delegate = self; panel.ignoresMouseEvents = true
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusBubble = StatusBubbleController(expanded: !preferences.bool(forKey: "statusBubbleCollapsed"))
+        statusBubble.onRequests = { [weak self] in self?.showRequests() }
         statusBubble.onToggle = { [weak self] in self?.toggleStatusBubble() }
         statusBubble.content.contextMenu = { [weak self] in self?.makeMenu() ?? NSMenu() }
         statusBubble.update(workStatus)
@@ -995,7 +998,31 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         guard !qa else { return }
         PetLog.shared.write(kind, detail)
     }
+    @objc func showRequests() {
+        pollWorkState()
+        guard !workStatus.pending.isEmpty else { return }
+        let controller = requestPanel ?? RequestPanel()
+        requestPanel = controller
+        controller.onOpen = { [weak self] request, link in
+            guard let self else { return false }
+            // Re-read before dispatch, including the time between the last one-second poll and this click.
+            self.pollWorkState()
+            guard self.workStatus.pending.contains(request) else { return false }
+            let opened = self.openRequestURL(link.url)
+            self.log("request_open", ["tool": link.tool, "opened": String(opened)])
+            return opened
+        }
+        controller.show(workStatus.pending, near: panel.frame)
+        // Only a deliberate click gives the dialog keyboard focus. Background polls never activate the pet.
+        if !qa {
+            NSApp.activate(ignoringOtherApps: true)
+            controller.panel.window.makeKeyAndOrderFront(nil)
+        }
+        log("request_panel", ["count": String(workStatus.pending.count)])
+    }
     func clicked() {
+        // Waiting conversations take priority without marking Dot or MacOps messages as read.
+        if !workStatus.pending.isEmpty { showRequests(); return }
         // Right after she has told you something from MacOps, a click opens the details instead of poking her.
         // The same for a message from Dot; when both spoke, the click goes to whoever spoke last.
         // Dot's announcement stays up until it is answered, so its click has no time limit while the words are there.
@@ -1174,7 +1201,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         if let frame = guestFrame, let scene = guest, GuestVisit.isWholeScene(frame) { view.image = scene; guest = nil }
         view.companionAlpha = orbs != nil ? CGFloat(output.orbAlpha) : 1; view.companion = orbs ?? guest
         let pose = displayedArtwork == .standing ? "站姿" : (displayedArtwork == .workEatingTier1 ? "1项任务吃饭" : (displayedArtwork == .workEatingTier2 ? "2项任务吃饭" : (displayedArtwork == .workEatingTier3 ? "3项任务吃饭" : (displayedArtwork == .workEatingTier4 ? "4项任务吃饭" : (displayedArtwork == .workEatingTier5 ? "5项以上任务吃饭" : (displayedArtwork == .slouch ? "双手托腮" : (displayedArtwork == .sleeping ? (nightSleepBuild ? "伏在矮桌上睡觉" : "伏桌睡姿预览") : (displayedArtwork == .teaBreak ? "收工喝茶" : (displayedArtwork == .yawn ? "站着打哈欠" : (displayedArtwork == .droop ? "垂头叹气" : (displayedArtwork == .gohei ? "举起御币" : (displayedArtwork == .float ? "被拎着飘在空中" : (displayedArtwork == .sweep ? "拿竹扫帚扫地" : (displayedArtwork == .stretch ? "收工伸懒腰" : (displayedArtwork == .kotatsu ? "被炉里吃蜜柑" : (displayedArtwork == .delight ? "看到香火钱两眼放光" : (displayedArtwork == .breakDango ? "收工吃花见团子" : (displayedArtwork == .breakIce ? "收工吃刨冰" : (displayedArtwork == .breakPotato ? "收工吃烤红薯" : (displayedArtwork == .breakSake ? "收工晚酌" : (displayedArtwork == .omikuji ? "摇签" : (displayedArtwork == .rebattle ? "抽出符札再战" : (displayedArtwork == .workInterlude ? "干活间隙" : (displayedArtwork == .execution ? "梦想封印" : "吃饭坐姿"))))))))))))))))))))))))
-        let label = "灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")单击互动，拖动移动，右键菜单"
+        let clickAction = workStatus.pending.isEmpty ? "单击互动" : "单击查看待处理对话"
+        let label = "灵梦桌宠，\(workStatus.label)，\(pose)，\(reactionCaption.isEmpty ? "" : reactionCaption + "，")\(clickAction)，拖动移动，右键菜单"
         if view.accessibilityLabel() != label { view.setAccessibilityLabel(label) }
         if playing && !output.wantsAnimation && bridgeStarted == nil {
             playing = false; timer?.invalidate(); timer = nil
@@ -1188,10 +1216,15 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func pollWorkState() {
         guard !qa else { return }
-        let next = WorkStatus.load(workStatePath)
+        applyWorkState(WorkStatus.load(workStatePath))
+    }
+    func applyWorkState(_ next: WorkStatus) {
         if next != workStatus {
             log("work",["state":next.state,"active":String(next.active),"unknown":String(next.unknown),
                         "providers":next.providers.joined(separator:"+")])
+            if next.pending != workStatus.pending, let requestPanel, requestPanel.isOpen {
+                requestPanel.show(next.pending, near: panel.frame)
+            }
             workStatus = next
             statusBubble.update(next)
             behavior.setWorkStatus(next.state,activeTaskCount:next.active,now:now)
@@ -1220,7 +1253,10 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         var details = [NSMenuItem](), warnings = [NSMenuItem]()
         let heading = item(headingText, nil); heading.isEnabled = false; details.append(heading)
         if !qa {
-            let current = item(workStatus.label,nil); current.isEnabled = false; menu.addItem(current)
+            let waiting = !workStatus.pending.isEmpty
+            let current = waiting ? item("查看输入或审批请求（\(workStatus.pending.count)）…", #selector(showRequests))
+                                  : item(workStatus.label, nil)
+            current.isEnabled = waiting; menu.addItem(current)
             for provider in ["codex","claude"] {
                 let label = provider == "codex" ? "Codex" : "Claude Code"
                 let line = item(label + (workStatus.providers.contains(provider) ? "：已收到事件" : "：尚未收到事件"),nil)
@@ -2497,6 +2533,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             _=summaryModel
             checks.append("menu reports the real autonomy timer without predicting the random roll")
 
+            try testPendingRequests()
+            checks.append("input and approvals: fresh sessions only, exact local lookup, click priority, card, stale row, blocked ambiguous links, failed and successful dispatch, auto-close")
             let report: [String: Any] = ["status":"pass","checks":checks,"count":checks.count,
                 "scope":"Native window/menu/timer behavior exercised programmatically; physical desktop review separate",
                 "system_reduced_motion":NSWorkspace.shared.accessibilityDisplayShouldReduceMotion]

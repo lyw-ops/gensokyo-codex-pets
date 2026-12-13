@@ -257,7 +257,7 @@ private struct MeterRow: View {
 /// Without a link it is the plain row.
 /// (A plain class rather than `@State`: the command-line build has no SwiftUI macro plugin.)
 private final class Hover: ObservableObject { @Published var on = false }
-private struct Linked<Content: View>: View {
+struct Linked<Content: View>: View {
     let link: MacOpsLink?, open: (MacOpsLink) -> Void
     @ViewBuilder let content: Content
     @StateObject private var hover = Hover()
@@ -439,6 +439,9 @@ final class MacOpsPanelController: NSObject {
     func set(_ model: MacOpsPanelModel) { hosting.rootView = AnyView(MacOpsPanelView(model: model, open: { [weak self] in self?.onOpen?($0) })) }
     func show(_ model: MacOpsPanelModel, near pet: NSRect?) {
         set(model)
+        showNear(pet)
+    }
+    func showNear(_ pet: NSRect?) {
         if !window.isVisible, let pet, let screen = NSScreen.screens.first(where: { $0.frame.intersects(pet) }) ?? NSScreen.main {
             let area = screen.visibleFrame, size = window.frame.size
             var x = pet.minX - size.width - 12; if x < area.minX { x = pet.maxX + 12 }

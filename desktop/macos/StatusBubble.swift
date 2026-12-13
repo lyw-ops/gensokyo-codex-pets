@@ -5,6 +5,11 @@ struct StatusBubbleText {
     let title: String
     let detail: String
     init(_ status: WorkStatus) {
+        if !status.pending.isEmpty {
+            title = "输入或审批请求 · \(status.pending.count)"
+            detail = "点灵梦或这里查看对话 ↗"
+            return
+        }
         title = status.providers == ["codex"] ? "Codex 工作状态" :
             status.providers == ["claude"] ? "Claude Code 工作状态" : "工作状态"
         detail = status.label + (status.unknown > 0 && status.state != "unknown"
@@ -70,12 +75,22 @@ final class StatusChevron: NSButton {
     }
 }
 
-final class StatusCapsule: NSView {
+final class StatusCapsule: NSButton {
+    override var isFlipped: Bool { false }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { isEnabled }
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let hit = super.hitTest(point) else { return nil }
+        return isEnabled ? self : hit
+    }
+    override func resetCursorRects() {
+        if isEnabled { addCursorRect(bounds, cursor: .pointingHand) }
+    }
     let titleField = NSTextField(labelWithString: "")
     let detailField = NSTextField(labelWithString: "")
     override var isOpaque: Bool { false }
     override init(frame: NSRect) {
         super.init(frame: frame)
+        title = ""; isBordered = false; isEnabled = false
         titleField.font = .systemFont(ofSize: 14, weight: .semibold)
         titleField.textColor = NSColor(white: 0.96, alpha: 1)
         detailField.font = .systemFont(ofSize: 12)
@@ -117,6 +132,7 @@ final class StatusBubbleController: NSObject {
     private(set) var expanded: Bool
     private var geometry: StatusBubbleLayout?
     var onToggle: (() -> Void)?
+    var onRequests: (() -> Void)?
     init(expanded: Bool) {
         self.expanded = expanded
         panel = PetPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
@@ -129,11 +145,16 @@ final class StatusBubbleController: NSObject {
         panel.contentView = content
         button.title = ""; button.isBordered = false; button.setButtonType(.momentaryChange)
         button.target = self; button.action = #selector(toggle)
+        card.target = self; card.action = #selector(showRequests)
         content.addSubview(card); content.addSubview(button)
     }
+    @objc private func showRequests() { onRequests?() }
     @objc private func toggle() { onToggle?() }
     func update(_ status: WorkStatus) {
         let text = StatusBubbleText(status)
+        card.isEnabled = !status.pending.isEmpty
+        card.setAccessibilityLabel(text.title + "，" + text.detail)
+        panel.invalidateCursorRects(for: card)
         card.titleField.stringValue = text.title
         card.detailField.stringValue = text.detail
         card.titleField.toolTip = text.title; card.detailField.toolTip = text.detail

@@ -1,6 +1,7 @@
 import Foundation
 
-struct WorkSession: Decodable {
+struct WorkSession: Decodable, Equatable, Identifiable {
+    var id: String { provider + ":" + session }
     let provider: String
     let session: String
     let state: String
@@ -18,6 +19,7 @@ struct WorkStatus: Equatable {
     var active = 0
     var unknown = 0
     var providers = [String]()
+    var pending = [WorkSession]()
     var label: String {
         switch state {
         case "working": return "工作中 · \(active) 项"
@@ -41,10 +43,11 @@ struct WorkStatus: Equatable {
             }
             let allowed = Set(["idle","working","needs_input","round_ended","interrupted","failed","closed"])
             var states = [String](), providers = Set<String>(), keys = Set<String>()
+            var pending = [WorkSession]()
             for session in snapshot.sessions {
                 guard ["codex","claude"].contains(session.provider), allowed.contains(session.state),
                       session.updated_at.isFinite, session.updated_at <= now+5,
-                      keys.insert(session.provider + ":" + session.session).inserted else {
+                      keys.insert(session.id).inserted else {
                     throw CocoaError(.fileReadCorruptFile)
                 }
                 providers.insert(session.provider)
@@ -56,6 +59,7 @@ struct WorkStatus: Equatable {
                     state = age > WorkStatus.abandonedSeconds ? "idle" : "unknown"
                 }
                 if ["round_ended","interrupted","failed"].contains(state) && age > 30 { state = "idle" }
+                if state == "needs_input" { pending.append(session) }
                 states.append(state)
             }
             // What was just observed outranks what is merely uncertain: a round that ended in the last
@@ -63,7 +67,10 @@ struct WorkStatus: Equatable {
             let priority = ["needs_input","failed","working","round_ended","interrupted","unknown"]
             return WorkStatus(state: priority.first(where:states.contains) ?? (states.isEmpty ? "disconnected" : "idle"),
                               active: states.filter{$0 == "working"}.count,
-                              unknown: states.filter{$0 == "unknown"}.count, providers: providers.sorted())
+                              unknown: states.filter{$0 == "unknown"}.count, providers: providers.sorted(),
+                              pending: pending.sorted {
+                                  $0.updated_at == $1.updated_at ? $0.id < $1.id : $0.updated_at > $1.updated_at
+                              })
         } catch { return WorkStatus(state:"unknown",unknown:1) }
     }
 }

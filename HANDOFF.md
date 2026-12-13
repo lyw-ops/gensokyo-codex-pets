@@ -1,5 +1,13 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-12-13 18:17 · 1.59 / build 61 已安装，点灵梦查看待处理对话
+
+- 用户确认备份后直接安装并重启。回退包 `build/reimu-1.59-install-20261213/rollback-1.58-build60.zip` 已解压核对。正式版启动日志和签名正常，资源未改，32 项正常、399 个补丁帧通过。
+- 等待输入或审批时点灵梦、状态框或右键首行，按时间列出会话，选一行在 Codex 或 Claude 打开。无对应桌面 ID 或映射不唯一时禁用跳转。只有原观察器报告的请求可见，没有改钩子。
+- 新增 `desktop/macos/PendingRequests.swift`，swiftc 共九个源文件。使用本地标题索引和 Claude 桌面元数据匹配哈希。复用 MacOpsLink 及面板定位。Dot、MacOps 保留未读。
+- 原生 74、行为 499、状态 35、观察器与安装器 16 项通过。独立预览已实际点击两端链接并核对目标，测试快照没有写入真实事件。后续若出现无匹配，先检查桌面索引字段以及是否仅有命令行会话。
+- 记录见 `docs/decisions/2026-12-13-reimu-pending-conversations.md`，账本 `REIMU-PENDING-CONVERSATIONS-001`。
+
 ## 2026-12-08 17:41 1.58 / build 60：MacOps 面板里点提醒跳到对应对话（用户「可以，安装」）
 
 - **已安装**（17:41）。回退包 `build/reimu-1.58-install-20261208/rollback-1.57-build59.zip`。加载器 32 项正常，399 个补丁帧核对通过，启动日志 1.58 / build 60。

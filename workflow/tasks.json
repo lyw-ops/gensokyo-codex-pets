@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-08",
+  "updated": "2026-12-13",
   "policy": {
     "gate_order": [
       "specification",
@@ -3298,6 +3298,63 @@
             "https://github.com/lyw-ops/gensokyo-codex-pets/commit/f67e5ed706754d73a61e492df5da814730a34cdf"
           ],
           "note": "The commit is on origin/main; the repository gate passed before it."
+        }
+      }
+    },
+    "REIMU-PENDING-CONVERSATIONS-001": {
+      "title": "Open waiting Codex and Claude conversations from Reimu or her status card",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-12-13-reimu-pending-conversations.md"
+          ],
+          "note": "Click Reimu to choose a waiting conversation and open it in its app. Even one request first shows a dialog."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-12-13-reimu-pending-conversations.md"
+          ],
+          "note": "Filter the observer snapshot after expiry, resolve hashed IDs against local metadata, recheck before opening and leave approvals in the original apps."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-12-13-reimu-pending-conversations.md"
+          ],
+          "note": "74 native checks, 499 behavior checks, 35 snapshot cases, 16 bridge tests, strict signing and 399 patched frames passed."
+        },
+        "visual": {
+          "status": "not_required",
+          "evidence": [
+            "docs/decisions/2026-12-13-reimu-pending-conversations.md"
+          ],
+          "note": "No artwork changed. Light and dark previews and live one- and two-row layouts were checked."
+        },
+        "consumer": {
+          "status": "verified",
+          "evidence": [
+            "docs/decisions/2026-12-13-reimu-pending-conversations.md"
+          ],
+          "note": "The isolated preview used a test snapshot with local session hashes. Clicks opened the corresponding Claude and Codex conversations. The installed 1.59 build 61 launch and assets were checked separately."
+        },
+        "publication": {
+          "status": "unpublished",
+          "evidence": [
+            "docs/decisions/2026-12-13-reimu-pending-conversations.md"
+          ],
+          "note": "Record the implementation commit after confirming it on origin/main."
         }
       }
     }

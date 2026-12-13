@@ -497,7 +497,7 @@ def main():
     shutil.copyfile(a.annoyed,resources/'Reactions/annoyed.png')
     assert sha(resources/'Reactions/annoyed.png')==reaction_sha
     name='灵梦桌宠预览' if a.preview else '灵梦桌宠'
-    version,build=('1.56','58') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
+    version,build=('1.59','61') if a.work_tier_1 else (('1.12','14') if a.work_tier_5 else (('1.11','13') if a.work_tier_4 else ('1.10','12')))
     info={'CFBundleIdentifier':'local.reimu.onigiri.preview' if a.preview else 'local.reimu.onigiri.desktop','CFBundleName':name,
           'CFBundleDisplayName':name,'CFBundleExecutable':'ReimuPet','CFBundlePackageType':'APPL',
           'CFBundleShortVersionString':version,'CFBundleVersion':build,'PetPreviewBuild':a.preview,'LSMinimumSystemVersion':'13.0',
@@ -602,7 +602,7 @@ def main():
     (app/'Contents/Info.plist').write_bytes(plistlib.dumps(info))
     root=Path(__file__).parent
     subprocess.run(['xcrun','swiftc','-swift-version','5','-O','-target','arm64-apple-macosx13.0',
-                    str(root/'main.swift'),str(root/'WorkStatus.swift'),str(root/'PetBehavior.swift'),str(root/'StatusBubble.swift'),str(root/'SpeechBalloon.swift'),str(root/'MacOps.swift'),str(root/'Dot.swift'),str(root/'FramePatches.swift'),'-o',str(binary/'ReimuPet'),
+                    str(root/'main.swift'),str(root/'WorkStatus.swift'),str(root/'PendingRequests.swift'),str(root/'PetBehavior.swift'),str(root/'StatusBubble.swift'),str(root/'SpeechBalloon.swift'),str(root/'MacOps.swift'),str(root/'Dot.swift'),str(root/'FramePatches.swift'),'-o',str(binary/'ReimuPet'),
                     '-framework','AppKit','-framework','CryptoKit'],check=True)
     # Ship each frame as the rectangle that differs from its base; the binary itself proves every patch
     # rebuilds the approved pixels and draws them identically, then the patch tables are pinned.
