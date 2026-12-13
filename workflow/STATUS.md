@@ -30,7 +30,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-MANGA-BALLOONS-001` · Draw Reimu's lines as manga speech balloons | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
 | `REIMU-NIGHT-SLEEP-001` · Sleeping at the low table late at night, with rules for falling asleep and waking | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-STANDING-YAWN-001` |
 | `REIMU-OMIKUJI-001` · The day's paper fortune, drawn by the first click of the day | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-SEASONAL-BREAKS-001` |
-| `REIMU-PENDING-CONVERSATIONS-001` · Open waiting Codex and Claude conversations from Reimu or her status card | consumer-vertical-slice | **publication** | specification, implementation, technical, visual, consumer, publication | — |
+| `REIMU-PENDING-CONVERSATIONS-001` · Open waiting Codex and Claude conversations from Reimu or her status card | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | — |
 | `REIMU-POOF-BRIDGE-001` · Smoke display bridge between pose families | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TEA-BREAK-001` |
 | `REIMU-PROPS-OFFERING-BOX-INTAKE-001` · Prepare the offering box and coin props for standing scenes | animation-delivery | **blocked** | specification, implementation, technical, visual | `REIMU-SCENE-REACTIONS-001` |
 | `REIMU-REBATTLE-FLIGHT-001` · Talismans out when work restarts after a failure, and flying back to her corner | consumer-vertical-slice | **consumer integration** | specification, implementation, technical, visual, consumer, publication | `REIMU-OMIKUJI-001` |
@@ -374,16 +374,16 @@ Derived stage: **consumer integration**.
 <a id="reimu-pending-conversations-001"></a>
 ## `REIMU-PENDING-CONVERSATIONS-001` · Open waiting Codex and Claude conversations from Reimu or her status card
 
-Derived stage: **publication**.
+Derived stage: **complete**.
 
 | Gate | Required | Status | Evidence | Boundary note |
 | --- | --- | --- | --- | --- |
 | specification | yes | `ready` | [2026-12-13-reimu-pending-conversations.md](../docs/decisions/2026-12-13-reimu-pending-conversations.md) | Click Reimu to choose a waiting conversation and open it in its app. Even one request first shows a dialog. |
-| implementation | yes | `ready` | [2026-12-13-reimu-pending-conversations.md](../docs/decisions/2026-12-13-reimu-pending-conversations.md) | Filter the observer snapshot after expiry, resolve hashed IDs against local metadata, recheck before opening and leave approvals in the original apps. |
+| implementation | yes | `ready` | [2026-12-13-reimu-pending-conversations.md](../docs/decisions/2026-12-13-reimu-pending-conversations.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/c895411124ce7c1aaaf1f63602c6223595787ee3) | Filter the observer snapshot after expiry, resolve hashed IDs against local metadata, recheck before opening and leave approvals in the original apps. |
 | technical | yes | `passed` | [2026-12-13-reimu-pending-conversations.md](../docs/decisions/2026-12-13-reimu-pending-conversations.md) | 74 native checks, 499 behavior checks, 35 snapshot cases, 16 bridge tests, strict signing and 399 patched frames passed. |
 | visual | yes | `not_required` | [2026-12-13-reimu-pending-conversations.md](../docs/decisions/2026-12-13-reimu-pending-conversations.md) | No artwork changed. Light and dark previews and live one- and two-row layouts were checked. |
 | consumer | yes | `verified` | [2026-12-13-reimu-pending-conversations.md](../docs/decisions/2026-12-13-reimu-pending-conversations.md) | The isolated preview used a test snapshot with local session hashes. Clicks opened the corresponding Claude and Codex conversations. The installed 1.59 build 61 launch and assets were checked separately. |
-| publication | yes | `unpublished` | [2026-12-13-reimu-pending-conversations.md](../docs/decisions/2026-12-13-reimu-pending-conversations.md) | Record the implementation commit after confirming it on origin/main. |
+| publication | yes | `published` | [2026-12-13-reimu-pending-conversations.md](../docs/decisions/2026-12-13-reimu-pending-conversations.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/c895411124ce7c1aaaf1f63602c6223595787ee3) | Verified the implementation commit on origin/main after the repository checks passed. |
 
 <a id="reimu-poof-bridge-001"></a>
 ## `REIMU-POOF-BRIDGE-001` · Smoke display bridge between pose families
