@@ -3383,7 +3383,8 @@
         "implementation": {
           "status": "ready",
           "evidence": [
-            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md"
+            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36f1cfe8b7e87e04cda8ab12d75a23430429f06d"
           ],
           "note": "Errand.swift holds the handoff rules and the watcher, Skydive.swift the accessibility door, ErrandPanel.swift the panel. The entry is gated by PetSkydivePreview and absent from the production identity."
         },
@@ -3409,11 +3410,12 @@
           "note": "The preview runs beside the installed 1.59 and is not installed. Not verified: no real Skydive task was sent, so the taken-up and stopped states are uncalibrated; verified once the user sends one and reports what she showed."
         },
         "publication": {
-          "status": "pending",
+          "status": "published",
           "evidence": [
-            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md"
+            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36f1cfe8b7e87e04cda8ab12d75a23430429f06d"
           ],
-          "note": "Source, tests and records are committed with this entry; marked published once the commit is confirmed on origin/main."
+          "note": "The commit was verified on origin/main after the repository checks passed. Publication covers source, tests and records only: the preview app stays in the ignored build/ directory and nothing was installed."
         }
       }
     }
