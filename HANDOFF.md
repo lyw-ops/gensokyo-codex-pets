@@ -7,6 +7,7 @@
 - 离线 213、行为 499、原生自检 75 项和仓库检查通过。仓库检查仍用 `/opt/homebrew/bin/python3.13`，Harness `.venv` 未修。
 - **待用户做**：在「系统设置 › 隐私与安全性 › 辅助功能」允许灵梦桌宠（正式版启动日志 `accessibility: false`）。临时签名每次重装都要重新允许。
 - 「它接手了／它停手了」仍未用真实任务标定，视觉门待用户评价面板。安装前退出了之前开着的 1.60 预览。
+- 安装提交 [cd8f0a2](https://github.com/lyw-ops/gensokyo-codex-pets/commit/cd8f0a2fc95780abec6d595f4eaf034ae0258de5) 已核对在 origin/main。
 - 记录见 `docs/decisions/2026-12-15-reimu-1.60-errand-install.md`，账本 `REIMU-SKYDIVE-ERRAND-001`。
 
 ## 2026-12-15 18:20 · 1.60「帮我办事」独立预览（Skydive），未安装

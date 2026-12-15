@@ -3385,7 +3385,8 @@
           "evidence": [
             "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md",
             "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36f1cfe8b7e87e04cda8ab12d75a23430429f06d",
-            "docs/decisions/2026-12-15-reimu-1.60-errand-install.md"
+            "docs/decisions/2026-12-15-reimu-1.60-errand-install.md",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/cd8f0a2fc95780abec6d595f4eaf034ae0258de5"
           ],
           "note": "Errand.swift holds the handoff rules and the watcher, Skydive.swift the accessibility door, ErrandPanel.swift the panel. The entry is gated by PetSkydivePreview and absent from the production identity. From 1.60 the production build turns it on with PetErrand."
         },
@@ -3417,9 +3418,10 @@
           "status": "published",
           "evidence": [
             "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md",
-            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36f1cfe8b7e87e04cda8ab12d75a23430429f06d"
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36f1cfe8b7e87e04cda8ab12d75a23430429f06d",
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/cd8f0a2fc95780abec6d595f4eaf034ae0258de5"
           ],
-          "note": "The commit was verified on origin/main after the repository checks passed. Publication covers source, tests and records only: the preview app stays in the ignored build/ directory and nothing was installed."
+          "note": "The preview source commit and the 1.60 install commit were verified on origin/main after the repository checks passed."
         }
       }
     }
