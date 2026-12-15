@@ -602,7 +602,7 @@ def main():
     (app/'Contents/Info.plist').write_bytes(plistlib.dumps(info))
     root=Path(__file__).parent
     subprocess.run(['xcrun','swiftc','-swift-version','5','-O','-target','arm64-apple-macosx13.0',
-                    str(root/'main.swift'),str(root/'WorkStatus.swift'),str(root/'PendingRequests.swift'),str(root/'PetBehavior.swift'),str(root/'StatusBubble.swift'),str(root/'SpeechBalloon.swift'),str(root/'MacOps.swift'),str(root/'Dot.swift'),str(root/'FramePatches.swift'),'-o',str(binary/'ReimuPet'),
+                    str(root/'main.swift'),str(root/'WorkStatus.swift'),str(root/'PendingRequests.swift'),str(root/'PetBehavior.swift'),str(root/'StatusBubble.swift'),str(root/'SpeechBalloon.swift'),str(root/'MacOps.swift'),str(root/'Dot.swift'),str(root/'FramePatches.swift'),str(root/'Errand.swift'),str(root/'Skydive.swift'),str(root/'ErrandPanel.swift'),'-o',str(binary/'ReimuPet'),
                     '-framework','AppKit','-framework','CryptoKit'],check=True)
     # Ship each frame as the rectangle that differs from its base; the binary itself proves every patch
     # rebuilds the approved pixels and draws them identically, then the patch tables are pinned.

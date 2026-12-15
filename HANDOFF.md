@@ -1,5 +1,16 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-12-15 18:20 · 1.60「帮我办事」独立预览（Skydive），未安装
+
+- 正式版仍是 1.59 / build 61，没有重建也没有安装。预览 `灵梦桌宠 1.60 预览.app` 只在被忽略的 `build/reimu-1.60-skydive-preview/`，身份 `local.reimu.onigiri.preview.skydive160`，说明见那里的 `PREVIEW.md`。用 `python3 desktop/macos/build_skydive_preview.py` 重建（先退出正在运行的预览）。
+- 右键或菜单栏选「帮我办事…」，写一句话，她写进 Skydive 空着的输入框并读回，发送由用户在 Skydive 回车。有草稿、语音会话或会话还开着时不碰。无辅助功能权限时只唤起 Skydive，由用户复制粘贴。
+- 新增 `Errand.swift`、`Skydive.swift`、`ErrandPanel.swift`，swiftc 共十二个源文件。入口由 Info.plist 的 `PetSkydivePreview` 控制，正式身份下不出现。`build.py` 版本号仍是 1.59 / 61：**下次正式构建前先定版本号，并决定正式版是否打开入口。**
+- 仓库检查通过。Harness 的 `.venv` 指向的 Homebrew python@3.14 已不在本机，环境失效；本次改用带 Pillow 12.1.0 的 `/opt/homebrew/bin/python3.13` 运行检查，`.venv` 未动，**做素材构建前需要重建**。
+- 离线 213、行为 499、原生自检 75 项通过。真实 Skydive 上实测了有权限交接和撤回、无权限手动交接、已有草稿不覆盖、与正式版并行。
+- **未标定**：没有发出过真实任务，「它接手了／它停手了」只在假 Skydive 上走通。本机实测 Stop Skydive 在有草稿时就可用，清空后约 5 秒才恢复，所以它只是会话信号。下一步请用户亲手发一次真实任务后校准。
+- 预览是临时签名，双击启动默认没有辅助功能权限，重建后授权失效。从终端直接运行可执行文件会沿用终端所属 App 的授权。
+- 记录见 `docs/decisions/2026-12-15-reimu-skydive-errand-preview.md`，账本 `REIMU-SKYDIVE-ERRAND-001`。
+
 ## 2026-12-13 18:17 · 1.59 / build 61 已安装，点灵梦查看待处理对话
 
 - 用户确认备份后直接安装并重启。回退包 `build/reimu-1.59-install-20261213/rollback-1.58-build60.zip` 已解压核对。正式版启动日志和签名正常，资源未改，32 项正常、399 个补丁帧通过。

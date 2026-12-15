@@ -2,7 +2,7 @@
 
 > Generated from `workflow/tasks.json`; do not edit by hand.
 
-Ledger date: **2026-12-13**.
+Ledger date: **2026-12-15**.
 
 A gate records one claim only. In particular, `technical: passed` never supplies visual, consumer, installation, or publication evidence.
 
@@ -40,6 +40,7 @@ A gate records one claim only. In particular, `technical: passed` never supplies
 | `REIMU-SHORT-MENU-001` · Shorter context menu: status line, three actions, three submenus and Quit | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-SIT-BRIDGE-001` |
 | `REIMU-SILENT-SESSION-001` · A silent session must not mask a finished round | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-TALLY-DELIGHT-001` |
 | `REIMU-SIT-BRIDGE-001` · Drawn sit-down and stand-up poses inside the display bridge | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-POOF-BRIDGE-001`, `REIMU-GOHEI-FLOAT-SWEEP-001` |
+| `REIMU-SKYDIVE-ERRAND-001` · Hand one typed instruction from Reimu to Skydive, with sending left to the user (1.60 standalone preview) | consumer-vertical-slice | **visual review** | specification, implementation, technical, visual, consumer, publication | — |
 | `REIMU-SLIM-FRAMES-001` · Ship each frame as the rectangle that differs from its base so the app takes less disk space | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | — |
 | `REIMU-STANDING-YAWN-001` · Standing yawn for sleepy clicks and late greetings | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-DIALOGUE-ACTIONS-001` |
 | `REIMU-STRETCH-NAG-OCCASIONS-001` · A stretch after work, reminders while waiting, and dated occasion lines | consumer-vertical-slice | **complete** | specification, implementation, technical, visual, consumer, publication | `REIMU-INBETWEENS-BREATH-001` |
@@ -510,6 +511,20 @@ Derived stage: **complete**.
 | visual | yes | `approved` | [2026-11-11-reimu-sit-down-and-stand-up.md](../docs/decisions/2026-11-11-reimu-sit-down-and-stand-up.md) | With the review GIF delivered and told that this is not the frozen specification's route, that the scale jump stays under the smoke and that the seated art appears 0.32 s later, the maintainer replied "可以，安装" on 2026-11-11. The GIF was an offline composite; reduced motion was on at install, so it has not been seen on screen. |
 | consumer | yes | `verified` | [2026-11-11-reimu-sit-down-and-stand-up.md](../docs/decisions/2026-11-11-reimu-sit-down-and-stand-up.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/8b83fd78163e56acc474365f14dcfc99a665b916) | Installed as 1.28/build 30, built from the sources later published unchanged; the installed loader reports every reason none and sit_frames 4. |
 | publication | yes | `published` | [2026-11-11-reimu-sit-down-and-stand-up.md](../docs/decisions/2026-11-11-reimu-sit-down-and-stand-up.md), [remote](https://github.com/lyw-ops/gensokyo-codex-pets/commit/8b83fd78163e56acc474365f14dcfc99a665b916) | The exact Consumer commit is on origin/main; the maintainer answered "提交并推送" on 2026-11-11. No tag or release. |
+
+<a id="reimu-skydive-errand-001"></a>
+## `REIMU-SKYDIVE-ERRAND-001` · Hand one typed instruction from Reimu to Skydive, with sending left to the user (1.60 standalone preview)
+
+Derived stage: **visual review**.
+
+| Gate | Required | Status | Evidence | Boundary note |
+| --- | --- | --- | --- | --- |
+| specification | yes | `ready` | [2026-12-15-reimu-skydive-errand-preview.md](../docs/decisions/2026-12-15-reimu-skydive-errand-preview.md) | The user asked on 2026-12-15 for a standalone preview: type beside Reimu, she places the words in Skydive's own field, the user confirms there. No install, no automatic test task. |
+| implementation | yes | `ready` | [2026-12-15-reimu-skydive-errand-preview.md](../docs/decisions/2026-12-15-reimu-skydive-errand-preview.md) | Errand.swift holds the handoff rules and the watcher, Skydive.swift the accessibility door, ErrandPanel.swift the panel. The entry is gated by PetSkydivePreview and absent from the production identity. |
+| technical | yes | `passed` | [2026-12-15-reimu-skydive-errand-preview.md](../docs/decisions/2026-12-15-reimu-skydive-errand-preview.md) | 213 offline handoff checks, 499 behavior checks, 75 native checks, 32 assets and 399 patched frames, strict signing. Live on this Mac against the real Skydive: trusted handoff and retract, no-permission manual handoff, existing draft left intact, parallel run with 1.59. |
+| visual | yes | `pending` | [2026-12-15-reimu-skydive-errand-preview.md](../docs/decisions/2026-12-15-reimu-skydive-errand-preview.md) | No artwork changed; the waiting pose reuses the approved slouch. The panel was reviewed only from native renders: no screen capture of the live window was possible and the user has not yet commented on its look. |
+| consumer | yes | `in_progress` | [2026-12-15-reimu-skydive-errand-preview.md](../docs/decisions/2026-12-15-reimu-skydive-errand-preview.md) | The preview runs beside the installed 1.59 and is not installed. Not verified: no real Skydive task was sent, so the taken-up and stopped states are uncalibrated; verified once the user sends one and reports what she showed. |
+| publication | yes | `pending` | [2026-12-15-reimu-skydive-errand-preview.md](../docs/decisions/2026-12-15-reimu-skydive-errand-preview.md) | Source, tests and records are committed with this entry; marked published once the commit is confirmed on origin/main. |
 
 <a id="reimu-slim-frames-001"></a>
 ## `REIMU-SLIM-FRAMES-001` · Ship each frame as the rectangle that differs from its base so the app takes less disk space

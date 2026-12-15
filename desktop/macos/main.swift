@@ -7,6 +7,10 @@ let sleepChainPreview = Bundle.main.object(forInfoDictionaryKey:"PetSleepChainPr
 let nightSleepBuild = Bundle.main.object(forInfoDictionaryKey:"PetNightSleep") as? Bool ?? false
 let sleepPoseTable = sleepChainPreview || nightSleepBuild
 let previewBuild = Bundle.main.object(forInfoDictionaryKey: "PetPreviewBuild") as? Bool ?? false
+/// The 1.60 Skydive preview: 「帮我办事」 hands one instruction to Skydive. Its own bundle, preferences and log.
+let skydivePreview = Bundle.main.object(forInfoDictionaryKey: "PetSkydivePreview") as? Bool ?? false
+/// A preview keeps its behavior log apart from the installed pet's (~/Library/Logs/<this>/behavior.jsonl).
+let logDirectory = Bundle.main.object(forInfoDictionaryKey: "PetLogDirectory") as? String ?? "ReimuPet"
 
 struct FrameRecord: Decodable { let file: String; let duration_ms: Int; let sha256: String }
 struct SourceRecord: Decodable { let file: String; let sha256: String }
@@ -51,7 +55,7 @@ final class PetLog {
         if let explicit { target = URL(fileURLWithPath: explicit) }
         else {
             target = FileManager.default.homeDirectoryForCurrentUser
-                .appendingPathComponent("Library/Logs/ReimuPet/behavior.jsonl")
+                .appendingPathComponent("Library/Logs/\(logDirectory)/behavior.jsonl")
         }
         do {
             try FileManager.default.createDirectory(at: target.deletingLastPathComponent(),
@@ -675,6 +679,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     var workTimer: Timer?
     var workStatus = WorkStatus()
     var requestPanel: RequestPanel?
+    /// 「帮我办事」; made the first time it is asked for, and only in the Skydive preview.
+    var errand: ErrandController?
     var openRequestURL: (URL) -> Bool = { NSWorkspace.shared.open($0) }
     let behavior = PetBehavior(now:ProcessInfo.processInfo.systemUptime)
     var contextMenuOpen = false
@@ -766,7 +772,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             syncDotNotice()
         }
     }
-    func syncDotNotice() { behavior.standingNotice = dotEnabled && !dotUnread.isEmpty ? DotInbox.line(for: dotUnread).text : nil }
+    /// An errand in hand speaks first; Dot's unread words come back when it is put away.
+    func syncDotNotice() { behavior.standingNotice = errand?.notice ?? (dotEnabled && !dotUnread.isEmpty ? DotInbox.line(for: dotUnread).text : nil) }
     var dotPending = [MacOpsEvent]()
     var dotAlertedAt = -Double.infinity
     var dotTick = 0
@@ -846,6 +853,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
                 self?.pollWorkState()
                 self?.pollMacOps()
                 self?.pollDot()
+                if let self, let errand = self.errand { errand.tick(now: self.now) }
                 if self?.playing == false { self?.drawCurrent() }
             }
             RunLoop.main.add(workTimer!,forMode:.common)
@@ -867,6 +875,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         }
         if previewBuild && !qa && CommandLine.arguments.contains("--preview-sleep-chain") { previewSleepChain() }
         if previewBuild && !qa && CommandLine.arguments.contains("--preview-sleep") { previewSleep() }
+        if skydivePreview && !qa { errandLaunch() }
         if let path = option("--launch-report") {
             let info: [String: Any] = ["pid": ProcessInfo.processInfo.processIdentifier, "window_id": panel.windowNumber,
                 "frames": clip.images.count, "bundle": Bundle.main.bundlePath, "fallback": clip.fallback ?? "none",
@@ -926,6 +935,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     }
     func place(_ rect: NSRect) {
         placing = true; panel.setFrame(rect, display: true); placing = false; positionStatusBubble(); positionBalloon()
+        if errand?.isOpen == true { errand?.place() }
     }
     func positionStatusBubble() {
         guard panel != nil else { return }
@@ -971,6 +981,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     func windowDidMove(_ notification: Notification) {
         positionStatusBubble()
         positionBalloon()
+        if errand?.isOpen == true { errand?.place() }
         if !placing && !view.dragging { savePosition() }
     }
     func moveDuringDrag(startOrigin: NSPoint, startPointer: NSPoint, endPointer: NSPoint) {
@@ -992,6 +1003,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
     @objc func toggleStatusBubble() {
         statusBubble.setExpanded(!statusBubble.expanded)
         positionBalloon()
+        if errand?.isOpen == true { errand?.place() }
         preferences.set(!statusBubble.expanded, forKey: "statusBubbleCollapsed")
     }
     func log(_ kind: String, _ detail: [String: String] = [:]) {
@@ -1364,6 +1376,16 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         if !warnings.isEmpty {
             let notice = item("有 \(warnings.count) 项素材不可用（见「更多」）",nil); notice.isEnabled = false; menu.addItem(notice)
         }
+        if skydivePreview && !qa {
+            // The preview's one new entry, kept apart and in bold so it is found at once.
+            menu.addItem(.separator())
+            let phase = errand?.phase ?? .idle
+            let state = [ErrandPhase.idle, .composing].contains(phase) ? "" : "（" + ErrandWords.title(phase) + "）"
+            let ask = item(ErrandWords.menuTitle + state, #selector(showErrand))
+            ask.attributedTitle = NSAttributedString(string: ask.title, attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.systemFontSize + 1)])
+            ask.toolTip = "写一句话交给灵梦，她把它递到 Skydive 的输入框，由你在那边确认发送"
+            menu.addItem(ask)
+        }
         menu.addItem(.separator())
         let feed = item("喂一口饭团",#selector(feedOnce)); feed.isEnabled = workStatus.state != "failed" && clip.images.count == 40
         menu.addItem(feed)
@@ -1373,7 +1395,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         macopsItem.toolTip = "额度、磁盘、各项目大脑和超线对话；数据来自 " + macops.root.path; menu.addItem(macopsItem)
         // Dot's messages sit in 更多; while some are unread they also come up here.
         if !dotUnread.isEmpty { menu.addItem(item("Dot 的话…（\(dotUnread.count) 条新的）", #selector(showDot))) }
-        if previewBuild, ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) {
+        if previewBuild, !skydivePreview, ClipSpec.registry.contains(where:{$0.artwork == .sleeping}) {
             if sleepChainPreview {
                 let chain=item("入睡/醒来短链（12秒）",#selector(previewSleepChain))
                 chain.isEnabled = workStatus.state != "failed" && clips[.sleeping].fallback == nil
@@ -1383,7 +1405,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             sleep.isEnabled = workStatus.state != "failed" && clips[.sleeping].fallback == nil
             menu.addItem(sleep)
         }
-        if previewBuild, ClipSpec.registry.contains(where:{$0.artwork == .slouch}) {
+        if previewBuild, !skydivePreview, ClipSpec.registry.contains(where:{$0.artwork == .slouch}) {
             let rest = item("托腮预览（14秒）",#selector(previewSlouch))
             rest.isEnabled = workStatus.state != "failed" && clips[.slouch].fallback == nil
             menu.addItem(rest)
@@ -1577,7 +1599,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         let alert = NSAlert()
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         alert.messageText = "灵梦桌宠 \(version)" + (previewBuild ? " · 独立预览" : "")
-        alert.informativeText = "平时站立、低频眨眼；任务卡片显示真实工作状态，右键可喂饭团。单击回应、双击连眨眼、连续四次点击会皱眉，出现怒气符号和「むっ！」。挂机时偶尔自己吃一顿，其中一部分会在吃完后停下来慢慢咀嚼、目光飘一会儿再抬头。拖动后回到当前工作状态，右键可喂一口。\n\n只统计已通过本地钩子观察到的主任务。轮次结束不代表任务成功；长时间没有新事件会标为待确认。\n\n非官方东方同人示例。原有图片由用户提供，托腮素材由 AI 辅助制作并经用户确认，本地使用；未建立公开再分发授权。"
+        alert.informativeText = (skydivePreview ? "独立预览：右键选「帮我办事…」，写一句话，灵梦把它递到 Skydive 的输入框，由你在 Skydive 里回车发送。她不替你发送、不开麦克风、不朗读，停止任务请用 Skydive 自己的 Stop。这个预览有自己的偏好和日志，不影响已安装的正式版。\n\n" : "") + "平时站立、低频眨眼；任务卡片显示真实工作状态，右键可喂饭团。单击回应、双击连眨眼、连续四次点击会皱眉，出现怒气符号和「むっ！」。挂机时偶尔自己吃一顿，其中一部分会在吃完后停下来慢慢咀嚼、目光飘一会儿再抬头。拖动后回到当前工作状态，右键可喂一口。\n\n只统计已通过本地钩子观察到的主任务。轮次结束不代表任务成功；长时间没有新事件会标为待确认。\n\n非官方东方同人示例。原有图片由用户提供，托腮素材由 AI 辅助制作并经用户确认，本地使用；未建立公开再分发授权。"
         alert.addButton(withTitle: "知道了"); NSApp.activate(ignoringOtherApps: true); alert.runModal()
     }
     @objc func quit() { NSApp.terminate(nil) }
@@ -2534,6 +2556,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
             checks.append("menu reports the real autonomy timer without predicting the random roll")
 
             try testPendingRequests()
+            try testErrand()
+            checks.append("errand: panel beside her and clear of her, the status card and Skydive's window; placed, blocked, manual, retract, cancel in flight, running, stopped and unclear phases; pasteboard only on 复制指令; no observed-task change")
             checks.append("input and approvals: fresh sessions only, exact local lookup, click priority, card, stale row, blocked ambiguous links, failed and successful dispatch, auto-close")
             let report: [String: Any] = ["status":"pass","checks":checks,"count":checks.count,
                 "scope":"Native window/menu/timer behavior exercised programmatically; physical desktop review separate",
@@ -2575,6 +2599,11 @@ if let path = option("--pack-frames") {
         print(String(data: try JSONSerialization.data(withJSONObject: pins, options: .sortedKeys), encoding: .utf8)!)
         exit(0)
     } catch { FileHandle.standardError.write(Data("ReimuPet --pack-frames: \(error.localizedDescription)\n".utf8)); exit(1) }
+}
+if CommandLine.arguments.contains("--skydive-state") {
+    // What the door sees right now (never the field's text). For checking a setup; changes nothing.
+    print(String(data: try! JSONSerialization.data(withJSONObject: SkydiveAX.report(), options: [.prettyPrinted, .sortedKeys]), encoding: .utf8)!)
+    exit(0)
 }
 let qa = CommandLine.arguments.contains("--self-test")
 let resources = Bundle.main.resourceURL!

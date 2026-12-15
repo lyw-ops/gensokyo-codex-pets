@@ -779,6 +779,10 @@ final class PetBehavior {
     private(set) var orbsOut = false
     /// Words that stay until the user answers them (Dot left a message). They fill the silence: shown whenever she has
     /// nothing else to say and is awake, and they never change what she is doing. The host sets and clears them.
+    /// An errand of the user's own waits on them (the 1.60 Skydive preview). While the observed work is quiet she
+    /// waits as she does for any request: chin in her hands. It is never counted as work and changes no timer.
+    var errandWaiting = false
+    private var waitingOnUser: Bool { base == "needs_input" || (errandWaiting && ["idle", "round_ended"].contains(base)) }
     var standingNotice: String? {
         didSet { if standingNotice != oldValue { trace("notice", ["line": standingNotice ?? "", "up": standingNotice == nil ? "false" : "true"]) } }
     }
@@ -1528,7 +1532,7 @@ final class PetBehavior {
         }
         if base == "round_ended" && teaBreak, let kind = activeBreak { return .seasonal(kind) }
         if base == "round_ended" && teaBreak && teaVisible { return .tea }
-        return base == "needs_input" ? .waiting : .idle
+        return waitingOnUser ? .waiting : .idle
     }
 
     func feed(now: Double) {
@@ -1768,7 +1772,7 @@ final class PetBehavior {
                                        caption: caption, wantsAnimation: true, artwork: held)
             }
             // Waiting for the user she rests her chin at the table, and answers from there.
-            if [.notice, .poke, .stare, .annoyed].contains(current), reactionScene == .waiting, base == "needs_input", waitSlouchAllowed {
+            if [.notice, .poke, .stare, .annoyed].contains(current), reactionScene == .waiting, waitingOnUser, waitSlouchAllowed {
                 return PetPresentation(node: current.rawValue,
                                        frame: motionAllowed ? Int(max(0, now - baseStarted) * 20) % PetBehavior.waitSlouchFrames : 0,
                                        caption: caption, wantsAnimation: true, artwork: .slouch)
@@ -1814,8 +1818,8 @@ final class PetBehavior {
         }
         // Waiting on the user's answer is visibly different from idling: chin in her hands at the
         // low table, the approved slouch loop. Without that clip she stands, as before.
-        if base == "needs_input" && waitSlouchAllowed {
-            return PetPresentation(node: "needs_input", frame: motionAllowed ? Int(t * 20) % PetBehavior.waitSlouchFrames : 0,
+        if waitingOnUser && waitSlouchAllowed {
+            return PetPresentation(node: base == "needs_input" ? "needs_input" : "errand_waiting", frame: motionAllowed ? Int(t * 20) % PetBehavior.waitSlouchFrames : 0,
                                    caption: words, wantsAnimation: motionAllowed, artwork: .slouch)
         }
         if ["idle", "round_ended"].contains(base) {

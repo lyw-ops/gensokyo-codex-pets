@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-13",
+  "updated": "2026-12-15",
   "policy": {
     "gate_order": [
       "specification",
@@ -3357,6 +3357,63 @@
             "https://github.com/lyw-ops/gensokyo-codex-pets/commit/c895411124ce7c1aaaf1f63602c6223595787ee3"
           ],
           "note": "Verified the implementation commit on origin/main after the repository checks passed."
+        }
+      }
+    },
+    "REIMU-SKYDIVE-ERRAND-001": {
+      "title": "Hand one typed instruction from Reimu to Skydive, with sending left to the user (1.60 standalone preview)",
+      "kind": "consumer-vertical-slice",
+      "depends_on": [],
+      "required_gates": [
+        "specification",
+        "implementation",
+        "technical",
+        "visual",
+        "consumer",
+        "publication"
+      ],
+      "gates": {
+        "specification": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md"
+          ],
+          "note": "The user asked on 2026-12-15 for a standalone preview: type beside Reimu, she places the words in Skydive's own field, the user confirms there. No install, no automatic test task."
+        },
+        "implementation": {
+          "status": "ready",
+          "evidence": [
+            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md"
+          ],
+          "note": "Errand.swift holds the handoff rules and the watcher, Skydive.swift the accessibility door, ErrandPanel.swift the panel. The entry is gated by PetSkydivePreview and absent from the production identity."
+        },
+        "technical": {
+          "status": "passed",
+          "evidence": [
+            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md"
+          ],
+          "note": "213 offline handoff checks, 499 behavior checks, 75 native checks, 32 assets and 399 patched frames, strict signing. Live on this Mac against the real Skydive: trusted handoff and retract, no-permission manual handoff, existing draft left intact, parallel run with 1.59."
+        },
+        "visual": {
+          "status": "pending",
+          "evidence": [
+            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md"
+          ],
+          "note": "No artwork changed; the waiting pose reuses the approved slouch. The panel was reviewed only from native renders: no screen capture of the live window was possible and the user has not yet commented on its look."
+        },
+        "consumer": {
+          "status": "in_progress",
+          "evidence": [
+            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md"
+          ],
+          "note": "The preview runs beside the installed 1.59 and is not installed. Not verified: no real Skydive task was sent, so the taken-up and stopped states are uncalibrated; verified once the user sends one and reports what she showed."
+        },
+        "publication": {
+          "status": "pending",
+          "evidence": [
+            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md"
+          ],
+          "note": "Source, tests and records are committed with this entry; marked published once the commit is confirmed on origin/main."
         }
       }
     }
