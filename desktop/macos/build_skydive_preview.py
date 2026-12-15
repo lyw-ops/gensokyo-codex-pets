@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build 「灵梦桌宠 1.60 预览.app」, the standalone Skydive 「帮我办事」 preview, into the ignored build/ directory.
 
-The installed 1.59 app is only read: its already-packed Resources are copied byte for byte and its
+The installed app is only read: its already-packed Resources are copied byte for byte and its
 Info.plist is the starting point, so the pinned PetFramePatches and every resource digest stay valid and
 nothing is packed twice. Only the executable (compiled from this directory), the identity keys and the signature
 are new. Nothing is installed; ~/Applications is never written.
@@ -37,7 +37,7 @@ def main():
     assert Path.home() / 'Applications' not in [out, *out.parents], 'the preview is never built into ~/Applications'
     APP = out / '灵梦桌宠 1.60 预览.app'
     base = plistlib.loads((INSTALLED / 'Contents/Info.plist').read_bytes())
-    assert (base['CFBundleShortVersionString'], base['CFBundleVersion']) == ('1.59', '61'), 'expected the installed 1.59 / build 61'
+    assert not base.get('PetPreviewBuild'), 'expected the installed production app'
     assert 'PetFramePatches' in base, 'the installed app is not frame-packed'
     before = tree(INSTALLED)
     if APP.exists():

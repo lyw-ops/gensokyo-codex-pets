@@ -125,7 +125,7 @@ flowchart LR
     N_REIMU_SHORT_MENU_001["✓ REIMU-SHORT-MENU-001<br/>Shorter context menu: status line, three actions, three submenus and Quit<br/>stage: complete"]
     N_REIMU_SILENT_SESSION_001["✓ REIMU-SILENT-SESSION-001<br/>A silent session must not mask a finished round<br/>stage: complete"]
     N_REIMU_SIT_BRIDGE_001["✓ REIMU-SIT-BRIDGE-001<br/>Drawn sit-down and stand-up poses inside the display bridge<br/>stage: complete"]
-    N_REIMU_SKYDIVE_ERRAND_001["◐ REIMU-SKYDIVE-ERRAND-001<br/>Hand one typed instruction from Reimu to Skydive, with sending left to the user (1.60 standalone preview)<br/>stage: visual review"]
+    N_REIMU_SKYDIVE_ERRAND_001["◐ REIMU-SKYDIVE-ERRAND-001<br/>Hand one typed instruction from Reimu to Skydive, with sending left to the user (1.60)<br/>stage: visual review"]
     N_REIMU_SLIM_FRAMES_001["✓ REIMU-SLIM-FRAMES-001<br/>Ship each frame as the rectangle that differs from its base so the app takes less disk space<br/>stage: complete"]
     N_REIMU_STANDING_YAWN_001["✓ REIMU-STANDING-YAWN-001<br/>Standing yawn for sleepy clicks and late greetings<br/>stage: complete"]
     N_REIMU_STRETCH_NAG_OCCASIONS_001["✓ REIMU-STRETCH-NAG-OCCASIONS-001<br/>A stretch after work, reminders while waiting, and dated occasion lines<br/>stage: complete"]

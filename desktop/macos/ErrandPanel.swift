@@ -240,7 +240,7 @@ final class ErrandController: NSObject, NSTextViewDelegate {
         closeButton.toolTip = "收起面板（不会停止任务，也不会丢掉这句话）"
         closeButton.setAccessibilityLabel("收起面板")
         settingsButton.title = "辅助功能设置…"; settingsButton.link = true
-        settingsButton.toolTip = "打开系统设置的「隐私与安全性 › 辅助功能」，由你决定是否允许这个预览"
+        settingsButton.toolTip = "打开系统设置的「隐私与安全性 › 辅助功能」，由你决定是否允许灵梦桌宠读写 Skydive 的输入框"
         for view in [titleLabel, scroll, detailLabel, settingsButton, leading, copyButton, primary, closeButton] as [NSView] {
             card.addSubview(view)
         }
@@ -492,7 +492,7 @@ extension PetApp {
         positionBalloon(); syncPlayback()
     }
     func errandSay(_ line: String) { behavior.alert(line, level: 0, now: now, source: "errand"); syncPlayback() }
-    /// Preview launch: one short hint the first time, and `--open-errand` opens the empty panel.
+    /// Launch: one short hint the first time, and `--open-errand` opens the empty panel.
     func errandLaunch() {
         let open = CommandLine.arguments.contains("--open-errand") || option("--errand-live-check") != nil
         // One short line after her greeting, until 「帮我办事」 has been used once. An open panel says it itself.
@@ -586,7 +586,7 @@ extension PetApp {
         var copied = [String]()
         controller.copyOut = { copied.append($0) }
         errand = controller
-        try require(makeMenu().items.contains { $0.action == #selector(showErrand) } == (skydivePreview && !qa), "菜单入口条件不对")
+        try require(makeMenu().items.contains { $0.action == #selector(showErrand) } == (errandEnabled && !qa), "菜单入口条件不对")
 
         // 等你吩咐: beside her, on screen, clear of her and of the status card.
         controller.open()

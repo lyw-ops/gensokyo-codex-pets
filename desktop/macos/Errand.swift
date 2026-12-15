@@ -306,7 +306,7 @@ enum ErrandWords {
         case .blocked(.draft): return "Skydive 的输入框里已经有字，我没有覆盖。处理掉那份草稿后点「重试」，或复制指令自己贴。"
         case .manual(_, _, true): return "指令已在剪贴板。到 Skydive 的输入框粘贴、回车。之后的事我看不到，办完了点「收起」。"
         case .manual(.noPermission, let summoned, _):
-            return "这个预览没有「辅助功能」权限，看不到也写不了 Skydive 的输入框" + (summoned ? "；已把它叫到前面。" : "。")
+            return "灵梦桌宠没有「辅助功能」权限，看不到也写不了 Skydive 的输入框" + (summoned ? "；已把它叫到前面。" : "。")
                 + "点「复制指令」后自己粘贴，或点下面的「辅助功能设置」授权后重试。"
         case .manual(.cannotLocate, _, _): return "没找到 Skydive 的 Session 菜单或 Instructions 输入框（它的界面可能变了）。点「复制指令」后自己粘贴。"
         case .manual(.notInstalled, _, _): return "这台 Mac 上没找到 Skydive（com.openai.sky.dive）。装好后点「重试」；指令还留在这儿。"

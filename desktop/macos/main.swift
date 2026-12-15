@@ -9,6 +9,8 @@ let sleepPoseTable = sleepChainPreview || nightSleepBuild
 let previewBuild = Bundle.main.object(forInfoDictionaryKey: "PetPreviewBuild") as? Bool ?? false
 /// The 1.60 Skydive preview: 「帮我办事」 hands one instruction to Skydive. Its own bundle, preferences and log.
 let skydivePreview = Bundle.main.object(forInfoDictionaryKey: "PetSkydivePreview") as? Bool ?? false
+/// 「帮我办事」: on in the Skydive preview and, from 1.60, in builds whose Info.plist sets PetErrand.
+let errandEnabled = skydivePreview || (Bundle.main.object(forInfoDictionaryKey: "PetErrand") as? Bool ?? false)
 /// A preview keeps its behavior log apart from the installed pet's (~/Library/Logs/<this>/behavior.jsonl).
 let logDirectory = Bundle.main.object(forInfoDictionaryKey: "PetLogDirectory") as? String ?? "ReimuPet"
 
@@ -875,7 +877,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         }
         if previewBuild && !qa && CommandLine.arguments.contains("--preview-sleep-chain") { previewSleepChain() }
         if previewBuild && !qa && CommandLine.arguments.contains("--preview-sleep") { previewSleep() }
-        if skydivePreview && !qa { errandLaunch() }
+        if errandEnabled && !qa { errandLaunch() }
         if let path = option("--launch-report") {
             let info: [String: Any] = ["pid": ProcessInfo.processInfo.processIdentifier, "window_id": panel.windowNumber,
                 "frames": clip.images.count, "bundle": Bundle.main.bundlePath, "fallback": clip.fallback ?? "none",
@@ -1376,8 +1378,8 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         if !warnings.isEmpty {
             let notice = item("有 \(warnings.count) 项素材不可用（见「更多」）",nil); notice.isEnabled = false; menu.addItem(notice)
         }
-        if skydivePreview && !qa {
-            // The preview's one new entry, kept apart and in bold so it is found at once.
+        if errandEnabled && !qa {
+            // 「帮我办事」, kept apart and in bold so it is found at once.
             menu.addItem(.separator())
             let phase = errand?.phase ?? .idle
             let state = [ErrandPhase.idle, .composing].contains(phase) ? "" : "（" + ErrandWords.title(phase) + "）"
@@ -1599,7 +1601,7 @@ final class PetApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDel
         let alert = NSAlert()
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         alert.messageText = "灵梦桌宠 \(version)" + (previewBuild ? " · 独立预览" : "")
-        alert.informativeText = (skydivePreview ? "独立预览：右键选「帮我办事…」，写一句话，灵梦把它递到 Skydive 的输入框，由你在 Skydive 里回车发送。她不替你发送、不开麦克风、不朗读，停止任务请用 Skydive 自己的 Stop。这个预览有自己的偏好和日志，不影响已安装的正式版。\n\n" : "") + "平时站立、低频眨眼；任务卡片显示真实工作状态，右键可喂饭团。单击回应、双击连眨眼、连续四次点击会皱眉，出现怒气符号和「むっ！」。挂机时偶尔自己吃一顿，其中一部分会在吃完后停下来慢慢咀嚼、目光飘一会儿再抬头。拖动后回到当前工作状态，右键可喂一口。\n\n只统计已通过本地钩子观察到的主任务。轮次结束不代表任务成功；长时间没有新事件会标为待确认。\n\n非官方东方同人示例。原有图片由用户提供，托腮素材由 AI 辅助制作并经用户确认，本地使用；未建立公开再分发授权。"
+        alert.informativeText = (errandEnabled ? (skydivePreview ? "独立预览：" : "") + "右键选「帮我办事…」，写一句话，灵梦把它递到 Skydive 的输入框，由你在 Skydive 里回车发送。她不替你发送、不开麦克风、不朗读，停止任务请用 Skydive 自己的 Stop。" + (skydivePreview ? "这个预览有自己的偏好和日志，不影响已安装的正式版。" : "") + "\n\n" : "") + "平时站立、低频眨眼；任务卡片显示真实工作状态，右键可喂饭团。单击回应、双击连眨眼、连续四次点击会皱眉，出现怒气符号和「むっ！」。挂机时偶尔自己吃一顿，其中一部分会在吃完后停下来慢慢咀嚼、目光飘一会儿再抬头。拖动后回到当前工作状态，右键可喂一口。\n\n只统计已通过本地钩子观察到的主任务。轮次结束不代表任务成功；长时间没有新事件会标为待确认。\n\n非官方东方同人示例。原有图片由用户提供，托腮素材由 AI 辅助制作并经用户确认，本地使用；未建立公开再分发授权。"
         alert.addButton(withTitle: "知道了"); NSApp.activate(ignoringOtherApps: true); alert.runModal()
     }
     @objc func quit() { NSApp.terminate(nil) }

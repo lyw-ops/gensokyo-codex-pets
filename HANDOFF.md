@@ -1,5 +1,14 @@
 # GPT project handoff / GPT 项目交接
 
+## 2026-12-15 19:19 · 1.60 / build 62 已安装：「帮我办事」进入正式版（用户「可以，安装」）
+
+- 用户问为什么正式版没动，听了说明后回复「可以，安装」。回退包 `build/reimu-1.60-install-20261215/rollback-1.59-build61.zip` 已解压核对，与原 1.59 逐文件相同、签名有效。另有未压缩副本 `original-1.59/`。
+- 和 1.59 一样，复制已安装的打包资源，只换程序，Info.plist 只改版本和新键 `PetErrand`。已安装版与候选逐文件相同，严格签名通过，32 项正常，399 个补丁帧通过。启动日志为 1.60 / 62，动画和站姿 verified，「帮我办事」首次提示已显示。
+- 离线 213、行为 499、原生自检 75 项和仓库检查通过。仓库检查仍用 `/opt/homebrew/bin/python3.13`，Harness `.venv` 未修。
+- **待用户做**：在「系统设置 › 隐私与安全性 › 辅助功能」允许灵梦桌宠（正式版启动日志 `accessibility: false`）。临时签名每次重装都要重新允许。
+- 「它接手了／它停手了」仍未用真实任务标定，视觉门待用户评价面板。安装前退出了之前开着的 1.60 预览。
+- 记录见 `docs/decisions/2026-12-15-reimu-1.60-errand-install.md`，账本 `REIMU-SKYDIVE-ERRAND-001`。
+
 ## 2026-12-15 18:20 · 1.60「帮我办事」独立预览（Skydive），未安装
 
 - 正式版仍是 1.59 / build 61，没有重建也没有安装。预览 `灵梦桌宠 1.60 预览.app` 只在被忽略的 `build/reimu-1.60-skydive-preview/`，身份 `local.reimu.onigiri.preview.skydive160`，说明见那里的 `PREVIEW.md`。用 `python3 desktop/macos/build_skydive_preview.py` 重建（先退出正在运行的预览）。

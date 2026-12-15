@@ -3361,7 +3361,7 @@
       }
     },
     "REIMU-SKYDIVE-ERRAND-001": {
-      "title": "Hand one typed instruction from Reimu to Skydive, with sending left to the user (1.60 standalone preview)",
+      "title": "Hand one typed instruction from Reimu to Skydive, with sending left to the user (1.60)",
       "kind": "consumer-vertical-slice",
       "depends_on": [],
       "required_gates": [
@@ -3384,14 +3384,16 @@
           "status": "ready",
           "evidence": [
             "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md",
-            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36f1cfe8b7e87e04cda8ab12d75a23430429f06d"
+            "https://github.com/lyw-ops/gensokyo-codex-pets/commit/36f1cfe8b7e87e04cda8ab12d75a23430429f06d",
+            "docs/decisions/2026-12-15-reimu-1.60-errand-install.md"
           ],
-          "note": "Errand.swift holds the handoff rules and the watcher, Skydive.swift the accessibility door, ErrandPanel.swift the panel. The entry is gated by PetSkydivePreview and absent from the production identity."
+          "note": "Errand.swift holds the handoff rules and the watcher, Skydive.swift the accessibility door, ErrandPanel.swift the panel. The entry is gated by PetSkydivePreview and absent from the production identity. From 1.60 the production build turns it on with PetErrand."
         },
         "technical": {
           "status": "passed",
           "evidence": [
-            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md"
+            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md",
+            "docs/decisions/2026-12-15-reimu-1.60-errand-install.md"
           ],
           "note": "213 offline handoff checks, 499 behavior checks, 75 native checks, 32 assets and 399 patched frames, strict signing. Live on this Mac against the real Skydive: trusted handoff and retract, no-permission manual handoff, existing draft left intact, parallel run with 1.59."
         },
@@ -3405,9 +3407,11 @@
         "consumer": {
           "status": "in_progress",
           "evidence": [
-            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md"
+            "docs/decisions/2026-12-15-reimu-skydive-errand-preview.md",
+            "docs/decisions/2026-12-15-reimu-1.60-errand-install.md",
+            "build/reimu-1.60-install-20261215/installed-assets.json"
           ],
-          "note": "The preview runs beside the installed 1.59 and is not installed. Not verified: no real Skydive task was sent, so the taken-up and stopped states are uncalibrated; verified once the user sends one and reports what she showed."
+          "note": "Installed as 1.60/build 62 at 19:19 on 2026-12-15 after the user's \"\u53ef\u4ee5\uff0c\u5b89\u88c5\": files identical to the candidate, strict signing, 32 assets none, 399 patched frames, launch logged as 1.60 with the errand hint shown. The production app has no Accessibility grant yet. Verified once the user sends a real Skydive task and the taken-up and stopped states are calibrated."
         },
         "publication": {
           "status": "published",
